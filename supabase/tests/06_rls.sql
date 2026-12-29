@@ -3,8 +3,8 @@ select t.ok(not exists (select 1 from pg_tables where schemaname = 'public' and 
 select t.ok(not exists (select 1 from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
   and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('anon', c.oid, 'insert'))), 'anon sem tabela');
 select t.ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and p.proname <> 'ver_convite' -- única aberta: tela do link de convite
-    and has_function_privilege('anon', p.oid, 'execute')), 'anon sem função além de ver_convite');
+  where n.nspname = 'public' and p.proname not in ('ver_convite','agenda_publica') -- abertas: link de convite e página pública
+    and has_function_privilege('anon', p.oid, 'execute')), 'anon sem função além de ver_convite e agenda_publica');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', t.id('dono_a')::text, true);
