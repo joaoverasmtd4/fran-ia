@@ -50,4 +50,40 @@ confere "5 aceitam o mesmo convite: 1 entra" "select count(*) from membros where
 Q -c "insert into membros (barbearia_id, user_id, papel) values (t.id('B'), t.id('c1'), 'dono')" >/dev/null
 for u in dono_b c1; do sessao $u "delete from membros where barbearia_id = t.id('B') and user_id = auth.uid()" & done; wait
 confere "2 donos saem juntos: sobra 1" "select count(*) from membros where barbearia_id = t.id('B') and papel = 'dono'" 1
+# 0020-0022: saldo, pagamento, acerto e fila disputados ao mesmo tempo
+Q >/dev/null <<'SQL'
+insert into pacotes (id, barbearia_id, nome, servicos, qtd, preco) values (t.id('pac'), t.id('A'), '1 corte', array[t.id('corte')], 1, 30);
+insert into pacotes_cliente (id, barbearia_id, pacote_id, cliente_id, servicos, valor_unit, saldo, expira_em)
+  values (t.id('pc'), t.id('A'), t.id('pac'), t.id('joao'), array[t.id('corte')], 30, 1, current_date + 30);
+insert into vales_presente (id, barbearia_id, codigo, valor, saldo, expira_em, status)
+  values (t.id('vp'), t.id('A'), 'VALE1', 50, 50, current_date + 30, 'ativo');
+insert into comandas (id, barbearia_id, unidade_id, numero, cliente_id, barbeiro_id, subtotal, total)
+  select t.id(k||i), t.id('A'), t.id('uA'), case k when 'p' then 100 else 200 end + i,
+         case k when 'p' then t.id('joao') end, t.id('b1'), 40, 40
+  from unnest(array['p','v']) k, generate_series(1,5) i;
+insert into comanda_itens (barbearia_id, unidade_id, comanda_id, tipo, ref_id, nome, barbeiro_id, qtd, preco_unit, total)
+  select barbearia_id, unidade_id, id, 'servico', t.id('corte'), 'Corte', barbeiro_id, 1, 40, 40 from comandas where numero > 100;
+SQL
+uma() { printf '%s\nbegin;\n%s;\nselect pg_sleep(1) \\g /dev/null\ncommit;\n' "$DONO" "$1" | Q >/dev/null 2>&1 || true; }
+for i in 1 2 3 4 5; do uma "select fechar_comanda(t.id('p$i'), jsonb_build_array(jsonb_build_object('forma','pacote','valor',40,'ref',t.id('pc'))))" & done; wait
+confere "último saldo do pacote: 1 usa" "select count(*) from comandas where numero between 101 and 105 and status = 'fechada'" 1
+confere "pacote não fica negativo" "select saldo from pacotes_cliente where id = t.id('pc')" 0
+for i in 1 2 3 4 5; do uma "select fechar_comanda(t.id('v$i'), '[{\"forma\":\"vale_presente\",\"valor\":40,\"codigo\":\"VALE1\"}]')" & done; wait
+confere "último saldo do vale: 1 usa" "select count(*) from comandas where numero between 201 and 205 and status = 'fechada'" 1
+confere "saldo do vale" "select saldo from vales_presente where id = t.id('vp')" 10.00
+
+K=$(printf '%s\nselect criar_cobranca(t.id(%s), %s, t.id(%s), p_cliente => t.id(%s));\n' "$DONO" "'A'" "'pacote'" "'pac'" "'pedro'" | Q | tail -1)
+for i in 1 2 3 4 5; do printf "begin;\nselect confirmar_pagamento('%s', 30);\nselect pg_sleep(1);\ncommit;\n" "$K" | Q >/dev/null 2>&1 & done; wait
+confere "5 avisos do mesmo pagamento: 1 pacote" "select count(*) from pacotes_cliente where cliente_id = t.id('pedro')" 1
+
+par "select fechar_comissao(t.id('b1'), current_date - 7, current_date + 1)"
+confere "5 acertos iguais: 1 fechamento" "select count(*) from fechamentos_comissao" 1
+confere "nenhum item pago duas vezes" "select (select comissao + gorjetas from fechamentos_comissao) = (select sum(valor) from comissoes where barbeiro_id = t.id('b1'))" t
+for i in 1 2 3 4 5; do uma "select lancar_despesa(t.id('A'), 'agua', 10, current_date - 70, null, true, null, t.id('desp'))" & done; wait
+confere "despesa repetida ao mesmo tempo: 1 origem" "select count(*) from despesas where origem_id is null" 1
+
+Q -c "update horarios_trabalho set inicio = '00:00', fim = '23:59', pausa_inicio = null, pausa_fim = null" >/dev/null
+for n in Um Dois Tres; do printf '%s\nselect entrar_na_fila(t.id(%s), %s, null, t.id(%s));\n' "$DONO" "'uA'" "'$n'" "'corte'" | Q >/dev/null; done
+for i in 1 2 3 4 5; do printf "set request.jwt.claim.sub = '%s';\nbegin;\nselect fila_chamar(t.id('uA'), null, t.em('10:00', current_date + 20));\nselect pg_sleep(1);\ncommit;\n" "$(Q -c "select t.id('dono_a')")" | Q >/dev/null 2>&1 & done; wait
+confere "5 chamadas da fila com 2 barbeiros: 2 chamados, um por barbeiro" "select count(*) || '/' || count(distinct barbeiro_id) from fila where status = 'chamado'" 2/2
 exit $falhas
