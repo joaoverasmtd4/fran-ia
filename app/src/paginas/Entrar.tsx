@@ -77,6 +77,10 @@ export default function Entrar() {
         <Link to="/esqueci-senha" className={`${ESTILO_LINK} text-center`}>
           Esqueci a senha
         </Link>
+
+        <Link to="/criar-conta" className={`${ESTILO_LINK} text-center`}>
+          Criar conta
+        </Link>
       </form>
     </CartaoAutenticacao>
   );

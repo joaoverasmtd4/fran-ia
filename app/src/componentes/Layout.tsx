@@ -10,6 +10,7 @@ import {
   IconeSol,
 } from './Icones';
 import { aplicarClasseTema, salvarTema, temaAtual, type Tema } from '../lib/tema';
+import { diasRestantesTeste, useBarbearia } from '../lib/barbearia';
 
 type Item = {
   caminho: string;
@@ -29,7 +30,12 @@ export default function Layout() {
   const { pathname } = useLocation();
   const [tema, setTema] = useState<Tema>(temaAtual);
 
-  const titulo = ITENS.find((item) => item.caminho === pathname)?.rotulo ?? 'Fran IA';
+  const { atual } = useBarbearia();
+  const diasTeste = diasRestantesTeste(atual);
+
+  const titulo =
+    ITENS.find((item) => item.caminho === pathname)?.rotulo ??
+    (pathname === '/mais/equipe' ? 'Equipe e convites' : 'Fran IA');
   const proximoTema: Tema = tema === 'claro' ? 'escuro' : 'claro';
 
   function alternarTema() {
@@ -67,7 +73,10 @@ export default function Layout() {
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex min-h-[56px] items-center justify-between gap-3 border-b border-borda bg-superficie px-4">
-          <p className="min-w-0 truncate text-base font-semibold">{titulo}</p>
+          <div className="min-w-0">
+            <p className="truncate text-xs text-texto-suave">{atual?.nome ?? 'Fran IA'}</p>
+            <p className="truncate text-base font-semibold">{titulo}</p>
+          </div>
           <button
             type="button"
             onClick={alternarTema}
@@ -77,6 +86,12 @@ export default function Layout() {
             {tema === 'claro' ? <IconeLua className="h-5 w-5" /> : <IconeSol className="h-5 w-5" />}
           </button>
         </header>
+
+        {diasTeste !== null && (
+          <p role="status" className="border-b border-borda bg-destaque/10 px-4 py-2 text-center text-sm text-texto">
+            Teste grátis: faltam {diasTeste} {diasTeste === 1 ? 'dia' : 'dias'}
+          </p>
+        )}
 
         <main className="flex-1 p-4 pb-28 lg:pb-6">
           <Outlet />
