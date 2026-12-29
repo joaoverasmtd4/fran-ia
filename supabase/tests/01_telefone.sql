@@ -1,0 +1,20 @@
+select t.ok(normalizar_telefone('(47) 99220-1622') = '5547992201622', 'com máscara');
+select t.ok(normalizar_telefone('47992201622') = '5547992201622', 'só dígitos');
+select t.ok(normalizar_telefone('+55 47 9220-1622') = '5547992201622', '8 dígitos ganha o 9');
+select t.ok(normalizar_telefone('5547992201622') = '5547992201622', 'repetida não muda');
+select t.ok(normalizar_telefone('(55) 99999-1234') = '5555999991234', 'DDD 55');
+select t.ok(normalizar_telefone('047 99220-1622') = '5547992201622', 'zero na frente');
+select t.ok(normalizar_telefone('123') is null, 'curto');
+select t.ok(normalizar_telefone('(47) 3344-5566') is null, 'fixo');
+select t.ok(normalizar_telefone('abc47992201622') is null, 'letras');
+select t.ok(normalizar_telefone('+1 305 992-2016') is null, 'estrangeiro');
+select t.ok(normalizar_telefone('') is null and normalizar_telefone(null) is null, 'vazio');
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', t.id('recep_a')::text, true);
+select t.ok((select telefone from clientes where id = t.id('joao')) = '5547992201622', 'gatilho normaliza');
+select t.erro($$ insert into clientes (barbearia_id, nome, telefone) values (t.id('A'), 'X', '+55 47 9220-1622') $$, 'duplicate key');
+select t.erro($$ insert into clientes (barbearia_id, nome, telefone) values (t.id('A'), 'X', '123') $$, 'Telefone inválido');
+insert into clientes (barbearia_id, nome, telefone) values (t.id('A'), 'Sem fone', ' ');
+select t.ok((select telefone is null from clientes where nome = 'Sem fone'), 'vazio vira null');
+select t.ok((select count(*) = 1 from clientes where texto_busca(nome) like '%' || texto_busca('avila') || '%'), 'busca sem acento');
