@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tema escuro (padrão). Valores em canais RGB para o Tailwind aceitar opacidade. */
+:root {
+  --cor-fundo: 17 19 21;
+  --cor-superficie: 26 29 33;
+  --cor-borda: 42 47 54;
+  --cor-texto: 244 241 234;
+  --cor-texto-suave: 167 163 154;
+  --cor-destaque: 245 165 36;
+  --cor-sobre-destaque: 17 19 21;
+  --cor-erro: 239 83 80;
+  --cor-sucesso: 76 175 122;
+  color-scheme: dark;
+}
+
+/* Tema claro: classe "claro" no elemento html. */
+:root.claro {
+  --cor-fundo: 247 245 240;
+  --cor-superficie: 255 255 255;
+  --cor-borda: 228 224 214;
+  --cor-texto: 22 24 27;
+  --cor-texto-suave: 107 103 94;
+  --cor-destaque: 199 119 0;
+  --cor-sobre-destaque: 255 255 255;
+  --cor-erro: 198 40 40;
+  --cor-sucesso: 46 125 79;
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background-color: rgb(var(--cor-fundo));
+  color: rgb(var(--cor-texto));
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--cor-destaque));
+  outline-offset: 2px;
+}
