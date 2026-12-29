@@ -3,7 +3,8 @@ select t.ok(not exists (select 1 from pg_tables where schemaname = 'public' and 
 select t.ok(not exists (select 1 from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
   and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('anon', c.oid, 'insert'))), 'anon sem tabela');
 select t.ok(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')), 'anon sem função');
+  where n.nspname = 'public' and p.proname <> 'ver_convite' -- única aberta: tela do link de convite
+    and has_function_privilege('anon', p.oid, 'execute')), 'anon sem função além de ver_convite');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', t.id('dono_a')::text, true);
@@ -57,7 +58,8 @@ select t.erro($$ insert into config (barbearia_id, chave, valor) values (t.id('A
 
 -- gerente não vira dono; dono não muda o plano
 select set_config('request.jwt.claim.sub', t.id('gerente_a')::text, true);
-select t.erro($$ update membros set papel = 'dono' where user_id = t.id('gerente_a') $$, 'row-level security');
+select t.erro($$ update membros set papel = 'dono' where user_id = t.id('gerente_a') $$, 'permission denied');
+select t.erro($$ select alterar_papel_membro((select id from membros where user_id = t.id('gerente_a')), 'dono') $$, 'não permite');
 select set_config('request.jwt.claim.sub', t.id('dono_a')::text, true);
 select t.erro($$ update barbearias set status = 'ativo' $$, 'permission denied');
 
@@ -77,7 +79,7 @@ delete from clientes where barbearia_id = t.id('A');
 update barbearias set nome = 'invadida' where id = t.id('A');
 delete from membros where barbearia_id = t.id('A');
 select t.erro($$ insert into clientes (barbearia_id, nome) values (t.id('A'), 'x') $$, 'row-level security');
-select t.erro($$ insert into membros (barbearia_id, user_id, papel) values (t.id('A'), t.id('dono_b'), 'dono') $$, 'row-level security');
+select t.erro($$ insert into membros (barbearia_id, user_id, papel) values (t.id('A'), t.id('dono_b'), 'dono') $$, 'permission denied');
 -- referência cruzada: linha da B apontando para registro da A
 select t.erro($$ insert into bloqueios (barbearia_id, barbeiro_id, inicio, fim) values (t.id('B'), t.id('b1'), now(), now() + interval '1 hour') $$, 'foreign key');
 select t.erro($$ insert into servico_barbeiro (barbearia_id, servico_id, barbeiro_id) values (t.id('B'), t.id('corte'), t.id('bB')) $$, 'foreign key');

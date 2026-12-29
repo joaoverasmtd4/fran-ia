@@ -34,4 +34,20 @@ confere "estoque baixado 1 vez" "select estoque_atual from produtos where id = t
 confere "cliente somado 1 vez" "select total_gasto from clientes where id = t.id('pedro')" 35.00
 par "select abrir_caixa(t.id('uA'), 0)"
 confere "1 caixa aberto" "select count(*) from caixas where fechado_em is null" 1
+
+# 0006: cada sessão com um usuário diferente ou repetindo o mesmo
+como() { echo "set role authenticated; select set_config('request.jwt.claim.sub', t.id('$1')::text, false) \g /dev/null"; }
+sessao() { printf '%s\nbegin;\n%s;\nselect pg_sleep(1) \\g /dev/null\ncommit;\n' "$(como "$1")" "$2" | Q >/dev/null 2>&1 || true; }
+Q -c "insert into auth.users select t.id(n) from unnest(array['n1','c1','c2','c3','c4','c5']) n" >/dev/null
+for i in 1 2 3 4 5; do sessao n1 "select criar_barbearia('Simultânea')" & done; wait
+confere "5 criações iguais: 1 barbearia" "select count(*) from barbearias where nome = 'Simultânea'" 1
+for i in 1 2 3 4 5; do sessao c$i "select criar_barbearia('Mesmo Slug')" & done; wait
+confere "5 donos com o mesmo nome: 5 slugs" "select count(distinct slug) from barbearias where nome = 'Mesmo Slug'" 5
+T=$(printf '%s\nselect criar_convite(t.id(%s), %s);\n' "$(como dono_a)" "'A'" "'recepcao'" | Q | tail -1)
+Q -c "insert into auth.users select t.id(n) from unnest(array['e1','e2','e3','e4','e5']) n" >/dev/null
+for i in 1 2 3 4 5; do sessao e$i "select aceitar_convite('$T')" & done; wait
+confere "5 aceitam o mesmo convite: 1 entra" "select count(*) from membros where user_id in (select t.id('e'||i) from generate_series(1,5) i)" 1
+Q -c "insert into membros (barbearia_id, user_id, papel) values (t.id('B'), t.id('c1'), 'dono')" >/dev/null
+for u in dono_b c1; do sessao $u "delete from membros where barbearia_id = t.id('B') and user_id = auth.uid()" & done; wait
+confere "2 donos saem juntos: sobra 1" "select count(*) from membros where barbearia_id = t.id('B') and papel = 'dono'" 1
 exit $falhas
