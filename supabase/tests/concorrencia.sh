@@ -50,4 +50,37 @@ confere "5 aceitam o mesmo convite: 1 entra" "select count(*) from membros where
 Q -c "insert into membros (barbearia_id, user_id, papel) values (t.id('B'), t.id('c1'), 'dono')" >/dev/null
 for u in dono_b c1; do sessao $u "delete from membros where barbearia_id = t.id('B') and user_id = auth.uid()" & done; wait
 confere "2 donos saem juntos: sobra 1" "select count(*) from membros where barbearia_id = t.id('B') and papel = 'dono'" 1
+
+# 0010: vários trabalhadores pegando a fila
+Q -c "insert into ia_config (barbearia_id, silencio_inicio, silencio_fim) values (t.id('A'), '00:00', '00:00');
+  insert into conexoes_whatsapp (id, barbearia_id, instancia, status) values (t.id('cx'), t.id('A'), 'fran_a_1', 'conectada');
+  select enfileirar_mensagem(t.id('A'), t.id('cx'), '479900000' || lpad(n::text, 2, '0'), 'oi', 'lembrete') from generate_series(1,5) n" >/dev/null
+trab() { printf 'begin;\nselect id from pegar_lote_envio(10) \\g /dev/null\nselect pg_sleep(1) \\g /dev/null\ncommit;\n' | Q >/dev/null; }
+for i in 1 2 3 4 5; do trab & done; wait
+confere "5 trabalhadores: 1 item por conexão" "select count(*) || ',' || sum(tentativas) from fila_envio where status = 'enviando'" 1,1
+for i in 1 2 3 4 5; do Q -c "update conexoes_whatsapp set proximo_envio_em = null" >/dev/null; trab & done; wait
+confere "sem envio duplicado" "select max(tentativas) from fila_envio" 1
+# repetidos ao mesmo tempo
+srv() { printf 'begin;\n%s \\g /dev/null\nselect pg_sleep(1) \\g /dev/null\ncommit;\n' "$1" | Q >/dev/null 2>&1 || true; }
+for i in 1 2 3 4 5; do srv "select enfileirar_mensagem(t.id('A'), t.id('cx'), '47991112222', 'volta $i', 'retorno')" & done; wait
+confere "teto de 7 dias em disputa" "select count(*) from fila_envio where telefone = '5547991112222'" 1
+for i in 1 2 3 4 5; do srv "select registrar_mensagem(t.id('A'), t.id('cx'), '47993334444', 'entrada', 'cliente', p_wa_id => 'Z1')" & done; wait
+confere "mesma mensagem 5 vezes: 1" "select count(*) from mensagens where wa_id = 'Z1'" 1
+
+# 0011: dois clientes aceitam a mesma vaga
+Q -c "insert into clientes (id, barbearia_id, nome) values (t.id('s1'), t.id('A'), 'S1'), (t.id('s2'), t.id('A'), 'S2');
+  insert into comandas (id, barbearia_id, unidade_id, numero, cliente_id, barbeiro_id)
+  select t.id('v'||n), t.id('A'), t.id('uA'), 900 + n, t.id('s'||n), t.id('b2') from generate_series(1,2) n;
+  insert into comanda_itens (barbearia_id, unidade_id, comanda_id, tipo, ref_id, nome, barbeiro_id, qtd, preco_unit, total)
+  select t.id('A'), t.id('uA'), t.id('v'||n), 'servico', t.id('corte'), 'Corte', t.id('b2'), 1, 40, 40 from generate_series(1,2) n;
+  update comandas set status = 'fechada', primeira_fechada_em = now() - interval '15 days', fechada_em = now() - interval '15 days' where numero > 900;
+  insert into agendamentos (id, barbearia_id, unidade_id, barbeiro_id, inicio, fim, status)
+  values (t.id('vaga'), t.id('A'), t.id('uA'), t.id('b2'), t.em('10:00', current_date + 1), t.em('10:30', current_date + 1), 'cancelado');
+  insert into tapa_furos (id, barbearia_id, unidade_id, agendamento_cancelado_id, barbeiro_id, inicio, fim, status)
+  select t.id('tf'), barbearia_id, unidade_id, id, barbeiro_id, inicio, fim, 'buscando' from agendamentos where id = t.id('vaga');
+  insert into tapa_furo_convites (barbearia_id, tapa_furo_id, cliente_id, onda)
+  select t.id('A'), t.id('tf'), t.id('s'||n), 1 from generate_series(1,2) n" >/dev/null
+for n in 1 2; do srv "select reservar_tapa_furo(t.id('A'), t.id('tf'), t.id('s$n'))" & done; wait
+confere "2 aceitam juntos: 1 leva" "select count(*) from agendamentos where origem = 'tapa_furo'" 1
+confere "vaga preenchida" "select status from tapa_furos where id = t.id('tf')" preenchido
 exit $falhas
