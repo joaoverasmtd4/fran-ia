@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import CartaoAutenticacao, { ESTILO_BOTAO, ESTILO_CAMPO } from '../componentes/CartaoAutenticacao';
+import TelaEntrada from '../componentes/TelaEntrada';
+import { Aviso, Botao, Campo } from '../componentes/kit';
 import { ambienteConfigurado, supabase } from '../lib/supabase';
 
 export default function RedefinirSenha() {
@@ -39,52 +40,37 @@ export default function RedefinirSenha() {
   }
 
   return (
-    <CartaoAutenticacao titulo="Nova senha">
+    <TelaEntrada titulo="Nova senha">
       <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="nova-senha" className="text-sm text-texto-suave">
-            Nova senha
-          </label>
-          <input
-            id="nova-senha"
-            name="nova-senha"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            className={ESTILO_CAMPO}
-          />
-        </div>
+        <Campo
+          rotulo="Nova senha"
+          id="nova-senha"
+          name="nova-senha"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+        />
+        <Campo
+          rotulo="Confirmar nova senha"
+          id="confirmar-senha"
+          name="confirmar-senha"
+          type="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+          value={confirmacao}
+          onChange={(e) => setConfirmacao(e.target.value)}
+        />
 
-        <div>
-          <label htmlFor="confirmar-senha" className="text-sm text-texto-suave">
-            Confirmar nova senha
-          </label>
-          <input
-            id="confirmar-senha"
-            name="confirmar-senha"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            value={confirmacao}
-            onChange={(e) => setConfirmacao(e.target.value)}
-            className={ESTILO_CAMPO}
-          />
-        </div>
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
-        {erro && (
-          <p role="alert" className="text-sm text-erro">
-            {erro}
-          </p>
-        )}
-
-        <button type="submit" disabled={!ambienteConfigurado || salvando} className={ESTILO_BOTAO}>
+        <Botao type="submit" largo disabled={!ambienteConfigurado} carregando={salvando}>
           {salvando ? 'Salvando…' : 'Salvar nova senha'}
-        </button>
+        </Botao>
       </form>
-    </CartaoAutenticacao>
+    </TelaEntrada>
   );
 }

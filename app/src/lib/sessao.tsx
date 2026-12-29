@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { ambienteConfigurado, supabase } from './supabase';
+import ListraPoste from '../componentes/kit/ListraPoste';
 
 type ValorSessao = {
   usuario: User | null;
@@ -69,8 +70,11 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   return (
     <ContextoSessao.Provider value={valor}>
       {carregando ? (
-        <div role="status" className="flex min-h-dvh items-center justify-center text-texto-suave">
-          Carregando…
+        <div className="min-h-dvh">
+          <ListraPoste andando rotulo="Carregando" />
+          <p role="status" className="p-4 text-aco-forte">
+            Carregando…
+          </p>
         </div>
       ) : (
         children

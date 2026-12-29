@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import CartaoAutenticacao, { ESTILO_BOTAO, ESTILO_CAMPO, ESTILO_LINK } from '../componentes/CartaoAutenticacao';
+import { Navigate, useNavigate } from 'react-router-dom';
+import TelaEntrada from '../componentes/TelaEntrada';
+import { Aviso, Botao, Campo } from '../componentes/kit';
 import { MSG_FALHA } from '../lib/erros';
 import { useSessao } from '../lib/sessao';
 import { ambienteConfigurado, supabase } from '../lib/supabase';
@@ -12,9 +13,6 @@ function mensagemCadastro(mensagem: string): string {
   if (/rate limit/i.test(mensagem)) return 'Muitas tentativas. Espere um pouco e tente de novo.';
   return MSG_FALHA;
 }
-
-const ESTILO_CAMPO_SENHA =
-  'min-h-[44px] min-w-0 flex-1 rounded-lg border border-borda bg-fundo px-3 text-texto placeholder:text-texto-suave';
 
 export default function CriarConta() {
   const { usuario } = useSessao();
@@ -74,95 +72,66 @@ export default function CriarConta() {
   }
 
   return (
-    <CartaoAutenticacao titulo="Criar conta">
+    <TelaEntrada titulo="Criar conta">
       {aguardandoConfirmacao ? (
         <div className="flex flex-col gap-4">
-          <p role="status" className="text-texto">
-            Enviamos um link de confirmação para o seu e-mail.
-          </p>
-          <Link to="/entrar" className={`${ESTILO_LINK} text-center`}>
+          <Aviso tipo="sucesso">Enviamos um link de confirmação para o seu e-mail.</Aviso>
+          <Botao variante="texto" para="/entrar" className="self-start">
             Já tenho conta
-          </Link>
+          </Botao>
         </div>
       ) : (
         <form onSubmit={enviar} className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="nome" className="text-sm text-texto-suave">
-              Nome
-            </label>
-            <input
-              id="nome"
-              name="nome"
-              type="text"
-              autoComplete="name"
-              required
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              disabled={enviando}
-              className={ESTILO_CAMPO}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="email" className="text-sm text-texto-suave">
-              E-mail
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={enviando}
-              className={ESTILO_CAMPO}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="senha" className="text-sm text-texto-suave">
-              Senha (mínimo 8 caracteres)
-            </label>
-            <div className="mt-1 flex gap-2">
-              <input
-                id="senha"
-                name="senha"
-                type={mostrarSenha ? 'text' : 'password'}
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                disabled={enviando}
-                className={ESTILO_CAMPO_SENHA}
-              />
-              <button
-                type="button"
-                onClick={() => setMostrarSenha((v) => !v)}
-                aria-pressed={mostrarSenha}
-                className="min-h-[44px] shrink-0 rounded-lg border border-borda px-3 text-sm text-texto"
-              >
+          <Campo
+            rotulo="Nome"
+            id="nome"
+            name="nome"
+            autoComplete="name"
+            required
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            disabled={enviando}
+          />
+          <Campo
+            rotulo="E-mail"
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={enviando}
+          />
+          <Campo
+            rotulo="Senha"
+            ajuda="Pelo menos 8 caracteres."
+            id="senha"
+            name="senha"
+            type={mostrarSenha ? 'text' : 'password'}
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            disabled={enviando}
+            acao={
+              <Botao variante="secundario" onClick={() => setMostrarSenha((v) => !v)} aria-pressed={mostrarSenha} className="!min-h-[48px] !px-3">
                 {mostrarSenha ? 'Ocultar' : 'Mostrar'}
-              </button>
-            </div>
-          </div>
+              </Botao>
+            }
+          />
 
-          {erro && (
-            <p role="alert" className="text-sm text-erro">
-              {erro}
-            </p>
-          )}
+          {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
-          <button type="submit" disabled={!ambienteConfigurado || enviando} className={ESTILO_BOTAO}>
+          <Botao type="submit" largo disabled={!ambienteConfigurado} carregando={enviando}>
             {enviando ? 'Criando conta…' : 'Criar conta'}
-          </button>
-
-          <Link to="/entrar" className={`${ESTILO_LINK} text-center`}>
+          </Botao>
+          <Botao variante="texto" para="/entrar" className="self-start">
             Já tenho conta
-          </Link>
+          </Botao>
         </form>
       )}
-    </CartaoAutenticacao>
+    </TelaEntrada>
   );
 }

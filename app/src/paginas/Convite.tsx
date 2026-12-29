@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import CartaoAutenticacao, { ESTILO_BOTAO, ESTILO_LINK } from '../componentes/CartaoAutenticacao';
-import { EstadoCarregando, EstadoErro, ESTILO_BOTAO_SECUNDARIO } from '../componentes/Estados';
+import { useNavigate, useParams } from 'react-router-dom';
+import TelaEntrada from '../componentes/TelaEntrada';
+import { Aviso, Botao, ListraPoste } from '../componentes/kit';
 import { rotuloPapel, useBarbearia } from '../lib/barbearia';
 import { guardarConvitePendente, limparConvitePendente } from '../lib/convitePendente';
 import { mensagemErro } from '../lib/erros';
@@ -93,47 +93,52 @@ export default function Convite() {
 
   let conteudo;
   if (carregando) {
-    conteudo = <EstadoCarregando texto="Conferindo o convite…" />;
+    conteudo = (
+      <div>
+        <p role="status" className="mb-2 text-aco-forte">
+          Conferindo o convite…
+        </p>
+        <ListraPoste andando rotulo="Conferindo o convite" />
+      </div>
+    );
   } else if (erroCarga) {
-    conteudo = <EstadoErro mensagem={erroCarga} onTentar={() => void carregar()} />;
+    conteudo = (
+      <Aviso tipo="erro" onTentar={() => void carregar()}>
+        {erroCarga}
+      </Aviso>
+    );
   } else if (!convite || !convite.valido) {
     conteudo = (
       <div className="flex flex-col gap-4">
-        <p role="alert" className="text-erro">
-          Convite inválido ou vencido.
-        </p>
-        <Link to="/entrar" className={ESTILO_BOTAO_SECUNDARIO}>
+        <Aviso tipo="erro">Convite inválido ou vencido.</Aviso>
+        <Botao variante="secundario" largo para="/entrar">
           Ir para entrar
-        </Link>
+        </Botao>
       </div>
     );
   } else {
     const destino = convite.barbearia ? `da ${convite.barbearia}` : 'de uma barbearia';
     conteudo = (
       <div className="flex flex-col gap-4">
-        <p className="text-texto">
+        <p>
           Você foi convidado para a equipe {destino} como <strong>{rotuloPapel(convite.papel)}</strong>.
         </p>
 
         {usuario ? (
           <>
-            <button type="button" onClick={() => void aceitar()} disabled={aceitando || !ambienteConfigurado} className={ESTILO_BOTAO}>
+            <Botao largo onClick={() => void aceitar()} disabled={!ambienteConfigurado} carregando={aceitando}>
               {aceitando ? 'Aceitando…' : 'Aceitar convite'}
-            </button>
-            {erroAceite && (
-              <p role="alert" className="text-sm text-erro">
-                {erroAceite}
-              </p>
-            )}
+            </Botao>
+            {erroAceite && <Aviso tipo="erro">{erroAceite}</Aviso>}
           </>
         ) : (
           <div className="flex flex-col gap-3">
-            <Link to="/entrar" onClick={guardarParaDepois} className={ESTILO_BOTAO}>
+            <Botao largo para="/entrar" onClick={guardarParaDepois}>
               Entrar
-            </Link>
-            <Link to="/criar-conta" onClick={guardarParaDepois} className={ESTILO_BOTAO_SECUNDARIO}>
+            </Botao>
+            <Botao variante="secundario" largo para="/criar-conta" onClick={guardarParaDepois}>
               Criar conta
-            </Link>
+            </Botao>
           </div>
         )}
       </div>
@@ -141,11 +146,13 @@ export default function Convite() {
   }
 
   return (
-    <CartaoAutenticacao titulo="Convite da equipe">
+    <TelaEntrada titulo="Convite da equipe">
       {conteudo}
-      <Link to="/entrar" className={`${ESTILO_LINK} mt-4 block text-center`}>
-        Voltar para entrar
-      </Link>
-    </CartaoAutenticacao>
+      {convite?.valido !== false && (
+        <Botao variante="texto" para="/entrar" className="mt-4">
+          Voltar para entrar
+        </Botao>
+      )}
+    </TelaEntrada>
   );
 }

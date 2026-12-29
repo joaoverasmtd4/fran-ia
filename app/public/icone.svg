@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="#F5A524"/>
-  <text x="256" y="256" fill="#111315" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="320" font-weight="700" text-anchor="middle" dominant-baseline="central">F</text>
+  <rect width="512" height="512" rx="96" fill="#131A2A"/>
+  <clipPath id="vidro"><rect x="184" y="136" width="144" height="240"/></clipPath>
+  <rect x="184" y="136" width="144" height="240" fill="#FFFFFF"/>
+  <g clip-path="url(#vidro)">
+    <path fill="#D5322D" d="M184 176l144-96v52l-144 96zM184 384l144-96v52l-144 96z"/>
+    <path fill="#2146C7" d="M184 280l144-96v52l-144 96z"/>
+  </g>
+  <rect x="160" y="96" width="192" height="40" rx="12" fill="#F6F7F9"/>
+  <rect x="160" y="376" width="192" height="40" rx="12" fill="#F6F7F9"/>
+  <circle cx="256" cy="74" r="22" fill="#F6F7F9"/>
 </svg>

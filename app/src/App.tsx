@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProvedorSessao } from './lib/sessao';
 import { ProvedorBarbearia } from './lib/barbearia';
 import RotaProtegida from './componentes/RotaProtegida';
@@ -11,9 +11,18 @@ import CriarConta from './paginas/CriarConta';
 import Comecar from './paginas/Comecar';
 import Convite from './paginas/Convite';
 import Equipe from './paginas/Equipe';
-import { Agenda, Clientes, Comandas, Inicio } from './paginas/Espacos';
+import Agenda from './paginas/Agenda';
+import Clientes from './paginas/Clientes';
+import FichaCliente from './paginas/FichaCliente';
+import Comandas from './paginas/Comandas';
+import Comanda from './paginas/Comanda';
+import Caixa from './paginas/Caixa';
+import Servicos from './paginas/Servicos';
+import Produtos from './paginas/Produtos';
+import Horarios from './paginas/Horarios';
 import Mais from './paginas/Mais';
 import NaoEncontrada from './paginas/NaoEncontrada';
+import Vitrine from './paginas/Vitrine';
 
 export default function App() {
   return (
@@ -21,6 +30,7 @@ export default function App() {
       <ProvedorSessao>
         <ProvedorBarbearia>
           <Routes>
+            <Route path="/vitrine" element={<Vitrine />} />
             <Route path="/entrar" element={<Entrar />} />
             <Route path="/criar-conta" element={<CriarConta />} />
             <Route path="/convite/:token" element={<Convite />} />
@@ -32,12 +42,18 @@ export default function App() {
 
               <Route element={<RotaBarbearia />}>
                 <Route element={<Layout />}>
-                  <Route index element={<Inicio />} />
-                  <Route path="agenda" element={<Agenda />} />
+                  <Route index element={<Agenda />} />
+                  <Route path="agenda" element={<Navigate to="/" replace />} />
                   <Route path="clientes" element={<Clientes />} />
+                  <Route path="clientes/:id" element={<FichaCliente />} />
                   <Route path="comandas" element={<Comandas />} />
+                  <Route path="comandas/:id" element={<Comanda />} />
+                  <Route path="caixa" element={<Caixa />} />
                   <Route path="mais" element={<Mais />} />
                   <Route path="mais/equipe" element={<Equipe />} />
+                  <Route path="mais/servicos" element={<Servicos />} />
+                  <Route path="mais/produtos" element={<Produtos />} />
+                  <Route path="mais/horarios" element={<Horarios />} />
                 </Route>
               </Route>
             </Route>

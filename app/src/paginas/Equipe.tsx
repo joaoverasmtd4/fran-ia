@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Database } from '../lib/banco.types';
-import { ESTILO_BOTAO, ESTILO_CAMPO } from '../componentes/CartaoAutenticacao';
-import { EstadoErro, EstadoVazio, ESTILO_BOTAO_SECUNDARIO } from '../componentes/Estados';
+import { Aviso, Bolinha, Botao, Campo, Linha, ListraPoste, Selecao, Vazio } from '../componentes/kit';
 import { rotuloPapel, useBarbearia } from '../lib/barbearia';
 import { mensagemErro } from '../lib/erros';
 import { useSessao } from '../lib/sessao';
@@ -16,8 +15,8 @@ type ConvitePendente = Pick<
 >;
 
 const DIAS_CONVITE = 7;
-const ESTILO_CARTAO = 'flex flex-col gap-3 rounded-xl border border-borda bg-superficie p-4';
-const ESTILO_LINHA = 'flex min-h-[44px] flex-wrap items-center justify-between gap-2 border-t border-borda pt-3';
+const ESTILO_SECAO = 'flex flex-col gap-3 border-t border-linha pt-4 first:border-t-0 first:pt-0';
+const ESTILO_TITULO = 'font-placa text-titulo font-semibold';
 
 function dataCurta(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -103,11 +102,7 @@ export default function Equipe() {
   }, [ehGestor, carregarEquipe]);
 
   if (!ehGestor) {
-    return (
-      <section className={ESTILO_CARTAO}>
-        <p className="text-texto-suave">Seu perfil não tem acesso a esta tela.</p>
-      </section>
-    );
+    return <Vazio titulo="Sem acesso" texto="Seu perfil não tem acesso a esta tela." />;
   }
 
   const papeisConvite = ehDono ? ['gerente', 'barbeiro', 'recepcao'] : ['barbeiro', 'recepcao'];
@@ -239,120 +234,113 @@ export default function Equipe() {
   }
 
   if (erroEquipe && !carregandoEquipe && barbeiros.length === 0 && membros.length === 0) {
-    return <EstadoErro mensagem={erroEquipe} onTentar={() => void carregarEquipe()} />;
+    return (
+      <Aviso tipo="erro" onTentar={() => void carregarEquipe()}>
+        {erroEquipe}
+      </Aviso>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {erroEquipe && <EstadoErro mensagem={erroEquipe} onTentar={() => void carregarEquipe()} />}
+    <div className="flex flex-col gap-6">
+      {erroEquipe && (
+        <Aviso tipo="erro" onTentar={() => void carregarEquipe()}>
+          {erroEquipe}
+        </Aviso>
+      )}
       {carregandoEquipe && (
-        <p role="status" className="text-sm text-texto-suave">
-          Atualizando a equipe…
-        </p>
+        <div>
+          <p role="status" className="mb-1 text-apoio text-aco-forte">
+            Atualizando a equipe…
+          </p>
+          <ListraPoste andando rotulo="Atualizando a equipe" />
+        </div>
       )}
 
       {/* Barbeiros */}
-      <section aria-labelledby="titulo-barbeiros" className={ESTILO_CARTAO}>
-        <h2 id="titulo-barbeiros" className="text-base font-semibold">
+      <section aria-labelledby="titulo-barbeiros" className={ESTILO_SECAO}>
+        <h2 id="titulo-barbeiros" className={ESTILO_TITULO}>
           Barbeiros
         </h2>
         {barbeiros.length === 0 ? (
-          <EstadoVazio texto="Nenhum barbeiro cadastrado ainda." />
+          <p className="text-aco-forte">Nenhum barbeiro cadastrado. Adicione o primeiro abaixo.</p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className="divide-y divide-linha border-y border-linha">
             {barbeiros.map((b) => (
-              <li key={b.id} className={ESTILO_LINHA}>
-                <span className="min-w-0 flex-1 break-words">{b.nome}</span>
-                <span className="text-sm text-texto-suave">{b.ativo ? 'Ativo' : 'Inativo'}</span>
+              <li key={b.id}>
+                <Linha
+                  inicio={<Bolinha nome={b.nome} cor={b.cor} />}
+                  titulo={b.nome}
+                  valor={<span className="text-apoio text-aco-forte">{b.ativo ? 'Ativo' : 'Inativo'}</span>}
+                />
               </li>
             ))}
           </ul>
         )}
 
-        <form onSubmit={adicionarBarbeiro} className="flex flex-col gap-3 border-t border-borda pt-3">
-          <h3 className="text-sm font-semibold">Novo barbeiro</h3>
-          <div>
-            <label htmlFor="novo-nome" className="text-sm text-texto-suave">
-              Nome *
-            </label>
-            <input
-              id="novo-nome"
-              type="text"
-              required
-              value={novoNome}
-              onChange={(e) => setNovoNome(e.target.value)}
-              disabled={salvandoBarbeiro}
-              className={ESTILO_CAMPO}
-            />
-          </div>
-          <div>
-            <label htmlFor="novo-telefone" className="text-sm text-texto-suave">
-              Telefone (opcional)
-            </label>
-            <input
-              id="novo-telefone"
-              type="tel"
-              value={novoTelefone}
-              onChange={(e) => setNovoTelefone(e.target.value)}
-              disabled={salvandoBarbeiro}
-              className={ESTILO_CAMPO}
-            />
-          </div>
-          {erroBarbeiro && (
-            <p role="alert" className="text-sm text-erro">
-              {erroBarbeiro}
-            </p>
-          )}
-          <button type="submit" disabled={!ambienteConfigurado || salvandoBarbeiro} className={ESTILO_BOTAO}>
+        <form onSubmit={adicionarBarbeiro} className="flex flex-col gap-3 pt-2">
+          <h3 className="font-semibold">Novo barbeiro</h3>
+          <Campo
+            rotulo="Nome"
+            id="novo-nome"
+            required
+            value={novoNome}
+            onChange={(e) => setNovoNome(e.target.value)}
+            disabled={salvandoBarbeiro}
+          />
+          <Campo
+            tipo="telefone"
+            rotulo="Telefone (opcional)"
+            id="novo-telefone"
+            placeholder="(47) 98888-7777"
+            valor={novoTelefone}
+            onValor={setNovoTelefone}
+            disabled={salvandoBarbeiro}
+          />
+          {erroBarbeiro && <Aviso tipo="erro">{erroBarbeiro}</Aviso>}
+          <Botao type="submit" largo disabled={!ambienteConfigurado} carregando={salvandoBarbeiro}>
             {salvandoBarbeiro ? 'Salvando…' : 'Adicionar barbeiro'}
-          </button>
+          </Botao>
         </form>
       </section>
 
       {/* Acessos */}
-      <section aria-labelledby="titulo-acessos" className={ESTILO_CARTAO}>
-        <h2 id="titulo-acessos" className="text-base font-semibold">
+      <section aria-labelledby="titulo-acessos" className={ESTILO_SECAO}>
+        <h2 id="titulo-acessos" className={ESTILO_TITULO}>
           Acessos
         </h2>
-        {erroAcesso && (
-          <p role="alert" className="text-sm text-erro">
-            {erroAcesso}
-          </p>
-        )}
+        {erroAcesso && <Aviso tipo="erro">{erroAcesso}</Aviso>}
         {membros.length === 0 ? (
-          <EstadoVazio texto="Nenhum acesso encontrado." />
+          <p className="text-aco-forte">Nenhum acesso encontrado.</p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className="divide-y divide-linha border-y border-linha">
             {membros.map((m) => {
               const nomeBarb = nomeDoBarbeiro(m.barbeiro_id);
               const ehVoce = m.user_id === usuario?.id;
               const emConfirmacao = confirmarRemocao === m.id;
               return (
-                <li key={m.id} className="flex flex-col gap-2 border-t border-borda py-3 first:border-t-0 first:pt-0">
-                  <p className="break-words">
-                    <span className="font-semibold">{rotuloPapel(m.papel)}</span>
-                    {nomeBarb && <span className="text-texto-suave"> · {nomeBarb}</span>}
-                    {ehVoce && <span className="text-texto-suave"> (você)</span>}
-                  </p>
-                  {emConfirmacao ? (
-                    <div className="flex flex-col gap-2">
-                      <p className="text-sm text-texto">Remover este acesso da equipe?</p>
-                      <button
-                        type="button"
-                        onClick={() => void removerAcesso(m.id)}
-                        disabled={removendo === m.id}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-erro px-4 font-semibold text-sobre-destaque disabled:opacity-60"
-                      >
+                <li key={m.id}>
+                  <Linha
+                    titulo={`${rotuloPapel(m.papel)}${ehVoce ? ' (você)' : ''}`}
+                    apoio={nomeBarb}
+                    valor={
+                      !emConfirmacao && (
+                        <Botao variante="texto" onClick={() => setConfirmarRemocao(m.id)}>
+                          Remover acesso
+                        </Botao>
+                      )
+                    }
+                  />
+                  {emConfirmacao && (
+                    <div className="flex flex-col gap-2 pb-3">
+                      <p>Remover este acesso da equipe?</p>
+                      <Botao variante="perigo" largo onClick={() => void removerAcesso(m.id)} carregando={removendo === m.id}>
                         {removendo === m.id ? 'Removendo…' : 'Confirmar remoção'}
-                      </button>
-                      <button type="button" onClick={() => setConfirmarRemocao(null)} className={ESTILO_BOTAO_SECUNDARIO}>
+                      </Botao>
+                      <Botao variante="secundario" largo onClick={() => setConfirmarRemocao(null)}>
                         Cancelar
-                      </button>
+                      </Botao>
                     </div>
-                  ) : (
-                    <button type="button" onClick={() => setConfirmarRemocao(m.id)} className={ESTILO_BOTAO_SECUNDARIO}>
-                      Remover acesso
-                    </button>
                   )}
                 </li>
               );
@@ -362,94 +350,62 @@ export default function Equipe() {
       </section>
 
       {/* Convidar */}
-      <section aria-labelledby="titulo-convidar" className={ESTILO_CARTAO}>
-        <h2 id="titulo-convidar" className="text-base font-semibold">
+      <section aria-labelledby="titulo-convidar" className={ESTILO_SECAO}>
+        <h2 id="titulo-convidar" className={ESTILO_TITULO}>
           Convidar
         </h2>
         <form onSubmit={gerarConvite} className="flex flex-col gap-3">
-          <div>
-            <label htmlFor="papel-convite" className="text-sm text-texto-suave">
-              Papel
-            </label>
-            <select
-              id="papel-convite"
-              value={papelConvite}
-              onChange={(e) => setPapelConvite(e.target.value)}
-              disabled={gerando}
-              className={ESTILO_CAMPO}
-            >
-              {papeisConvite.map((p) => (
-                <option key={p} value={p}>
-                  {rotuloPapel(p)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Selecao
+            rotulo="Papel"
+            id="papel-convite"
+            value={papelConvite}
+            onChange={(e) => setPapelConvite(e.target.value)}
+            disabled={gerando}
+            opcoes={papeisConvite.map((p) => ({ valor: p, rotulo: rotuloPapel(p) }))}
+          />
 
-          {papelConvite === 'barbeiro' && (
-            <div>
-              <label htmlFor="barbeiro-convite" className="text-sm text-texto-suave">
-                Barbeiro
-              </label>
-              {barbeirosSemAcesso.length === 0 ? (
-                <p className="mt-1 text-sm text-texto-suave">Todos os barbeiros ativos já têm acesso.</p>
-              ) : (
-                <select
-                  id="barbeiro-convite"
-                  value={barbeiroConvite}
-                  onChange={(e) => setBarbeiroConvite(e.target.value)}
-                  disabled={gerando}
-                  className={ESTILO_CAMPO}
-                >
-                  <option value="">Escolha um barbeiro</option>
-                  {barbeirosSemAcesso.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.nome}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-          )}
+          {papelConvite === 'barbeiro' &&
+            (barbeirosSemAcesso.length === 0 ? (
+              <p className="text-apoio text-aco-forte">Todos os barbeiros ativos já têm acesso.</p>
+            ) : (
+              <Selecao
+                rotulo="Barbeiro"
+                id="barbeiro-convite"
+                value={barbeiroConvite}
+                onChange={(e) => setBarbeiroConvite(e.target.value)}
+                disabled={gerando}
+                vazio="Escolha um barbeiro"
+                opcoes={barbeirosSemAcesso.map((b) => ({ valor: b.id, rotulo: b.nome }))}
+              />
+            ))}
 
-          <p className="text-sm text-texto-suave">O convite vale {DIAS_CONVITE} dias.</p>
+          <p className="text-apoio text-aco-forte">O convite vale {DIAS_CONVITE} dias.</p>
 
-          {erroConvite && (
-            <p role="alert" className="text-sm text-erro">
-              {erroConvite}
-            </p>
-          )}
+          {erroConvite && <Aviso tipo="erro">{erroConvite}</Aviso>}
 
-          <button type="submit" disabled={!ambienteConfigurado || gerando} className={ESTILO_BOTAO}>
+          <Botao type="submit" largo disabled={!ambienteConfigurado} carregando={gerando}>
             {gerando ? 'Gerando convite…' : 'Gerar link'}
-          </button>
+          </Botao>
         </form>
 
         {linkGerado && (
-          <div className="flex flex-col gap-3 rounded-lg border border-destaque/40 bg-fundo p-3">
-            <p className="text-sm font-semibold">Link do convite</p>
-            <p className="text-sm text-erro">Guarde o link agora: ele só aparece uma vez.</p>
-            <input
+          <div className="flex flex-col gap-3 border-l-4 border-azul-poste bg-branco p-3">
+            <Campo
               ref={campoLinkRef}
+              rotulo="Link do convite"
+              ajuda="Guarde o link agora: ele só aparece uma vez."
               readOnly
               value={linkGerado}
-              aria-label="Link do convite"
               onFocus={(e) => e.currentTarget.select()}
-              className="min-h-[44px] w-full rounded-lg border border-borda bg-superficie px-3 text-sm text-texto"
             />
-            <button type="button" onClick={() => void copiarLink()} className={ESTILO_BOTAO_SECUNDARIO}>
-              Copiar
-            </button>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(textoWhatsapp)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-destaque px-4 font-semibold text-sobre-destaque"
-            >
+            <Botao variante="secundario" largo onClick={() => void copiarLink()}>
+              Copiar link
+            </Botao>
+            <Botao largo href={`https://wa.me/?text=${encodeURIComponent(textoWhatsapp)}`}>
               Enviar no WhatsApp
-            </a>
+            </Botao>
             {avisoCopia && (
-              <p role="status" className="text-sm text-texto-suave">
+              <p role="status" className="text-apoio text-aco-forte">
                 {avisoCopia}
               </p>
             )}
@@ -458,36 +414,28 @@ export default function Equipe() {
       </section>
 
       {/* Convites pendentes */}
-      <section aria-labelledby="titulo-pendentes" className={ESTILO_CARTAO}>
-        <h2 id="titulo-pendentes" className="text-base font-semibold">
+      <section aria-labelledby="titulo-pendentes" className={ESTILO_SECAO}>
+        <h2 id="titulo-pendentes" className={ESTILO_TITULO}>
           Convites pendentes
         </h2>
-        {erroRevogar && (
-          <p role="alert" className="text-sm text-erro">
-            {erroRevogar}
-          </p>
-        )}
+        {erroRevogar && <Aviso tipo="erro">{erroRevogar}</Aviso>}
         {convites.length === 0 ? (
-          <EstadoVazio texto="Nenhum convite pendente." />
+          <p className="text-aco-forte">Nenhum convite pendente.</p>
         ) : (
-          <ul className="flex flex-col">
+          <ul className="divide-y divide-linha border-y border-linha">
             {convites.map((c) => (
-              <li key={c.id} className="flex flex-col gap-2 border-t border-borda py-3 first:border-t-0 first:pt-0">
-                <p className="break-words">
-                  <span className="font-semibold">{rotuloPapel(c.papel)}</span>
-                  {c.barbeiro_id && nomeDoBarbeiro(c.barbeiro_id) && (
-                    <span className="text-texto-suave"> · {nomeDoBarbeiro(c.barbeiro_id)}</span>
-                  )}
-                  <span className="text-texto-suave"> · vence em {dataCurta(c.expira_em)}</span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void revogarConvite(c.id)}
-                  disabled={revogando === c.id}
-                  className={ESTILO_BOTAO_SECUNDARIO}
-                >
-                  {revogando === c.id ? 'Cancelando…' : 'Cancelar convite'}
-                </button>
+              <li key={c.id}>
+                <Linha
+                  titulo={rotuloPapel(c.papel)}
+                  apoio={[c.barbeiro_id && nomeDoBarbeiro(c.barbeiro_id), `vence em ${dataCurta(c.expira_em)}`]
+                    .filter(Boolean)
+                    .join(', ')}
+                  valor={
+                    <Botao variante="texto" onClick={() => void revogarConvite(c.id)} carregando={revogando === c.id}>
+                      {revogando === c.id ? 'Cancelando…' : 'Cancelar convite'}
+                    </Botao>
+                  }
+                />
               </li>
             ))}
           </ul>

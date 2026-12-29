@@ -1,75 +1,87 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Botao, Caixinha, Linha } from '../componentes/kit';
 import { rotuloPapel, useBarbearia } from '../lib/barbearia';
 import { useSessao } from '../lib/sessao';
-
-const ESTILO_ITEM =
-  'flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg border border-borda bg-superficie px-4 text-left font-semibold text-texto';
+import { aplicarClasseTema, salvarTema, temaAtual, type Tema } from '../lib/tema';
 
 export default function Mais() {
   const { sair } = useSessao();
   const { lista, atual, ehGestor, trocar } = useBarbearia();
   const [mostrarTroca, setMostrarTroca] = useState(false);
+  const [tema, setTema] = useState<Tema>(temaAtual);
+
+  function mudarTema(novo: Tema) {
+    aplicarClasseTema(novo);
+    salvarTema(novo);
+    setTema(novo);
+  }
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-label="Conta" className="flex flex-col gap-2">
+    <div className="flex flex-col gap-6">
+      <ul aria-label="Conta" className="divide-y divide-linha border-y border-linha">
         {ehGestor && (
-          <Link to="/mais/equipe" className={ESTILO_ITEM}>
-            Equipe e convites
-          </Link>
+          <li>
+            <Linha titulo="Equipe e convites" apoio="Barbeiros, acessos e links de convite" para="/mais/equipe" />
+          </li>
+        )}
+        {ehGestor && (
+          <li>
+            <Linha titulo="Serviços e preços" apoio="Duração, preço e comissão" para="/mais/servicos" />
+          </li>
+        )}
+        {ehGestor && (
+          <li>
+            <Linha titulo="Horários da equipe" apoio="Jornada, pausa e folgas" para="/mais/horarios" />
+          </li>
+        )}
+        {ehGestor && (
+          <li>
+            <Linha titulo="Produtos e bebidas" apoio="Preço e estoque" para="/mais/produtos" />
+          </li>
         )}
 
         {lista.length > 1 && (
-          <>
-            <button
-              type="button"
+          <li>
+            <Linha
+              titulo="Trocar de barbearia"
+              apoio={atual?.nome}
               onClick={() => setMostrarTroca((v) => !v)}
               aria-expanded={mostrarTroca}
-              className={ESTILO_ITEM}
-            >
-              Trocar de barbearia
-            </button>
+            />
             {mostrarTroca && (
-              <ul className="flex flex-col gap-2">
+              <ul className="divide-y divide-linha border-t border-linha pl-4">
                 {lista.map((linha) => {
                   const ehAtual = linha.barbearia_id === atual?.barbearia_id;
                   return (
                     <li key={linha.barbearia_id}>
-                      <button
-                        type="button"
+                      <Linha
+                        titulo={linha.nome}
+                        apoio={rotuloPapel(linha.papel)}
+                        valor={ehAtual && <span className="text-apoio font-semibold text-azul-poste">Atual</span>}
                         onClick={() => {
                           trocar(linha.barbearia_id);
                           setMostrarTroca(false);
                         }}
-                        className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg border border-borda bg-fundo px-4 text-left text-texto"
-                      >
-                        <span className="min-w-0 flex-1 truncate">{linha.nome}</span>
-                        <span className="shrink-0 text-xs text-texto-suave">
-                          {ehAtual ? 'Atual · ' : ''}
-                          {rotuloPapel(linha.papel)}
-                        </span>
-                      </button>
+                      />
                     </li>
                   );
                 })}
               </ul>
             )}
-          </>
+          </li>
         )}
 
-        <Link to="/comecar" className={ESTILO_ITEM}>
-          Nova barbearia
-        </Link>
-      </section>
+        <li>
+          <Linha titulo="Nova barbearia" para="/comecar" />
+        </li>
+        <li className="py-1">
+          <Caixinha rotulo="Tema escuro" checked={tema === 'escuro'} onChange={(e) => mudarTema(e.target.checked ? 'escuro' : 'claro')} />
+        </li>
+      </ul>
 
-      <button
-        type="button"
-        onClick={() => void sair()}
-        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-borda bg-superficie px-4 font-semibold text-texto"
-      >
+      <Botao variante="secundario" largo onClick={() => void sair()}>
         Sair
-      </button>
+      </Botao>
     </div>
   );
 }

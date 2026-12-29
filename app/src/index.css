@@ -2,32 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tema escuro (padrão). Valores em canais RGB para o Tailwind aceitar opacidade. */
+/* Tema claro (padrão). Canais RGB para o Tailwind aceitar opacidade. */
 :root {
-  --cor-fundo: 17 19 21;
-  --cor-superficie: 26 29 33;
-  --cor-borda: 42 47 54;
-  --cor-texto: 244 241 234;
-  --cor-texto-suave: 167 163 154;
-  --cor-destaque: 245 165 36;
-  --cor-sobre-destaque: 17 19 21;
-  --cor-erro: 239 83 80;
-  --cor-sucesso: 76 175 122;
-  color-scheme: dark;
+  --cor-porcelana: 246 247 249; /* #F6F7F9 fundo */
+  --cor-branco: 255 255 255; /* #FFFFFF superfície */
+  --cor-tinta: 19 26 42; /* #131A2A texto */
+  --cor-azul-poste: 33 70 199; /* #2146C7 ação e links */
+  --cor-vermelho-poste: 213 50 45; /* #D5322D faltou, cancelado, ações destrutivas */
+  --cor-aco: 138 147 166; /* #8A93A6 traços e ícones */
+  --cor-aco-forte: 85 94 114; /* #555E72 texto secundário (AA) */
+  --cor-verde-caixa: 23 112 74; /* #17704A dinheiro e concluído (AA) */
+  --cor-placa: 19 26 42; /* faixa do topo: escura nos dois temas */
+  --cor-sobre-placa: 246 247 249;
+  --cor-sobre-acao: 255 255 255;
+  --cor-linha: 218 222 230; /* #DADEE6 linhas finas */
+  color-scheme: light;
 }
 
-/* Tema claro: classe "claro" no elemento html. */
-:root.claro {
-  --cor-fundo: 247 245 240;
-  --cor-superficie: 255 255 255;
-  --cor-borda: 228 224 214;
-  --cor-texto: 22 24 27;
-  --cor-texto-suave: 107 103 94;
-  --cor-destaque: 199 119 0;
-  --cor-sobre-destaque: 255 255 255;
-  --cor-erro: 198 40 40;
-  --cor-sucesso: 46 125 79;
-  color-scheme: light;
+/* Tema escuro, preparado: classe "escuro" no elemento html. */
+:root.escuro {
+  --cor-porcelana: 14 18 29;
+  --cor-branco: 23 29 44;
+  --cor-tinta: 238 240 245;
+  --cor-azul-poste: 139 165 255;
+  --cor-vermelho-poste: 255 122 115;
+  --cor-aco: 122 132 154;
+  --cor-aco-forte: 168 177 196;
+  --cor-verde-caixa: 87 201 148;
+  --cor-placa: 6 9 17;
+  --cor-sobre-placa: 246 247 249;
+  --cor-sobre-acao: 14 18 29;
+  --cor-linha: 44 52 72;
+  color-scheme: dark;
 }
 
 html {
@@ -37,14 +43,95 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  overflow-x: hidden;
-  background-color: rgb(var(--cor-fundo));
-  color: rgb(var(--cor-texto));
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: clip;
+  background-color: rgb(var(--cor-porcelana));
+  color: rgb(var(--cor-tinta));
+  font-family: Barlow, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 :focus-visible {
-  outline: 3px solid rgb(var(--cor-destaque));
+  outline: 3px solid rgb(var(--cor-azul-poste));
   outline-offset: 2px;
+}
+
+/* Sobre a placa escura o contorno precisa ser claro. */
+.na-placa :focus-visible {
+  outline-color: rgb(var(--cor-sobre-placa));
+}
+
+/* Listra do poste: ladrilho de 32 px (vermelho, branco, azul, branco). */
+.listra-poste {
+  height: 6px;
+  width: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' viewBox='0 0 32 8' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h32v8H0z'/%3E%3Cpath fill='%23D5322D' d='M0 8L8 0h8L8 8z'/%3E%3Cpath fill='%232146C7' d='M16 8l8-8h8l-8 8z'/%3E%3C/svg%3E");
+  background-size: 32px 100%;
+  background-repeat: repeat-x;
+}
+
+.listra-andando {
+  animation: listra-andar 0.7s linear infinite;
+}
+
+@keyframes listra-andar {
+  to {
+    background-position-x: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listra-andando {
+    animation: none;
+  }
+}
+
+/* Picote do bilhete: dentes com um fio de contorno. */
+.picote {
+  position: relative;
+  height: 9px;
+}
+
+.picote::before,
+.picote::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M0 9L6 1l6 8z'/%3E%3C/svg%3E") repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='9'%3E%3Cpath d='M0 9L6 1l6 8z'/%3E%3C/svg%3E") repeat-x;
+}
+
+.picote::before {
+  background: rgb(var(--cor-aco));
+}
+
+.picote::after {
+  top: 1.5px;
+  background: rgb(var(--cor-branco));
+}
+
+/* Na vitrine pelo celular, as telas-modelo ficam uma abaixo da outra: barra sem prender. */
+@media (max-width: 639px) {
+  .moldura .barra-modelo {
+    position: static;
+  }
+}
+
+.sem-barra {
+  scrollbar-width: none;
+}
+
+.sem-barra::-webkit-scrollbar {
+  display: none;
+}
+
+/* Folha: sobe de baixo no celular, diálogo central no computador. */
+dialog.folha::backdrop {
+  background: rgb(19 26 42 / 0.55);
 }

@@ -1,15 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Botao, ListraPoste } from '../componentes/kit';
 
 export default function NaoEncontrada() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-fundo p-4 text-center text-texto">
-      <h1 className="text-xl font-semibold">Página não encontrada</h1>
-      <Link
-        to="/"
-        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-destaque px-4 font-semibold text-sobre-destaque"
-      >
-        Voltar para o Início
-      </Link>
-    </main>
+    <div className="min-h-dvh">
+      <ListraPoste />
+      <main className="mx-auto flex w-full max-w-sm flex-col items-start gap-4 p-4 pt-16">
+        <h1 className="font-placa text-titulo font-semibold">Página não encontrada</h1>
+        <Botao para="/">Voltar para a agenda</Botao>
+      </main>
+    </div>
   );
 }

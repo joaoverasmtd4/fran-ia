@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import CartaoAutenticacao, { ESTILO_BOTAO, ESTILO_CAMPO, ESTILO_LINK } from '../componentes/CartaoAutenticacao';
+import TelaEntrada from '../componentes/TelaEntrada';
+import { Aviso, Botao, Campo } from '../componentes/kit';
 import { ambienteConfigurado, supabase } from '../lib/supabase';
 
 export default function EsqueciSenha() {
@@ -25,43 +25,34 @@ export default function EsqueciSenha() {
   }
 
   return (
-    <CartaoAutenticacao titulo="Esqueci a senha">
+    <TelaEntrada titulo="Esqueci a senha">
       {enviado ? (
         <div className="flex flex-col gap-4">
-          <p role="status" className="text-texto">
-            Se existir uma conta com esse e-mail, o link foi enviado.
-          </p>
-          <Link to="/entrar" className={`${ESTILO_LINK} text-center`}>
+          <Aviso tipo="sucesso">Se existir uma conta com esse e-mail, o link foi enviado.</Aviso>
+          <Botao variante="texto" para="/entrar" className="self-start">
             Voltar para entrar
-          </Link>
+          </Botao>
         </div>
       ) : (
         <form onSubmit={enviar} className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="email" className="text-sm text-texto-suave">
-              E-mail
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={ESTILO_CAMPO}
-            />
-          </div>
-
-          <button type="submit" disabled={!ambienteConfigurado || enviando} className={ESTILO_BOTAO}>
+          <Campo
+            rotulo="E-mail"
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Botao type="submit" largo disabled={!ambienteConfigurado} carregando={enviando}>
             {enviando ? 'Enviando…' : 'Enviar link'}
-          </button>
-
-          <Link to="/entrar" className={`${ESTILO_LINK} text-center`}>
+          </Botao>
+          <Botao variante="texto" para="/entrar" className="self-start">
             Voltar para entrar
-          </Link>
+          </Botao>
         </form>
       )}
-    </CartaoAutenticacao>
+    </TelaEntrada>
   );
 }

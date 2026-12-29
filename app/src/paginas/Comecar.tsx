@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ESTILO_BOTAO, ESTILO_CAMPO, ESTILO_LINK } from '../componentes/CartaoAutenticacao';
+import { useNavigate } from 'react-router-dom';
+import TelaEntrada from '../componentes/TelaEntrada';
+import { Aviso, Botao, Caixinha, Campo, Passos, Selecao, type EstadoPasso, type Passo } from '../componentes/kit';
 import { useBarbearia } from '../lib/barbearia';
 import { mensagemErro } from '../lib/erros';
 import { gerarUuid } from '../lib/ids';
@@ -11,29 +12,12 @@ const UFS = [
   'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
 ];
 
-type Estado = 'aguardando' | 'fazendo' | 'feito' | 'erro';
-type Passo = { rotulo: string; estado: Estado };
-
 const PASSOS_INICIAIS: Passo[] = [
   { rotulo: 'Criando a barbearia', estado: 'aguardando' },
   { rotulo: 'Montando a unidade Matriz', estado: 'aguardando' },
   { rotulo: 'Liberando seu acesso', estado: 'aguardando' },
   { rotulo: 'Pronto', estado: 'aguardando' },
 ];
-
-const CLASSE_ESTADO: Record<Estado, string> = {
-  aguardando: 'border border-borda',
-  fazendo: 'animate-pulse bg-destaque',
-  feito: 'bg-sucesso',
-  erro: 'bg-erro',
-};
-
-const TEXTO_ESTADO: Record<Estado, string> = {
-  aguardando: 'Aguardando',
-  fazendo: 'Em andamento',
-  feito: 'Feito',
-  erro: 'Erro',
-};
 
 export default function Comecar() {
   const navigate = useNavigate();
@@ -50,7 +34,7 @@ export default function Comecar() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  function marcar(indice: number, estado: Estado) {
+  function marcar(indice: number, estado: EstadoPasso) {
     setPassos((atuais) => atuais && atuais.map((p, i) => (i === indice ? { ...p, estado } : p)));
   }
 
@@ -113,145 +97,64 @@ export default function Comecar() {
   const textoBotao = enviando ? 'Criando…' : erro && passos ? 'Tentar de novo' : 'Criar barbearia';
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 bg-fundo p-4 text-texto">
-      <div className="flex flex-col gap-1 pt-4">
-        <p className="text-lg font-bold text-destaque">Fran IA</p>
-        <h1 className="text-xl font-semibold">Vamos montar sua barbearia</h1>
-      </div>
-
-      {!ambienteConfigurado && (
-        <p role="status" className="rounded-lg border border-destaque/40 bg-destaque/10 p-3 text-sm text-texto">
-          Ambiente ainda não configurado.
-        </p>
-      )}
-
-      <form onSubmit={enviar} className="flex flex-col gap-4 rounded-xl border border-borda bg-superficie p-4">
-        <div>
-          <label htmlFor="nome-barbearia" className="text-sm text-texto-suave">
-            Nome da barbearia *
-          </label>
-          <input
-            id="nome-barbearia"
-            name="nome-barbearia"
-            type="text"
-            required
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            disabled={enviando}
-            className={ESTILO_CAMPO}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="cidade" className="text-sm text-texto-suave">
-            Cidade
-          </label>
-          <input
-            id="cidade"
-            name="cidade"
-            type="text"
-            value={cidade}
-            onChange={(e) => setCidade(e.target.value)}
-            disabled={enviando}
-            className={ESTILO_CAMPO}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="uf" className="text-sm text-texto-suave">
-            UF
-          </label>
-          <select
+    <TelaEntrada titulo="Vamos montar sua barbearia">
+      <form onSubmit={enviar} className="flex flex-col gap-4">
+        <Campo
+          rotulo="Nome da barbearia"
+          id="nome-barbearia"
+          name="nome-barbearia"
+          required
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          disabled={enviando}
+        />
+        <div className="grid grid-cols-[1fr_7rem] gap-3">
+          <Campo rotulo="Cidade" id="cidade" name="cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} disabled={enviando} />
+          <Selecao
+            rotulo="UF"
             id="uf"
             name="uf"
             value={uf}
             onChange={(e) => setUf(e.target.value)}
             disabled={enviando}
-            className={ESTILO_CAMPO}
-          >
-            <option value="">Escolha a UF</option>
-            {UFS.map((sigla) => (
-              <option key={sigla} value={sigla}>
-                {sigla}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="bairro" className="text-sm text-texto-suave">
-            Bairro
-          </label>
-          <input
-            id="bairro"
-            name="bairro"
-            type="text"
-            value={bairro}
-            onChange={(e) => setBairro(e.target.value)}
-            disabled={enviando}
-            className={ESTILO_CAMPO}
+            vazio="UF"
+            opcoes={UFS.map((sigla) => ({ valor: sigla, rotulo: sigla }))}
           />
         </div>
+        <Campo rotulo="Bairro" id="bairro" name="bairro" value={bairro} onChange={(e) => setBairro(e.target.value)} disabled={enviando} />
 
-        <label className="flex min-h-[44px] items-center gap-3 text-texto">
-          <input
-            type="checkbox"
-            checked={atendeAqui}
-            onChange={(e) => setAtendeAqui(e.target.checked)}
-            disabled={enviando}
-            className="h-5 w-5 accent-destaque"
-          />
-          Eu também atendo clientes
-        </label>
+        <Caixinha rotulo="Eu também atendo clientes" checked={atendeAqui} onChange={(e) => setAtendeAqui(e.target.checked)} disabled={enviando} />
 
         {atendeAqui && (
-          <div>
-            <label htmlFor="nome-dono" className="text-sm text-texto-suave">
-              Seu nome como barbeiro *
-            </label>
-            <input
-              id="nome-dono"
-              name="nome-dono"
-              type="text"
-              required
-              value={nomeDono}
-              onChange={(e) => setNomeDono(e.target.value)}
-              disabled={enviando}
-              className={ESTILO_CAMPO}
-            />
-          </div>
+          <Campo
+            rotulo="Seu nome como barbeiro"
+            id="nome-dono"
+            name="nome-dono"
+            required
+            value={nomeDono}
+            onChange={(e) => setNomeDono(e.target.value)}
+            disabled={enviando}
+          />
         )}
 
-        {erro && (
-          <p role="alert" className="text-sm text-erro">
-            {erro}
-          </p>
-        )}
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
-        <button type="submit" disabled={!ambienteConfigurado || enviando} className={ESTILO_BOTAO}>
+        <Botao type="submit" largo disabled={!ambienteConfigurado} carregando={enviando}>
           {textoBotao}
-        </button>
+        </Botao>
       </form>
 
       {passos && (
-        <section aria-label="Andamento" className="rounded-xl border border-borda bg-superficie p-4">
-          <ol className="flex flex-col gap-2">
-            {passos.map((passo) => (
-              <li key={passo.rotulo} className="flex min-h-[44px] items-center gap-3">
-                <span aria-hidden="true" className={`h-3 w-3 shrink-0 rounded-full ${CLASSE_ESTADO[passo.estado]}`} />
-                <span className="min-w-0 flex-1">{passo.rotulo}</span>
-                <span className="text-xs text-texto-suave">{TEXTO_ESTADO[passo.estado]}</span>
-              </li>
-            ))}
-          </ol>
+        <section className="mt-4">
+          <Passos passos={passos} />
         </section>
       )}
 
       {lista.length > 0 && (
-        <Link to="/mais" className={`${ESTILO_LINK} text-center`}>
+        <Botao variante="texto" para="/mais" className="mt-2">
           Voltar
-        </Link>
+        </Botao>
       )}
-    </main>
+    </TelaEntrada>
   );
 }
