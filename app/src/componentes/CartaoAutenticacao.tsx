@@ -9,7 +9,9 @@ export const ESTILO_CAMPO =
 export const ESTILO_BOTAO =
   'inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-destaque px-4 font-semibold text-sobre-destaque disabled:cursor-not-allowed disabled:opacity-60';
 
-export const ESTILO_LINK = 'text-sm text-destaque underline underline-offset-4';
+// 44 px de altura: alvo de toque confortável no celular
+export const ESTILO_LINK =
+  'inline-flex min-h-[44px] items-center justify-center text-sm text-destaque underline underline-offset-4';
 
 export default function CartaoAutenticacao({ titulo, children }: Props) {
   return (
