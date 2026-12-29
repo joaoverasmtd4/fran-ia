@@ -13,3 +13,7 @@ verify_jwt = false
 
 [functions.atendente]
 verify_jwt = false
+
+# página pública: sem login; a função resolve o slug e o banco limita as tentativas
+[functions.agendar-publico]
+verify_jwt = false

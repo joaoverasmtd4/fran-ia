@@ -81,6 +81,7 @@ export async function conexao(req: Request, deps: Deps): Promise<Response> {
     return json({ conexao_id: linha.id, status, qr_base64: qr?.base64 ?? null, codigo: qr?.codigo ?? null });
   } catch (e) {
     await registrarErro(banco, barbearia, "whatsapp-conexao", e);
+    if (e instanceof Error && e.message === "Evolution não configurada") return erro("Servidor do WhatsApp sem configuração", 503);
     return erro("Não foi possível falar com o WhatsApp agora. Tente de novo.", 502);
   }
 }

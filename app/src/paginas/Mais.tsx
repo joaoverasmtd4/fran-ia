@@ -21,6 +21,46 @@ export default function Mais() {
       <ul aria-label="Conta" className="divide-y divide-linha border-y border-linha">
         {ehGestor && (
           <li>
+            <Linha titulo="Mentor" apoio="Saúde da barbearia e missão da semana" para="/mais/mentor" />
+          </li>
+        )}
+        {ehGestor && (
+          <li>
+            <Linha titulo="Financeiro" apoio="Faturamento, despesas e lucro" para="/mais/financeiro" />
+          </li>
+        )}
+        <li>
+          <Linha titulo="Comissões e vales" apoio="Acerto de cada barbeiro" para="/mais/comissoes" />
+        </li>
+        <li>
+          <Linha titulo="Metas" apoio="Alvo e quanto falta" para="/mais/metas" />
+        </li>
+        {ehGestor && (
+          <li>
+            <Linha titulo="WhatsApp e atendente" apoio="Conectar o número e as regras da Fran" para="/mais/whatsapp" />
+          </li>
+        )}
+        <li>
+          <Linha titulo="Conversas" apoio="O que a Fran está atendendo" para="/mais/conversas" />
+        </li>
+        <li>
+          <Linha titulo="Tapa-furo e retorno" apoio="Vagas preenchidas e dinheiro recuperado" para="/mais/tapa-furo" />
+        </li>
+        {ehGestor && (
+          <li>
+            <Linha titulo="Promoções" apoio="Fidelidade, desconto e cashback" para="/mais/promocoes" />
+          </li>
+        )}
+        {ehGestor && (
+          <li>
+            <Linha titulo="Clube, pacotes e vale-presente" apoio="Planos e venda no balcão" para="/mais/clube" />
+          </li>
+        )}
+        <li>
+          <Linha titulo="Fila de espera" apoio="Quem chegou sem hora" para="/mais/fila" />
+        </li>
+        {ehGestor && (
+          <li>
             <Linha titulo="Equipe e convites" apoio="Barbeiros, acessos e links de convite" para="/mais/equipe" />
           </li>
         )}
@@ -37,6 +77,11 @@ export default function Mais() {
         {ehGestor && (
           <li>
             <Linha titulo="Produtos e bebidas" apoio="Preço e estoque" para="/mais/produtos" />
+          </li>
+        )}
+        {ehGestor && (
+          <li>
+            <Linha titulo="Link de agendamento" apoio="Para o cliente marcar sozinho" para="/mais/link" />
           </li>
         )}
 

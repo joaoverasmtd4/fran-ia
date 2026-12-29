@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Aviso, Botao, Dinheiro, formatarDinheiro } from '../../componentes/kit';
-import { ROTULO_FORMA } from './dados';
-import type { Fechamento } from './Pagamento';
+import { rotuloLancamento, type Fechamento } from './Pagamento';
 
 export default function Concluido({ fechamento, titulo, onVer }: { fechamento: Fechamento; titulo: string; onVer: () => void }) {
   const cabecalho = useRef<HTMLHeadingElement>(null);
@@ -25,7 +24,7 @@ export default function Concluido({ fechamento, titulo, onVer }: { fechamento: F
         <ul className="divide-y divide-linha border-b border-linha">
           {fechamento.pagamentos.map((p, i) => (
             <li key={i} className="flex items-baseline justify-between gap-3 py-2">
-              <span className="font-semibold">{ROTULO_FORMA[p.forma]}</span>
+              <span className="font-semibold">{rotuloLancamento(p)}</span>
               <Dinheiro valor={p.valor / 100} />
             </li>
           ))}

@@ -1,5 +1,106 @@
-import { Vazio } from '../componentes/kit';
+import { useState } from 'react';
+import { Aviso, Botao, Folha, Linha, ListraPoste, Vazio } from '../componentes/kit';
+import { useBarbearia } from '../lib/barbearia';
+import { carregarPromocoes, type Situacao } from '../lib/dados/promocoes';
+import { useConsulta } from '../lib/dados/util';
+import Detalhe from './promocoes/Detalhe';
+import Formulario from './promocoes/Formulario';
+import { frase, type Regra } from './promocoes/regra';
+
+const ABAS: [Situacao, string][] = [['ativa', 'Ativas'], ['pausada', 'Pausadas'], ['rascunho', 'Rascunhos'], ['encerrada', 'Encerradas']];
+const VAZIO: Record<Situacao, string> = {
+  ativa: 'Nenhuma promoção ativa', pausada: 'Nenhuma promoção pausada', rascunho: 'Nenhum rascunho', encerrada: 'Nenhuma promoção encerrada',
+};
+
+type Aberta = null | { tipo: 'modelos' } | { tipo: 'form'; id?: string; nome: string; regra: Regra } | { tipo: 'detalhe'; id: string };
 
 export default function Promocoes() {
-  return <Vazio titulo="Promoções" />;
+  const { atual, ehGestor, carregando } = useBarbearia();
+  const barbeariaId = atual?.barbearia_id ?? null;
+  if (carregando) return <ListraPoste andando rotulo="Carregando" />;
+  if (!ehGestor || !barbeariaId) return <Vazio titulo="Só dono e gerente" texto="Seu acesso não mexe em promoções. Peça a quem cuida da barbearia." />;
+  return <Tela key={barbeariaId} barbeariaId={barbeariaId} />;
+}
+
+function Tela({ barbeariaId }: { barbeariaId: string }) {
+  const consulta = useConsulta(() => carregarPromocoes(barbeariaId), [barbeariaId]);
+  const [aba, setAba] = useState<Situacao>('ativa');
+  const [aberta, setAberta] = useState<Aberta>(null);
+  const [mensagem, setMensagem] = useState<string | null>(null);
+  const d = consulta.dados;
+
+  function pronto(texto: string) {
+    setMensagem(texto);
+    setAba(texto.includes('rascunho') ? 'rascunho' : texto.includes('pausada') ? 'pausada' : texto.includes('encerrada') ? 'encerrada' : 'ativa');
+    setAberta(null);
+    consulta.recarregar();
+  }
+  const nova = () => { setMensagem(null); setAberta({ tipo: 'modelos' }); };
+
+  if (!d) {
+    return consulta.erro ? <Aviso tipo="erro" onTentar={consulta.recarregar}>{consulta.erro}</Aviso> : (
+      <div><p role="status" className="text-apoio text-aco-forte">Carregando as promoções…</p><ListraPoste andando rotulo="Carregando" /></div>
+    );
+  }
+  const daAba = d.promocoes.filter((p) => p.status === aba);
+  const escolhida = aberta?.tipo === 'detalhe' ? d.promocoes.find((p) => p.id === aberta.id) : undefined;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Botao largo onClick={nova}>Nova promoção</Botao>
+      {mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}
+      {consulta.erro && <Aviso tipo="erro" onTentar={consulta.recarregar}>{consulta.erro}</Aviso>}
+      {consulta.carregando && <ListraPoste andando rotulo="Atualizando" />}
+      <div role="group" aria-label="Situação" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {ABAS.map(([s, t]) => (
+          <button key={s} type="button" aria-pressed={aba === s} onClick={() => setAba(s)}
+            className={`min-h-[44px] rounded border font-semibold ${aba === s ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}>
+            {t} ({d.promocoes.filter((p) => p.status === s).length})
+          </button>
+        ))}
+      </div>
+      {daAba.length === 0 ? (
+        <Vazio titulo={VAZIO[aba]} texto={aba === 'ativa' ? 'Escolha um modelo pronto, veja a simulação e ative.' : undefined}
+          acao={aba === 'ativa' ? <Botao variante="secundario" onClick={nova}>Escolher um modelo</Botao> : undefined} />
+      ) : (
+        <ul className="divide-y divide-linha border-y border-linha">
+          {daAba.map((p) => {
+            const r = d.resumo.find((x) => x.promocao_id === p.id);
+            return (
+              <li key={p.id}>
+                <Linha titulo={p.nome}
+                  apoio={<>{frase(p.regra, d.nomes)}{r && p.status !== 'rascunho' && <span className="mt-1 block font-semibold text-tinta">{r.participantes} {r.participantes === 1 ? 'participante' : 'participantes'}, {r.premios_dados} {r.premios_dados === 1 ? 'prêmio dado' : 'prêmios dados'}</span>}</>}
+                  onClick={() => { setMensagem(null); setAberta({ tipo: 'detalhe', id: p.id }); }} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <Folha aberta={aberta !== null} onFechar={() => setAberta(null)}
+        titulo={aberta?.tipo === 'modelos' ? 'Modelos prontos' : aberta?.tipo === 'form' ? 'Ajustar promoção' : escolhida?.nome ?? 'Promoção'}>
+        {aberta?.tipo === 'modelos' && (
+          <ul className="divide-y divide-linha">
+            {d.modelos.map((m) => (
+              <li key={m.id}>
+                {m.disponivel ? (
+                  <Linha titulo={m.nome} apoio={m.descricao} onClick={() => setAberta({ tipo: 'form', nome: m.nome, regra: m.regra })} />
+                ) : (
+                  <button type="button" disabled className="block w-full py-2 text-left text-aco-forte">
+                    <span className="block font-semibold opacity-70">{m.nome}</span>
+                    <span className="block text-apoio">Indisponível: {m.motivo_indisponivel}</span>
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {aberta?.tipo === 'form' && <Formulario barbeariaId={barbeariaId} nomes={d.nomes} inicial={aberta} onPronto={pronto} />}
+        {escolhida && (
+          <Detalhe promocao={escolhida} resumo={d.resumo.find((x) => x.promocao_id === escolhida.id)} nomes={d.nomes} onMudou={pronto}
+            onEditar={() => setAberta({ tipo: 'form', id: escolhida.id, nome: escolhida.nome, regra: escolhida.regra })} />
+        )}
+      </Folha>
+    </div>
+  );
 }

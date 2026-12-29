@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Aviso, Botao, Campo, Dinheiro } from '../../componentes/kit';
-import { fecharComanda, paraCentavos, useAcao, type FormaPagamento } from '../../lib/dados';
-import { fecharSemPagamento, lerResultado, ROTULO_FORMA, type ResultadoFechamento } from './dados';
+import { chamar, cliente, paraCentavos, useAcao, type FormaPagamento } from '../../lib/dados';
+import BeneficiosCliente, { type BeneficioUsado } from './BeneficiosCliente';
+import { lerResultado, ROTULO_FORMA, type ResultadoFechamento } from './dados';
 
-export type Lancamento = { forma: FormaPagamento; valor: number; troco: number }; // centavos
+export type Lancamento = { forma: FormaPagamento | 'cashback' | 'beneficio'; valor: number; troco: number; rotulo?: string }; // centavos
 export type Fechamento = ResultadoFechamento & { pagamentos: Lancamento[] };
 
 type Props = {
@@ -12,6 +13,8 @@ type Props = {
   onFechada: (f: Fechamento) => void;
   onFalha: () => void;
   onOcupado: (ocupado: boolean) => void;
+  cashback?: number; // centavos
+  clienteId?: string | null;
 };
 
 const COMO: Record<FormaPagamento, string> = {
@@ -21,14 +24,22 @@ const COMO: Record<FormaPagamento, string> = {
   debito: 'no débito',
 };
 
-export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcupado }: Props) {
-  const [lancados, setLancados] = useState<Lancamento[]>([]);
+export function rotuloLancamento(l: Lancamento) {
+  if (l.forma === 'cashback') return 'Cashback';
+  return l.forma === 'beneficio' ? (l.rotulo ?? 'Benefício') : ROTULO_FORMA[l.forma];
+}
+
+export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcupado, cashback = 0, clienteId }: Props) {
+  const [lancados, setLancados] = useState<Lancamento[]>(() =>
+    Math.min(cashback, total) > 0 ? [{ forma: 'cashback', valor: Math.min(cashback, total), troco: 0 }] : []);
+  // pacote, clube e vale-presente
+  const [usados, setUsados] = useState<BeneficioUsado[]>([]);
   const [forma, setForma] = useState<FormaPagamento>('dinheiro');
   /** null = o que falta. */
   const [digitado, setDigitado] = useState<number | null>(null);
   const [recebido, setRecebido] = useState<number | null>(null);
 
-  const pago = lancados.reduce((s, l) => s + l.valor, 0);
+  const pago = lancados.reduce((s, l) => s + l.valor, 0) + usados.reduce((s, u) => s + u.centavos, 0);
   const falta = total - pago;
   const valor = digitado === null ? Math.max(0, falta) : paraCentavos(digitado);
   const recebidoCent = forma === 'dinheiro' && recebido !== null ? paraCentavos(recebido) : null;
@@ -39,9 +50,12 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
   const fechar = useAcao(async () => {
     onOcupado(true);
     try {
-      const bruto = lancados.length
-        ? await fecharComanda(comandaId, lancados.map(({ forma, valor }) => ({ forma, valor })))
-        : await fecharSemPagamento(comandaId);
+      const bruto = await chamar(
+        cliente().rpc('fechar_comanda', {
+          p_comanda_id: comandaId,
+          p_pagamentos: [...lancados.map((l) => ({ forma: l.forma, valor: l.valor / 100 })), ...usados.map((u) => u.linha)],
+        }),
+      );
       return lerResultado(bruto);
     } catch (falha) {
       onFalha();
@@ -60,7 +74,7 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
 
   async function concluir() {
     const resultado = await fechar.executar();
-    if (resultado) onFechada({ ...resultado, pagamentos: lancados });
+    if (resultado) onFechada({ ...resultado, pagamentos: [...lancados, ...usados.map((u) => ({ forma: 'beneficio' as const, valor: u.centavos, troco: 0, rotulo: u.rotulo }))] });
   }
 
   return (
@@ -85,7 +99,7 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
           {lancados.map((l, i) => (
             <li key={i} className="flex items-center justify-between gap-3 py-1">
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{ROTULO_FORMA[l.forma]}</span>
+                <span className="block font-semibold">{rotuloLancamento(l)}</span>
                 {l.troco > 0 && (
                   <span className="block text-apoio font-semibold text-verde-caixa">Troco {(l.troco / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span>
                 )}
@@ -97,6 +111,10 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
             </li>
           ))}
         </ul>
+      )}
+
+      {clienteId && total > 0 && (
+        <BeneficiosCliente comandaId={comandaId} clienteId={clienteId} falta={falta} usados={usados} onMudar={setUsados} />
       )}
 
       {falta > 0 && (

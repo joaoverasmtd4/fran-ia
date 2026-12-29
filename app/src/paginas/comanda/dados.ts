@@ -25,17 +25,15 @@ export function lerResultado(bruto: unknown): ResultadoFechamento {
   return { total: paraCentavos(r.total), avisos: Array.isArray(r.avisos) ? r.avisos.map(String) : [] };
 }
 
-// fecharComanda da lib recusa lista vazia; o banco aceita quando o total é zero.
-export async function fecharSemPagamento(comandaId: string) {
-  return chamar(cliente().rpc('fechar_comanda', { p_comanda_id: comandaId, p_pagamentos: [] }));
-}
-
 export const ROTULO_FORMA: Record<FormaPagamento, string> = {
   dinheiro: 'Dinheiro',
   pix: 'Pix',
   credito: 'Crédito',
   debito: 'Débito',
 };
+
+const OUTRAS: Record<string, string> = { cashback: 'Cashback', pacote: 'Pacote', assinatura: 'Clube', vale_presente: 'Vale-presente' };
+export const rotuloForma = (forma: string) => ROTULO_FORMA[forma as FormaPagamento] ?? OUTRAS[forma] ?? forma;
 
 export const reais = (valor: number | null | undefined) => paraCentavos(valor) / 100;
 

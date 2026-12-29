@@ -21,14 +21,14 @@ import {
   useBarbeiros,
   useCaixaAberto,
   useDetalheComanda,
-  type FormaPagamento,
 } from '../lib/dados';
 import { useUnidadeAtual } from '../lib/unidade';
 import AdicionarItem from './comanda/AdicionarItem';
 import Ajustes from './comanda/Ajustes';
 import BilheteAberto from './comanda/BilheteAberto';
+import PromocoesComanda from './comanda/PromocoesComanda';
 import Concluido from './comanda/Concluido';
-import { hora, reais, ROTULO_FORMA } from './comanda/dados';
+import { hora, reais, rotuloForma } from './comanda/dados';
 import Pagamento, { type Fechamento } from './comanda/Pagamento';
 
 export default function Comanda() {
@@ -53,6 +53,7 @@ function Tela({ id }: { id: string }) {
   const [fechamento, setFechamento] = useState<Fechamento | null>(null);
   const [ocupadoFechando, setOcupadoFechando] = useState(false);
   const [motivo, setMotivo] = useState('');
+  const [cashback, setCashback] = useState(0); // centavos
   const [avisos, setAvisos] = useState<string[]>([]);
 
   const remocao = useAcao(async (itemId: string) => {
@@ -161,6 +162,18 @@ function Tela({ id }: { id: string }) {
         </Aviso>
       )}
 
+      {status === 'aberta' && (
+        <PromocoesComanda
+          comandaId={id}
+          clienteId={comanda.cliente_id}
+          total={paraCentavos(comanda.total)}
+          chave={`${comanda.total}|${itens.length}|${comanda.cliente_id}`}
+          onMudou={detalhe.recarregar}
+          cashback={cashback}
+          onCashback={setCashback}
+        />
+      )}
+
       {status === 'aberta' ? (
         <BilheteAberto
           titulo={titulo}
@@ -203,7 +216,7 @@ function Tela({ id }: { id: string }) {
             <ul className="border-t border-dashed border-aco pt-2">
               {pagamentos.map((p) => (
                 <li key={p.id} className="flex justify-between gap-3 py-0.5">
-                  <span>Pago: {ROTULO_FORMA[p.forma as FormaPagamento] ?? p.forma}</span>
+                  <span>Pago: {rotuloForma(p.forma)}</span>
                   <Dinheiro valor={paraCentavos(p.valor) / 100} tamanho="p" />
                 </li>
               ))}
@@ -260,6 +273,8 @@ function Tela({ id }: { id: string }) {
         <Pagamento
           comandaId={id}
           total={paraCentavos(comanda.total)}
+          cashback={cashback}
+          clienteId={comanda.cliente_id}
           onOcupado={setOcupadoFechando}
           onFalha={detalhe.recarregar}
           onFechada={(f) => {
