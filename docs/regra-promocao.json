@@ -1,0 +1,51 @@
+{
+  "_sobre": "Formato da regra de promocoes.regra. Só estas peças são aceitas (validar_regra_promocao). Ids são uuid da própria barbearia.",
+  "gatilho": {
+    "obrigatorio": true,
+    "tipos": {
+      "a_cada_n_servicos": { "n": "inteiro >= 1", "servicos": "[uuid] opcional" },
+      "valor_gasto": { "valor": "reais" },
+      "indicacao": {},
+      "aniversario": { "periodo": "dia | semana | mes" },
+      "dia_semana": { "dias": "[0..6], 0 = domingo" },
+      "faixa_horario": { "inicio": "HH:MM", "fim": "HH:MM" },
+      "primeira_visita": {},
+      "voltou_em_dias": { "dias": "inteiro" },
+      "sem_vir_dias": { "dias": "inteiro" },
+      "compra_produto": { "produtos": "[uuid] opcional", "categoria": "cosmetico | bebida | outro, opcional", "quantidade": "inteiro, padrão 1" },
+      "servicos_juntos": { "servicos": "[uuid], 2 ou mais", "quantidade": "usar quando não houver lista, 2 ou mais" },
+      "assinante_clube": {},
+      "data_especial": { "de": "MM-DD", "ate": "MM-DD" },
+      "horario_vago": { "horas": "antecedência máxima da marcação, padrão 2" }
+    }
+  },
+  "condicoes": {
+    "servicos": "[uuid]",
+    "barbeiros": "[uuid]",
+    "unidades": "[uuid]",
+    "dias_semana": "[0..6]",
+    "horario": { "inicio": "HH:MM", "fim": "HH:MM" },
+    "valor_minimo": "reais",
+    "formas_pagamento": "[dinheiro | pix | credito | debito]",
+    "tipo_cliente": "novo | recorrente | assinante"
+  },
+  "premio": {
+    "obrigatorio": true,
+    "comum": { "quando": "na_hora | proxima (opcional)", "para": "indicador | indicado | os_dois (só em indicação)" },
+    "tipos": {
+      "servico_gratis": { "servico_id": "uuid opcional" },
+      "servico_extra": { "servico_id": "uuid opcional" },
+      "desconto_pct": { "pct": "até 100", "alvo": "comanda | servico | produto", "escala": "[{servicos, pct}] no lugar de pct" },
+      "desconto_valor": { "valor": "reais", "alvo": "comanda | servico | produto" },
+      "cashback": { "pct": "ou valor, só um", "valor": "reais" },
+      "brinde": { "categoria": "produto | bebida", "produto_id": "uuid opcional", "qtd": "padrão 1" },
+      "pontos": { "pontos": "inteiro" }
+    }
+  },
+  "aviso": { "na_tela": "bool", "ganhou": "bool", "falta_1": "bool", "antes_de_expirar_dias": "inteiro" },
+  "limite": { "por_cliente": "inteiro", "total": "inteiro", "validade_dias": "inteiro", "acumula": "bool, padrão false", "inicio": "AAAA-MM-DD", "fim": "AAAA-MM-DD" },
+  "exemplos": [
+    { "gatilho": { "tipo": "a_cada_n_servicos", "n": 5 }, "premio": { "tipo": "servico_gratis" }, "aviso": { "na_tela": true, "falta_1": true }, "limite": { "validade_dias": 60 } },
+    { "gatilho": { "tipo": "dia_semana", "dias": [2, 3] }, "condicoes": { "formas_pagamento": ["pix"] }, "premio": { "tipo": "desconto_pct", "pct": 15, "alvo": "servico" }, "limite": { "acumula": false } }
+  ]
+}

@@ -50,4 +50,21 @@ confere "5 aceitam o mesmo convite: 1 entra" "select count(*) from membros where
 Q -c "insert into membros (barbearia_id, user_id, papel) values (t.id('B'), t.id('c1'), 'dono')" >/dev/null
 for u in dono_b c1; do sessao $u "delete from membros where barbearia_id = t.id('B') and user_id = auth.uid()" & done; wait
 confere "2 donos saem juntos: sobra 1" "select count(*) from membros where barbearia_id = t.id('B') and papel = 'dono'" 1
+# 0030: prêmio usado uma vez e limite total respeitado
+P=$(printf '%s\nselect criar_promocao(t.id(%s), %s, %s);\n' "$(como dono_a)" "'A'" "'um'" "'{\"gatilho\":{\"tipo\":\"a_cada_n_servicos\",\"n\":1},\"premio\":{\"tipo\":\"servico_gratis\"},\"limite\":{\"total\":1}}'" | Q | tail -1)
+sessao dono_a "select ativar_promocao('$P')"
+for i in 1 2 3; do
+  printf '%s\nselect adicionar_item(abrir_comanda(t.id(%s), null, t.id(%s)), %s, t.id(%s));\n' "$(como dono_a)" "'uA'" "'b1'" "'servico'" "'corte'" | Q >/dev/null
+done
+Q -c "insert into clientes (id, barbearia_id, nome) select t.id('k'||n), t.id('A'), 'K'||n from generate_series(1,3) n;
+  update comandas set cliente_id = t.id('k'||x.n) from (select id, row_number() over (order by numero) n from comandas
+  where status = 'aberta' and barbeiro_id = t.id('b1') and cliente_id is null and subtotal = 40) x where comandas.id = x.id" >/dev/null
+for n in 1 2 3; do sessao dono_a "select fechar_comanda((select id from comandas where cliente_id = t.id('k$n')), '[{\"forma\":\"pix\",\"valor\":40}]')" & done; wait
+confere "3 fechamentos, limite total 1: 1 prêmio" "select count(*) from promocao_premios where promocao_id = '$P'" 1
+R=$(Q -c "select id from promocao_premios where promocao_id = '$P'")
+K=$(Q -c "select cliente_id from promocao_premios where id = '$R'")
+C2=$(printf '%s\nselect abrir_comanda(t.id(%s), %s, t.id(%s));\n' "$(como dono_a)" "'uA'" "'$K'" "'b1'" | Q | tail -1)
+sessao dono_a "select adicionar_item('$C2', 'servico', t.id('corte'), 2)"
+par "select usar_premio('$R', '$C2')"
+confere "5 usos do mesmo prêmio: 1 desconto" "select total from comandas where id = '$C2'" 40.00
 exit $falhas
