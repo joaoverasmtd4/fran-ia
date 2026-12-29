@@ -2,13 +2,21 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { diasRestantesTeste, useBarbearia } from '../lib/barbearia';
 import { BarraInferior, ITENS_MENU, Topo } from './kit';
 
+const TITULOS: Record<string, string> = {
+  '/': 'Agenda',
+  '/mais/equipe': 'Equipe e convites',
+  '/mais/servicos': 'Serviços e preços',
+  '/mais/horarios': 'Horários da equipe',
+  '/mais/produtos': 'Produtos e bebidas',
+};
+
 export default function Layout() {
   const { pathname } = useLocation();
   const { atual } = useBarbearia();
   const diasTeste = diasRestantesTeste(atual);
 
   const titulo =
-    pathname === '/mais/equipe' ? 'Equipe e convites' : ITENS_MENU.find((item) => item.caminho === pathname)?.rotulo;
+    TITULOS[pathname] ?? ITENS_MENU.find((item) => item.caminho !== '/' && pathname.startsWith(item.caminho))?.rotulo ?? 'Agenda';
 
   return (
     <div className="flex min-h-dvh flex-col">
