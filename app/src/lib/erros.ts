@@ -8,11 +8,17 @@ export function mensagemErro(erro: unknown): string {
   if (erro && typeof erro === 'object') {
     const { message, code } = erro as ErroComCodigo;
     const codigo = typeof code === 'string' ? code : '';
+    if (codigo === '23505') {
+      return String(message).includes('telefone') ? 'Já existe um cadastro com este telefone.' : 'Já existe um cadastro igual a este.';
+    }
+    if (codigo === '23503') return 'Este cadastro está em uso e não pode ser apagado.';
     const usavel =
       typeof message === 'string' &&
       message.trim() !== '' &&
       codigo !== '' &&
       !codigo.startsWith('42') &&
+      !codigo.startsWith('23') &&
+      !codigo.startsWith('22') &&
       !codigo.startsWith('PGRST');
     if (usavel) return message;
   }

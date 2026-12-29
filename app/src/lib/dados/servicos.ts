@@ -98,7 +98,6 @@ export async function definirExcecao(
           faz: dados.faz,
           preco: dados.preco ?? null,
           duracao_min: dados.duracao_min ?? null,
-          comissao_pct: dados.comissao_pct ?? null,
         },
         { onConflict: 'servico_id,barbeiro_id' },
       )

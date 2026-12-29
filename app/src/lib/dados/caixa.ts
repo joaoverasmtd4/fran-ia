@@ -19,7 +19,6 @@ export type TotaisCaixa = {
   suprimentosCentavos: number;
   sangriasCentavos: number;
   // Prévia igual à do banco: valor inicial + dinheiro + suprimentos - sangrias.
-  dinheiroEsperadoCentavos: number;
 };
 
 // Resumo que o banco grava ao fechar o caixa (valores em reais, como o banco devolve).
@@ -88,7 +87,6 @@ export async function totaisDoCaixa(caixaId: string): Promise<TotaisCaixa> {
     formas,
     suprimentosCentavos,
     sangriasCentavos,
-    dinheiroEsperadoCentavos: formas.dinheiro + suprimentosCentavos - sangriasCentavos,
   };
 }
 

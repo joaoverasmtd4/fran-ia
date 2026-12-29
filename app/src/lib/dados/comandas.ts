@@ -137,7 +137,6 @@ export function cancelarComanda(comandaId: string): Promise<void> {
 
 // Pagamentos em centavos; o banco confere se a soma bate com o total.
 export async function fecharComanda(comandaId: string, pagamentos: PagamentoCentavos[]) {
-  if (pagamentos.length === 0) throw new ErroDados('Informe a forma de pagamento.');
   return chamar(
     cliente().rpc('fechar_comanda', {
       p_comanda_id: comandaId,
