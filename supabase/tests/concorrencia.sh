@@ -10,7 +10,7 @@ $RUN "$BIN/pg_ctl" -D "$D/data" -o "-k $D -c listen_addresses=''" -l "$D/log" -w
 trap '$RUN "$BIN/pg_ctl" -D "$D/data" -m immediate stop >/dev/null; rm -rf "$D"' EXIT
 Q() { psql -h "$D" -U postgres -d postgres -qtA -v ON_ERROR_STOP=1 "$@"; }
 Q -f "$D/sql/_ambiente.sql"
-for f in "$D"/sql/0*.sql; do Q -f "$f" 2>/dev/null; done
+for f in "$D"/sql/[0-9]*.sql; do Q -f "$f" 2>/dev/null; done
 Q -f "$D/sql/_dados.sql"
 DONO="set role authenticated; select set_config('request.jwt.claim.sub', t.id('dono_a')::text, false) \g /dev/null"
 # cada sessão segura a transação 1s para forçar a sobreposição
@@ -70,9 +70,9 @@ confere "mesma mensagem 5 vezes: 1" "select count(*) from mensagens where wa_id 
 # 0011: dois clientes aceitam a mesma vaga
 Q -c "insert into clientes (id, barbearia_id, nome) values (t.id('s1'), t.id('A'), 'S1'), (t.id('s2'), t.id('A'), 'S2');
   insert into comandas (id, barbearia_id, unidade_id, numero, cliente_id, barbeiro_id)
-  select t.id('v'||n), t.id('A'), t.id('uA'), 900 + n, t.id('s'||n), t.id('b2') from generate_series(1,2) n;
+  select t.id('vg'||n), t.id('A'), t.id('uA'), 900 + n, t.id('s'||n), t.id('b2') from generate_series(1,2) n;
   insert into comanda_itens (barbearia_id, unidade_id, comanda_id, tipo, ref_id, nome, barbeiro_id, qtd, preco_unit, total)
-  select t.id('A'), t.id('uA'), t.id('v'||n), 'servico', t.id('corte'), 'Corte', t.id('b2'), 1, 40, 40 from generate_series(1,2) n;
+  select t.id('A'), t.id('uA'), t.id('vg'||n), 'servico', t.id('corte'), 'Corte', t.id('b2'), 1, 40, 40 from generate_series(1,2) n;
   update comandas set status = 'fechada', primeira_fechada_em = now() - interval '15 days', fechada_em = now() - interval '15 days' where numero > 900;
   insert into agendamentos (id, barbearia_id, unidade_id, barbeiro_id, inicio, fim, status)
   values (t.id('vaga'), t.id('A'), t.id('uA'), t.id('b2'), t.em('10:00', current_date + 1), t.em('10:30', current_date + 1), 'cancelado');
@@ -119,4 +119,21 @@ Q -c "update horarios_trabalho set inicio = '00:00', fim = '23:59', pausa_inicio
 for n in Um Dois Tres; do printf '%s\nselect entrar_na_fila(t.id(%s), %s, null, t.id(%s));\n' "$DONO" "'uA'" "'$n'" "'corte'" | Q >/dev/null; done
 for i in 1 2 3 4 5; do printf "set request.jwt.claim.sub = '%s';\nbegin;\nselect fila_chamar(t.id('uA'), null, t.em('10:00', current_date + 20));\nselect pg_sleep(1);\ncommit;\n" "$(Q -c "select t.id('dono_a')")" | Q >/dev/null 2>&1 & done; wait
 confere "5 chamadas da fila com 2 barbeiros: 2 chamados, um por barbeiro" "select count(*) || '/' || count(distinct barbeiro_id) from fila where status = 'chamado'" 2/2
+# 0030: prêmio usado uma vez e limite total respeitado
+P=$(printf '%s\nselect criar_promocao(t.id(%s), %s, %s);\n' "$(como dono_a)" "'A'" "'um'" "'{\"gatilho\":{\"tipo\":\"a_cada_n_servicos\",\"n\":1},\"premio\":{\"tipo\":\"servico_gratis\"},\"limite\":{\"total\":1}}'" | Q | tail -1)
+sessao dono_a "select ativar_promocao('$P')"
+for i in 1 2 3; do
+  printf '%s\nselect adicionar_item(abrir_comanda(t.id(%s), null, t.id(%s)), %s, t.id(%s));\n' "$(como dono_a)" "'uA'" "'b1'" "'servico'" "'corte'" | Q >/dev/null
+done
+Q -c "insert into clientes (id, barbearia_id, nome) select t.id('k'||n), t.id('A'), 'K'||n from generate_series(1,3) n;
+  update comandas set cliente_id = t.id('k'||x.n) from (select id, row_number() over (order by criado_em desc) n from comandas
+  where status = 'aberta' and barbeiro_id = t.id('b1') and cliente_id is null and subtotal = 40) x where comandas.id = x.id and x.n <= 3" >/dev/null
+for n in 1 2 3; do sessao dono_a "select fechar_comanda((select id from comandas where cliente_id = t.id('k$n')), '[{\"forma\":\"pix\",\"valor\":40}]')" & done; wait
+confere "3 fechamentos, limite total 1: 1 prêmio" "select count(*) from promocao_premios where promocao_id = '$P'" 1
+R=$(Q -c "select id from promocao_premios where promocao_id = '$P'")
+K=$(Q -c "select cliente_id from promocao_premios where id = '$R'")
+C2=$(printf '%s\nselect abrir_comanda(t.id(%s), %s, t.id(%s));\n' "$(como dono_a)" "'uA'" "'$K'" "'b1'" | Q | tail -1)
+sessao dono_a "select adicionar_item('$C2', 'servico', t.id('corte'), 2)"
+par "select usar_premio('$R', '$C2')"
+confere "5 usos do mesmo prêmio: 1 desconto" "select total from comandas where id = '$C2'" 40.00
 exit $falhas

@@ -21,6 +21,18 @@ import Servicos from './paginas/Servicos';
 import Produtos from './paginas/Produtos';
 import Horarios from './paginas/Horarios';
 import Mais from './paginas/Mais';
+import Financeiro from './paginas/Financeiro';
+import Comissoes from './paginas/Comissoes';
+import Metas from './paginas/Metas';
+import Promocoes from './paginas/Promocoes';
+import Mentor from './paginas/Mentor';
+import WhatsApp from './paginas/WhatsApp';
+import Conversas from './paginas/Conversas';
+import TapaFuro from './paginas/TapaFuro';
+import Clube from './paginas/Clube';
+import Fila from './paginas/Fila';
+import LinkPublico from './paginas/LinkPublico';
+import AgendarPublico from './paginas/AgendarPublico';
 import NaoEncontrada from './paginas/NaoEncontrada';
 import Vitrine from './paginas/Vitrine';
 
@@ -31,6 +43,7 @@ export default function App() {
         <ProvedorBarbearia>
           <Routes>
             <Route path="/vitrine" element={<Vitrine />} />
+            <Route path="/b/:slug" element={<AgendarPublico />} />
             <Route path="/entrar" element={<Entrar />} />
             <Route path="/criar-conta" element={<CriarConta />} />
             <Route path="/convite/:token" element={<Convite />} />
@@ -54,6 +67,17 @@ export default function App() {
                   <Route path="mais/servicos" element={<Servicos />} />
                   <Route path="mais/produtos" element={<Produtos />} />
                   <Route path="mais/horarios" element={<Horarios />} />
+                  <Route path="mais/financeiro" element={<Financeiro />} />
+                  <Route path="mais/comissoes" element={<Comissoes />} />
+                  <Route path="mais/metas" element={<Metas />} />
+                  <Route path="mais/promocoes" element={<Promocoes />} />
+                  <Route path="mais/mentor" element={<Mentor />} />
+                  <Route path="mais/whatsapp" element={<WhatsApp />} />
+                  <Route path="mais/conversas" element={<Conversas />} />
+                  <Route path="mais/tapa-furo" element={<TapaFuro />} />
+                  <Route path="mais/clube" element={<Clube />} />
+                  <Route path="mais/fila" element={<Fila />} />
+                  <Route path="mais/link" element={<LinkPublico />} />
                 </Route>
               </Route>
             </Route>

@@ -149,12 +149,11 @@ teste("IA fora do ar passa para humano e grava o erro", async (m) => {
   igual(await total(m, "logs_erro"), 1);
 });
 
-teste("cliente novo: sem srv_criar_cliente no banco, não finge que cadastrou", async (m) => {
-  m.roteiro = [chama("cadastrar_cliente", { nome: "Caio" }), { texto: "Vou pedir para te cadastrarem." }];
+teste("cliente novo é cadastrado com o telefone da conversa", async (m) => {
+  m.roteiro = [chama("cadastrar_cliente", { nome: "Caio" }), { texto: "Prontinho, Caio! Qual serviço você quer?" }];
   await chegar(m, "sou o Caio", { jid: "5547977776666@s.whatsapp.net" });
-  igual(m.enviadas[0].texto, PASSAGEM);
-  igual(await total(m, "clientes"), 2);
-  igual((await conversa(m)).aguardando_humano, true);
+  igual(await total(m, "clientes"), 3);
+  igual((await linhas(m, "select nome from clientes where telefone='5547977776666'"))[0].nome, "Caio");
 });
 
 teste("áudio é transcrito antes de responder", async (m) => {

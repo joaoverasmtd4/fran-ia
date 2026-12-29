@@ -1,0 +1,15 @@
+# Lido pela integração GitHub do Supabase (projeto Fran IA). Sem chaves aqui.
+project_id = "nxsebombusstlnohqaoc"
+
+[functions.whatsapp-conexao]
+verify_jwt = true
+
+# as três abaixo conferem um segredo próprio no cabeçalho
+[functions.whatsapp-entrada]
+verify_jwt = false
+
+[functions.rotina]
+verify_jwt = false
+
+[functions.atendente]
+verify_jwt = false

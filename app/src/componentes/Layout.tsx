@@ -8,6 +8,17 @@ const TITULOS: Record<string, string> = {
   '/mais/servicos': 'Serviços e preços',
   '/mais/horarios': 'Horários da equipe',
   '/mais/produtos': 'Produtos e bebidas',
+  '/mais/financeiro': 'Financeiro',
+  '/mais/comissoes': 'Comissões e vales',
+  '/mais/metas': 'Metas',
+  '/mais/promocoes': 'Promoções',
+  '/mais/mentor': 'Mentor',
+  '/mais/whatsapp': 'WhatsApp e atendente',
+  '/mais/conversas': 'Conversas',
+  '/mais/tapa-furo': 'Tapa-furo e retorno',
+  '/mais/clube': 'Clube, pacotes e vale-presente',
+  '/mais/fila': 'Fila de espera',
+  '/mais/link': 'Link de agendamento',
 };
 
 export default function Layout() {

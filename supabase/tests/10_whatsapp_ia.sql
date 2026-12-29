@@ -6,7 +6,7 @@ select t.ok((select count(*) = 13 and bool_and(not has_function_privilege('authe
     'pegar_lote_envio','marcar_enviado','marcar_falha','registrar_evento_webhook','registrar_mensagem',
     'registrar_uso_ia','enfileirar_lembretes')), 'só o servidor');
 select t.ok(not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace
-  and (p.proname like 'agenda\_%' or p.proname in ('srv_pegar_agendamento','contato_bloqueado','escolher_conexao'))
+  and ((p.proname like 'agenda\_%' and p.proname <> 'agenda_publica') or p.proname in ('srv_pegar_agendamento','contato_bloqueado','escolher_conexao'))
   and has_function_privilege('authenticated', p.oid, 'execute')), 'miolo fechado');
 set local role authenticated;
 select set_config('request.jwt.claim.sub', t.id('dono_a')::text, true);

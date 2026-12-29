@@ -68,7 +68,7 @@ select set_config('request.jwt.claim.sub', t.id('dono_b')::text, true);
 do $$
 declare r record; n int;
 begin
-  for r in select tablename from pg_tables where schemaname = 'public' and tablename <> 'comanda_contadores' loop
+  for r in select tablename from pg_tables where schemaname = 'public' and tablename not in ('comanda_contadores','promocao_modelos','mentor_referencias','precos_regiao') loop
     execute format('select count(id) from public.%I where %s = t.id(''A'')', r.tablename,
                    case when r.tablename = 'barbearias' then 'id' else 'barbearia_id' end) into n;
     perform t.ok(n = 0, 'B lê ' || r.tablename);

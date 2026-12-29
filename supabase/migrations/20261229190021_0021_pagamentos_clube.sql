@@ -703,7 +703,7 @@ begin
   for p in select * from jsonb_array_elements(p_pagamentos) loop
     v_forma := p->>'forma';
     v_valor := case when jsonb_typeof(p->'valor') = 'number' then (p->>'valor')::numeric end;
-    if v_forma is null or v_forma not in ('dinheiro','pix','credito','debito','assinatura','pacote','vale_presente') then
+    if v_forma is null or v_forma not in ('dinheiro','pix','credito','debito','cashback','assinatura','pacote','vale_presente') then
       raise exception 'Forma de pagamento inválida ou ainda não disponível: %', coalesce(v_forma, '(vazia)');
     end if;
     if v_valor is null or v_valor <= 0 or v_valor <> round(v_valor, 2) then

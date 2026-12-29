@@ -1,0 +1,13 @@
+select t.ok(srv_criar_cliente(t.id('A'),'Novo do Zap','(47) 97777-1234') = srv_criar_cliente(t.id('A'),'Outro','47977771234'),'cliente repetido é o mesmo');
+select t.ok((select nome = 'Novo do Zap' from clientes where telefone='5547977771234' and barbearia_id = t.id('A')),'nome não troca');
+select t.erro($$ select srv_criar_cliente(t.id('A'),'X Y','123') $$,'Telefone inválido');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', t.id('dono_a')::text, true);
+select t.erro($$ select srv_criar_cliente(t.id('A'),'X Y','47977771234') $$,'permission denied');
+select gravar_jornada(t.id('uA'), t.id('b1'), '[{"dia_semana":1,"inicio":"09:00","fim":"19:00","pausa_inicio":"12:00","pausa_fim":"13:00"},{"dia_semana":2,"inicio":"09:00","fim":"18:00"}]');
+select t.ok((select count(*) = 2 from horarios_trabalho where barbeiro_id = t.id('b1')),'semana substituída');
+select t.erro($$ select gravar_jornada(t.id('uA'), t.id('b1'), '[{"dia_semana":1,"inicio":"09:00","fim":"19:00","pausa_inicio":"08:00","pausa_fim":"13:00"}]') $$,'pausa');
+select t.erro($$ select gravar_jornada(t.id('uA'), t.id('b1'), '[{"dia_semana":1,"inicio":"09:00","fim":"08:00"}]') $$,'depois do início');
+select t.ok((select count(*) = 2 from horarios_trabalho where barbeiro_id = t.id('b1')),'erro não apaga a semana');
+select set_config('request.jwt.claim.sub', t.id('dono_b')::text, true);
+select t.erro($$ select gravar_jornada(t.id('uA'), t.id('b1'), '[]') $$,'Sem acesso');

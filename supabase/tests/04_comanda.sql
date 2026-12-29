@@ -34,7 +34,7 @@ begin
 
   pag := '[{"forma":"pix","valor":100},{"forma":"dinheiro","valor":40}]';
   perform t.erro(format($q$ select fechar_comanda(%L, '[{"forma":"pix","valor":139.99}]') $q$, c), 'diferente do total');
-  perform t.erro(format($q$ select fechar_comanda(%L, '[{"forma":"cashback","valor":140}]') $q$, c), 'não disponível');
+  perform t.erro(format($q$ select fechar_comanda(%L, '[{"forma":"cashback","valor":140}]') $q$, c), 'cashback');
   perform t.erro(format($q$ select fechar_comanda(%L, '[{"forma":"pix","valor":150},{"forma":"pix","valor":-10}]') $q$, c), 'inválido');
   perform t.ok((select status = 'aberta' from comandas where id = c) and (select count(*) = 0 from pagamentos where comanda_id = c), 'nada gravado após erro');
 
