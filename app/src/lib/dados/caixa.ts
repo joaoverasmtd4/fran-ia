@@ -75,6 +75,14 @@ export async function totaisDoCaixa(caixaId: string): Promise<TotaisCaixa> {
     const forma = p.forma as FormaPagamento;
     if (forma in formas) formas[forma] = somarCentavos(formas[forma], paraCentavos(p.valor));
   }
+  // pacote, plano e vale vendidos no balcão entram no mesmo caixa
+  const vendas = await chamar(
+    db.from('cobrancas').select('forma_balcao, valor').eq('caixa_id', caixaId).not('pago_em', 'is', null),
+  );
+  for (const c of vendas) {
+    const forma = c.forma_balcao as FormaPagamento;
+    if (forma in formas) formas[forma] = somarCentavos(formas[forma], paraCentavos(c.valor));
+  }
   const suprimentosCentavos = somarCentavos(
     0,
     ...movimentos.filter((m) => m.tipo === 'suprimento').map((m) => paraCentavos(m.valor)),

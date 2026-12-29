@@ -1,0 +1,66 @@
+# Pilha própria da Fran na KVM 4. Não encosta na pilha "evolution" (Jesse).
+# Senhas entram pelas variáveis do projeto Docker na Hostinger, nunca aqui.
+services:
+  fran-api:
+    image: evoapicloud/evolution-api:v2.3.7
+    restart: always
+    depends_on:
+      fran-postgres:
+        condition: service_healthy
+      fran-redis:
+        condition: service_started
+    environment:
+      SERVER_TYPE: http
+      SERVER_PORT: 8080
+      SERVER_URL: https://${FRAN_HOST}
+      AUTHENTICATION_API_KEY: ${FRAN_CHAVE}
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://fran:${FRAN_SENHA_BANCO}@fran-postgres:5432/fran?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: fran
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://fran-redis:6379/1
+      CACHE_REDIS_PREFIX_KEY: fran
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+      CACHE_LOCAL_ENABLED: "false"
+      CONFIG_SESSION_PHONE_CLIENT: Fran IA
+      CONFIG_SESSION_PHONE_NAME: Chrome
+      DEL_INSTANCE: "false"
+      LANGUAGE: pt-BR
+      LOG_LEVEL: ERROR,WARN,INFO
+      TELEMETRY_ENABLED: "false"
+    volumes: [fran_instancias:/evolution/instances]
+  fran-postgres:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: fran
+      POSTGRES_DB: fran
+      POSTGRES_PASSWORD: ${FRAN_SENHA_BANCO}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fran"]
+      interval: 5s
+      retries: 20
+    volumes: [fran_banco:/var/lib/postgresql/data]
+  fran-redis:
+    image: redis:7-alpine
+    restart: always
+    volumes: [fran_redis:/data]
+  fran-proxy:
+    image: caddy:2-alpine
+    restart: always
+    # só a 443: a 80 é da Jesse. O certificado sai pela própria 443.
+    command: caddy reverse-proxy --from https://${FRAN_HOST} --to fran-api:8080 --disable-redirects
+    ports: ["443:443"]
+    volumes: [fran_certificados:/data]
+volumes:
+  fran_instancias:
+  fran_banco:
+  fran_redis:
+  fran_certificados:

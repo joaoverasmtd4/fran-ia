@@ -1,0 +1,54 @@
+// Página pública: fala só com a função agendar-publico (sem login, sem acesso direto às tabelas).
+import { ErroDados } from './util';
+
+const url: string | undefined = import.meta.env.VITE_SUPABASE_URL;
+const chave: string | undefined = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+export type ServicoPublico = { id: string; nome: string; preco: number; duracao_min: number };
+export type Excecao = { servico_id: string; barbeiro_id: string; preco: number | null; duracao_min: number | null; faz: boolean };
+export type BarbeariaPublica = {
+  nome: string; slug: string; fuso: string; logo: string | null; cor: string | null;
+  cidade: string | null; uf: string | null; bairro: string | null;
+};
+export type DadosPublicos = {
+  barbearia: BarbeariaPublica;
+  unidades: { id: string; nome: string; endereco: string | null }[];
+  servicos: ServicoPublico[];
+  barbeiros: { id: string; nome: string }[];
+  excecoes: Excecao[];
+  dias_max: number;
+};
+export type HorarioMarcado = {
+  inicio: string; fim: string; status: string; valor: number; barbeiro: string; unidade: string;
+  endereco: string | null; servicos: string[]; pode_cancelar: boolean;
+};
+export type ComHorario = { agendamento: HorarioMarcado; barbearia: BarbeariaPublica };
+
+export class ErroPublico extends ErroDados {
+  constructor(mensagem: string, public status: number) {
+    super(mensagem);
+  }
+}
+
+export async function pedirPublico<T>(corpo: Record<string, unknown>): Promise<T> {
+  if (!url || !chave) throw new ErroPublico('Ambiente sem configuração do banco.', 0);
+  let r: Response;
+  try {
+    r = await fetch(`${url}/functions/v1/agendar-publico`, {
+      method: 'POST',
+      headers: { apikey: chave, 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw new ErroPublico('Sem conexão. Confira a internet e tente de novo.', 0);
+  }
+  const dados = await r.json().catch(() => null);
+  if (!r.ok || !dados) throw new ErroPublico(dados?.erro ?? 'Não deu para falar com a barbearia. Tente de novo.', r.status);
+  return dados as T;
+}
+
+// Segredo do horário: nasce no celular do cliente; o banco guarda só o hash.
+export function novoCodigo(): string {
+  return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
