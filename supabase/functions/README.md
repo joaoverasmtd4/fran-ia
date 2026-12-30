@@ -22,7 +22,7 @@
 | `WHATSAPP_WEBHOOK_SEGREDO` (opcional: vem do Vault, migração 0070) | sim | texto aleatório longo; dele sai o segredo de cada instância. Trocar exige reconfigurar o webhook das instâncias |
 | `ROTINA_SEGREDO` (opcional: vem do Vault, migração 0070) | sim | texto aleatório longo, o mesmo guardado no Vault como `rotina_segredo` |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | ao menos uma | a OpenAI é necessária para transcrever áudio |
-| `IA_PRECOS` | não | JSON `{"modelo":{"entrada":0,"saida":0}}` em US$ por milhão de tokens. Sem ele, `ia_uso.custo` fica 0 |
+| `IA_PRECOS` | não | JSON `{"modelo":{"entrada":0,"saida":0}}` em US$ por milhão de tokens. Os modelos da OpenAI já têm preço oficial no código (30/12/2026); os outros ficam com custo 0 |
 | `EVOLUTION_PERMITIR_HTTP` | não | `1` libera Evolution sem HTTPS (só durante a instalação) |
 
 Configuração por barbearia (tabela `config`): `ia_provedor` (`anthropic` ou `openai`),

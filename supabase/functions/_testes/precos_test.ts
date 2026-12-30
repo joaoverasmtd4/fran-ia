@@ -23,11 +23,11 @@ const resposta = (urls: string[], itens: unknown[]) => ({
   usage: { input_tokens: 1000, output_tokens: 200, server_tool_use: { web_search_requests: 2 } },
 });
 
-function ambiente(m: Mundo, respostas: (unknown | number)[], chave = "chave-de-teste") {
+function ambiente(m: Mundo, respostas: (unknown | number)[], chave = "chave-de-teste", chaveOpenAI = "") {
   const pedidos: Record<string, any>[] = [];
   const tarefas: Promise<unknown>[] = [];
   const deps: DepsPrecos = {
-    banco: m.deps.banco, usuarioDoToken: m.deps.usuarioDoToken, chaveAnthropic: chave,
+    banco: m.deps.banco, usuarioDoToken: m.deps.usuarioDoToken, chaveAnthropic: chave, chaveOpenAI,
     segundoPlano: (p) => tarefas.push(p),
     buscar: ((_u: string, init: RequestInit) => {
       pedidos.push(JSON.parse(String(init.body)));
@@ -54,7 +54,7 @@ teste("só dono e gerente; sem login, pedido ruim, sem chave e sem cidade não g
   igual((await a.pedir("dono", "abc")).status, 400);
   const s = await ambiente(m, [], "").pedir();
   igual(s.status, 503);
-  ok(s.corpo.erro.includes("ANTHROPIC_API_KEY"), "diz o que falta");
+  ok(s.corpo.erro.includes("OPENAI_API_KEY"), "diz o que falta");
   await m.db.exec("update barbearias set cidade = null");
   igual((await a.pedir()).status, 422);
   igual([a.pedidos.length, (await linhas(m, "select * from coletas_preco")).length], [0, 0]);
@@ -126,4 +126,22 @@ Deno.test("limpeza: página mais recente e valor fora do meio", () => {
     paginas, (c) => c);
   const r = consolidar(bons, paginas);
   igual(r.map((i) => [i.barbearia, i.preco]), [["Zé", 48], ["Bia", 42], ["Caio", 44], ["Duda", 46], ["Elo", 50]]);
+});
+
+teste("OpenAI: só entra página da busca, cobra a busca e pede o registro quando falta", async (m) => {
+  const busca = (urls: string[]) => ({ type: "web_search_call", id: "w", status: "completed", action: { type: "search", queries: ["q"], sources: urls.map((url) => ({ type: "url", url })) } });
+  const registro = (itens: unknown[]) => ({ type: "function_call", call_id: "c", name: "registrar_precos", arguments: JSON.stringify({ itens }) });
+  const usage = { input_tokens: 1000, output_tokens: 100 };
+  const urls = [1, 2, 3, 4, 5].map((n) => `https://site.test/${n}`);
+  const a = ambiente(m, [
+    { id: "r1", output: [busca(urls), { type: "message", content: [{ type: "output_text", text: "achei", annotations: [] }] }], usage },
+    { id: "r2", output: [registro([1, 2, 3, 4, 5].map((n) => item(n, 40 + n, { url: `https://site.test/${n}?utm_source=openai` })).concat(item(9, 60, { url: "https://inventada.test/x" })))], usage },
+    { id: "r3", output: [registro([])], usage },
+  ], "", "chave-openai");
+  igual((await a.pedir()).status, 202);
+  igual((await linhas(m, "select count(*)::int n from precos_regiao"))[0].n, 5);
+  igual([a.pedidos.length, a.pedidos[1].previous_response_id, a.pedidos[0].model, a.pedidos[0].tools[0].type], [3, "r1", "gpt-6-luna", "web_search"]);
+  const c = await coleta(m);
+  igual([c.status, c.encontradas, c.buscas], ["concluida", 5, 1]);
+  igual((await linhas(m, "select custo::float8 c from ia_uso where tipo = 'busca_precos'"))[0].c, 0.01045);
 });

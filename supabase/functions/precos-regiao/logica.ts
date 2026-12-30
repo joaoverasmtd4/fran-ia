@@ -1,15 +1,18 @@
-// Pesquisa de preços da cidade com a busca na web da Anthropic.
+// Pesquisa de preços da cidade com busca na web: OpenAI (Responses API, web_search) ou Anthropic.
+// OpenAI conferida em developers.openai.com/api/docs/guides/tools-web-search (30/12/2026), US$ 10 por 1.000 buscas.
 // Ferramenta conferida em platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool (30/12/2026):
 // web_search_20250305 (busca direta, resultados com url e page_age), pause_turn, US$ 10 por 1.000 buscas.
 // O que vem das páginas é só dado: o modelo não tem ferramenta que aja, e cada item é conferido aqui.
 import { type Banco, um } from "../_comum/banco.ts";
 import { registrarErro } from "../_comum/erros.ts";
+import { PRECOS_OPENAI } from "../_comum/ia.ts";
 import { CORS, erro, json, lerJson } from "../_comum/respostas.ts";
 
 export interface DepsPrecos {
   banco: Banco;
   usuarioDoToken: (token: string) => Promise<string | null>;
   chaveAnthropic: string;
+  chaveOpenAI?: string;
   modelo?: string;
   precos?: Record<string, { entrada: number; saida: number }>;
   segundoPlano: (p: Promise<unknown>) => void;
@@ -18,6 +21,7 @@ export interface DepsPrecos {
 }
 
 const MODELO = "claude-haiku-5-5";
+const MODELO_OPENAI = "gpt-6-luna";
 const CUSTO_BUSCA = 10 / 1000; // US$ por busca (documentação oficial, 30/12/2026)
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,6 +42,7 @@ export function chaveUrl(u: unknown): string | null {
     const x = new URL(String(u));
     if (x.protocol !== "https:" && x.protocol !== "http:") return null;
     x.hash = "";
+    if (x.searchParams.get("utm_source") === "openai") x.searchParams.delete("utm_source");
     return x.href.replace(/\/$/, "");
   } catch {
     return null;
@@ -118,7 +123,8 @@ export async function executarColeta(deps: DepsPrecos, barbearia: string, c: Col
   const { banco } = deps;
   const buscar = deps.buscar ?? fetch;
   const agora = deps.agora ?? Date.now;
-  const modelo = deps.modelo ?? MODELO;
+  const openai = !deps.chaveAnthropic && !!deps.chaveOpenAI;
+  const modelo = deps.modelo ?? (openai ? MODELO_OPENAI : MODELO);
   const limite = agora() + 135_000; // a função pode ser encerrada aos 150 s
   const paginas: Paginas = new Map();
   let itens: Item[] = [];
@@ -168,6 +174,76 @@ export async function executarColeta(deps: DepsPrecos, barbearia: string, c: Col
     return j;
   }
 
+  async function chamarOpenAI(extra: Record<string, unknown>) {
+    const sobra = limite - agora();
+    if (sobra < 5000) throw new Error("tempo da pesquisa esgotado");
+    const r = await buscar("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${deps.chaveOpenAI}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: modelo, instructions: sistema, max_output_tokens: 8000, reasoning: { effort: "low" }, max_tool_calls: 6,
+        include: ["web_search_call.action.sources"],
+        tools: [
+          { type: "web_search", user_location: { type: "approximate", country: "BR", region: c.uf, city: cidade, timezone: c.fuso ?? "America/Sao_Paulo" } },
+          { type: "function", name: REGISTRAR.name, description: REGISTRAR.description, parameters: REGISTRAR.input_schema },
+        ],
+        ...extra,
+      }),
+      signal: AbortSignal.timeout(Math.min(sobra, 90_000)),
+    });
+    if (!r.ok) {
+      await r.body?.cancel().catch(() => {});
+      throw new Error(`busca respondeu ${r.status}`);
+    }
+    const j = await r.json();
+    const saidas = (j.output ?? []) as Bloco[];
+    // só a ação "search" é cobrada; abrir página não é
+    const n = saidas.filter((b) => b.type === "web_search_call" && (b.action as Bloco)?.type === "search").length;
+    buscas += n;
+    const entrada = j.usage?.input_tokens ?? 0, saida = j.usage?.output_tokens ?? 0;
+    const p = deps.precos?.[modelo] ?? PRECOS_OPENAI[modelo];
+    try {
+      await banco.rpc("registrar_uso_ia", {
+        p_barbearia: barbearia, p_tipo: "busca_precos", p_entrada: entrada, p_saida: saida,
+        p_custo: Number(((p ? (entrada * p.entrada + saida * p.saida) / 1e6 : 0) + n * CUSTO_BUSCA).toFixed(6)),
+      });
+    } catch (e) {
+      await registrarErro(banco, barbearia, "ia_uso", e);
+    }
+    return { id: String(j.id ?? ""), saidas };
+  }
+
+  async function rodadaOpenAI(pedido: string): Promise<unknown[]> {
+    const guardar = (u: unknown) => {
+      const k = chaveUrl(u);
+      if (k && !paginas.has(k)) paginas.set(k, { url: k, data: 0 }); // esta busca não informa a data da página
+    };
+    let r = await chamarOpenAI({ input: pedido });
+    for (let volta = 0; volta < 2; volta++) {
+      for (const b of r.saidas) {
+        if (b.type !== "web_search_call") continue;
+        const a = (b.action ?? {}) as Bloco;
+        for (const s of (Array.isArray(a.sources) ? a.sources : []) as Bloco[]) guardar(s.url);
+        if (a.type === "open_page") guardar(a.url);
+      }
+      const registro = r.saidas.find((b) => b.type === "function_call" && b.name === REGISTRAR.name);
+      if (registro) {
+        try {
+          const lista = JSON.parse(String(registro.arguments || "{}")).itens;
+          return Array.isArray(lista) ? lista : [];
+        } catch {
+          throw new Error("o modelo devolveu um resultado quebrado");
+        }
+      }
+      if (volta || !r.id) break;
+      r = await chamarOpenAI({
+        previous_response_id: r.id, input: "Chame agora registrar_precos com o que encontrou.",
+        tool_choice: { type: "function", name: REGISTRAR.name },
+      });
+    }
+    throw new Error("o modelo não entregou o resultado");
+  }
+
   // Uma rodada de busca; devolve o que o modelo registrou.
   async function rodada(pedido: string): Promise<unknown[]> {
     const messages: unknown[] = [{ role: "user", content: pedido }];
@@ -214,7 +290,7 @@ export async function executarColeta(deps: DepsPrecos, barbearia: string, c: Col
     if (limite - agora() < 20_000) return;
     if (!await andar(etapa)) throw new Error("coleta encerrada por fora");
     try {
-      itens = consolidar([...itens, ...filtrarItens(await rodada(pedido), paginas, aceita)], paginas);
+      itens = consolidar([...itens, ...filtrarItens(await (openai ? rodadaOpenAI(pedido) : rodada(pedido)), paginas, aceita)], paginas);
     } catch (e) {
       falhas++;
       await registrarErro(banco, barbearia, "precos-regiao", e, { etapa });
@@ -263,11 +339,11 @@ export async function precosRegiao(req: Request, deps: DepsPrecos): Promise<Resp
     const prompt = await um(banco, "ia_prompts", [["barbearia_id", "is", null], ["chave", "eq", "precos_regiao"], ["ativo", "is", true]]);
     if (!prompt) throw new Error("prompt precos_regiao não encontrado");
     const r = await banco.rpc<Coleta & { situacao: string }>("srv_iniciar_coleta_preco", {
-      p_barbearia: id, p_pode_buscar: !!deps.chaveAnthropic,
+      p_barbearia: id, p_pode_buscar: !!(deps.chaveAnthropic || deps.chaveOpenAI),
     });
     if (r.situacao === "sem_cidade") return erro("Cadastre a cidade e o estado da barbearia para pesquisar", 422);
     if (r.situacao === "sem_chave") {
-      return erro("A pesquisa de preços ainda não está ligada: falta a chave ANTHROPIC_API_KEY nos segredos do servidor.", 503);
+      return erro("A pesquisa de preços ainda não está ligada: falta a chave da IA (OPENAI_API_KEY) nos segredos do servidor.", 503);
     }
     if (r.situacao === "limite") return erro("Você já usou as pesquisas deste mês. Cadastre os preços que você conhece ou tente daqui a alguns dias.", 429);
     if (r.situacao === "nova") deps.segundoPlano(executarColeta(deps, id, r, prompt.texto));

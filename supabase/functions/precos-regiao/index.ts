@@ -9,6 +9,7 @@ Deno.serve(async (req) => {
     banco: d.banco,
     usuarioDoToken: d.usuarioDoToken,
     chaveAnthropic: env("ANTHROPIC_API_KEY"),
+    chaveOpenAI: env("OPENAI_API_KEY"),
     modelo: env("IA_MODELO_BUSCA") || undefined,
     precos,
     segundoPlano: depois,

@@ -25,12 +25,19 @@ export interface IA {
 
 type Provedor = "anthropic" | "openai";
 type Uso = "triagem" | "conversa" | "voz" | "imagem";
-// os mesmos da Jesse (docs/padroes-jesse.md). O dono edita config, então só estes são aceitos.
+// OpenAI conferida na documentação oficial em 30/12/2026: gpt-4o-mini sai do ar em 14/01/2027 e
+// gpt-4o-mini-transcribe em 26/02/2027. O dono edita config, então só os modelos da lista são aceitos.
 const PADRAO: Record<Provedor, Record<Uso, string>> = {
-  anthropic: { conversa: "claude-sonnet-5-5", triagem: "claude-haiku-5-5", imagem: "claude-haiku-5-5", voz: "gpt-4o-mini-transcribe" },
-  openai: { conversa: "gpt-4o-mini", triagem: "gpt-4o-mini", imagem: "gpt-4o-mini", voz: "gpt-4o-mini-transcribe" },
+  anthropic: { conversa: "claude-sonnet-5-5", triagem: "claude-haiku-5-5", imagem: "claude-haiku-5-5", voz: "gpt-transcribe" },
+  openai: { conversa: "gpt-6-luna", triagem: "gpt-6-luna", imagem: "gpt-6-luna", voz: "gpt-transcribe" },
 };
-const PERMITIDOS = new Set(["claude-sonnet-5-5", "claude-haiku-5-5", "gpt-4o-mini", "gpt-6.2-sol", "gpt-4o-mini-transcribe"]);
+const PERMITIDOS = new Set(["claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-transcribe"]);
+// US$ por milhão de tokens, contexto curto (developers.openai.com/api/docs/pricing, 30/12/2026). IA_PRECOS vale mais.
+export const PRECOS_OPENAI: Record<string, { entrada: number; saida: number }> = {
+  "gpt-6-luna": { entrada: 0.1, saida: 0.5 },
+  "gpt-6.1-terra": { entrada: 1, saida: 5 },
+  "gpt-6.2-sol": { entrada: 2, saida: 10 },
+};
 
 export interface ConfigIA {
   chaveAnthropic?: string;
@@ -77,7 +84,7 @@ export function clienteIA(banco: Banco, cfg: ConfigIA, buscar: typeof fetch = fe
   }
 
   async function gravarUso(barbearia: string, tipo: Uso, modelo: string, entrada: number, saida: number) {
-    const p = cfg.precos?.[modelo];
+    const p = cfg.precos?.[modelo] ?? PRECOS_OPENAI[modelo];
     const custo = p ? (entrada * p.entrada + saida * p.saida) / 1_000_000 : 0;
     try {
       await banco.rpc("registrar_uso_ia", {
@@ -140,7 +147,8 @@ export function clienteIA(banco: Banco, cfg: ConfigIA, buscar: typeof fetch = fe
       method: "POST",
       headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: modelo, max_completion_tokens: maximo, messages,
+        // no Chat Completions, ferramenta só funciona com reasoning_effort "none"
+        model: modelo, max_completion_tokens: maximo, reasoning_effort: "none", messages,
         tools: p.ferramentas?.map((f) => ({ type: "function", function: { name: f.nome, description: f.descricao, parameters: f.parametros } })),
       }),
     }));
@@ -154,7 +162,7 @@ export function clienteIA(banco: Banco, cfg: ConfigIA, buscar: typeof fetch = fe
         try { args = JSON.parse(c.function.arguments || "{}"); } catch { /* argumentos quebrados viram vazio */ }
         return { id: c.id, nome: c.function.name, args };
       }),
-      bruto: m,
+      bruto: { role: "assistant", content: m.content ?? null, ...(m.tool_calls?.length ? { tool_calls: m.tool_calls } : {}) },
     };
   }
 
@@ -168,7 +176,7 @@ export function clienteIA(banco: Banco, cfg: ConfigIA, buscar: typeof fetch = fe
         const ext = mimetype.includes("mp4") ? "m4a" : mimetype.includes("mpeg") ? "mp3" : "ogg";
         f.set("file", new Blob([bytes], { type: mimetype || "audio/ogg" }), `audio.${ext}`);
         f.set("model", modelo);
-        f.set("language", "pt");
+        f.append("languages[]", "pt");
         return { method: "POST", headers: { Authorization: `Bearer ${chave}` }, body: f };
       });
       await gravarUso(barbearia, "voz", modelo, j.usage?.input_tokens ?? 0, j.usage?.output_tokens ?? 0);
