@@ -79,3 +79,5 @@ A migração 0061 agenda `fran_resumos` (a cada 10 minutos, tarefa `resumos`) qu
 ## Publicação
 
 Cada envio para `main` do repositório `fran-ia` publica as migrações novas e as funções pela integração GitHub do Supabase (projeto Fran IA, ligada em 30/12/2026).
+
+Para trocar o repositório no painel, é preciso salvar e confirmar em "Change repository".
