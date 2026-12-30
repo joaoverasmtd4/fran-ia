@@ -75,3 +75,7 @@ select cron.schedule('fran_ciclos',       '0 6 * * *',    $$select public.chamar
 - `atendente`: `POST {"barbearia_id":"...","conversa_id":"..."}` com o segredo; repetir devolve `repetido`.
 
 A migração 0061 agenda `fran_resumos` (a cada 10 minutos, tarefa `resumos`) quando o `pg_cron` existe: resumo do dia a partir das 20h e do mentor na segunda das 8h ao meio-dia, no fuso da barbearia.
+
+## Publicação
+
+Cada envio para `main` publica as migrações novas e as funções pela integração GitHub do Supabase (projeto Fran IA, ligada em 30/12/2026).
