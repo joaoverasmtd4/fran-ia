@@ -1,11 +1,18 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Aviso, Botao, Caixinha, Campo, ListraPoste, Selecao, TiraDias, formatarDinheiro } from '../../componentes/kit';
-import { ErroPublico, novoCodigo, pedirPublico, type ComHorario, type DadosPublicos } from '../../lib/dados/publico';
+import {
+  ErroPublico, digitosTelefone, gravarSessao, lerSessao, novoCodigo, pedirPublico,
+  type ComHorario, type DadosPublicos,
+} from '../../lib/dados/publico';
 import { formatarHora, hojeNoFuso, useConsulta } from '../../lib/dados/util';
+import Codigo, { pedirCodigo } from './Codigo';
 import { quando } from './util';
 
-type Passo = 'servico' | 'horario' | 'voce' | 'revisao';
-type Props = { dados: DadosPublicos; onMarcado: (d: ComHorario, codigo: string) => void; onOcupado: (o: boolean) => void };
+type Passo = 'servico' | 'horario' | 'voce' | 'codigo' | 'revisao';
+type Props = {
+  dados: DadosPublicos; onMarcado: (d: ComHorario, codigo: string) => void;
+  onOcupado: (o: boolean) => void; onMeus: () => void;
+};
 
 const dataLocal = (ymd: string) => {
   const [a, m, d] = ymd.split('-').map(Number);
@@ -16,7 +23,7 @@ const paraYmd = (d: Date) =>
 
 const Titulo = ({ children }: { children: string }) => <h1 className="font-placa text-titulo font-semibold">{children}</h1>;
 
-export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
+export default function Marcar({ dados, onMarcado, onOcupado, onMeus }: Props) {
   const { barbearia: casa, unidades, servicos, barbeiros, excecoes } = dados;
   const hoje = dataLocal(hojeNoFuso(casa.fuso));
   const [passo, setPasso] = useState<Passo>('servico');
@@ -30,6 +37,9 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
   const [erroNome, setErroNome] = useState('');
   const [erroTel, setErroTel] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [sessao, setSessao] = useState(() => lerSessao(casa.slug));
+  // o servidor pode passar a exigir no meio do caminho (WhatsApp acabou de conectar)
+  const [exige, setExige] = useState(dados.exige_codigo);
   const [falha, setFalha] = useState<{ texto: string; horario: boolean } | null>(null);
   // muda junto com o pedido; repetir o mesmo pedido usa o mesmo código e não duplica
   const codigo = useMemo(novoCodigo, [unidade, escolhidos, barbeiro, inicio, nome, telefone]);
@@ -56,14 +66,31 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
     window.scrollTo(0, 0);
   };
 
-  function revisar(e: FormEvent) {
+  async function revisar(e: FormEvent) {
     e.preventDefault();
     const d = telefone.replace(/\D/g, '');
     const semNome = nome.trim().length < 2;
     const semTel = d.length < 10 || d.length > 13;
     setErroNome(semNome ? 'Informe o seu nome.' : '');
     setErroTel(semTel ? 'Informe o celular com DDD.' : '');
-    if (!semNome && !semTel) ir('revisao');
+    if (semNome || semTel || enviando) return;
+    if (!exige || sessao?.telefone === digitosTelefone(telefone)) return ir('revisao');
+    await mandarCodigo();
+  }
+
+  async function mandarCodigo() {
+    setEnviando(true);
+    onOcupado(true);
+    setFalha(null);
+    try {
+      await pedirCodigo(casa.slug, telefone);
+      ir('codigo');
+    } catch (e) {
+      setFalha({ texto: e instanceof Error ? e.message : 'Algo deu errado.', horario: false });
+    } finally {
+      setEnviando(false);
+      onOcupado(false);
+    }
   }
 
   async function confirmar() {
@@ -74,12 +101,18 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
     try {
       const r = await pedirPublico<ComHorario>({
         acao: 'agendar', slug: casa.slug, unidade, servicos: escolhidos, barbeiro: barbeiro || null,
-        inicio, nome: nome.trim(), telefone, codigo,
+        inicio, nome: nome.trim(), telefone, codigo, sessao: sessao?.token,
       });
       onMarcado(r, codigo);
     } catch (e) {
       const texto = e instanceof Error ? e.message : 'Algo deu errado.';
-      setFalha({ texto, horario: e instanceof ErroPublico && e.status === 409 && !texto.startsWith('Telefone') });
+      if (texto.startsWith('Confirme o seu telefone')) {
+        gravarSessao(casa.slug, null);
+        setSessao(null);
+        setExige(true);
+        ir('voce');
+      }
+      setFalha({ texto, horario: e instanceof ErroPublico && e.status === 409 && !/^(Telefone|Confirme)/.test(texto) });
     } finally {
       setEnviando(false);
       onOcupado(false);
@@ -117,6 +150,7 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
           ))}
         </ul>
         <Botao largo disabled={!escolhidos.length} onClick={() => ir('horario')}>Escolher o horário</Botao>
+        {exige && <Botao variante="texto" onClick={onMeus}>Ver ou mudar meus horários</Botao>}
       </>
     );
   }
@@ -167,9 +201,20 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
           onChange={(e) => setNome(e.target.value)} />
         <Campo tipo="telefone" rotulo="Celular com DDD" valor={telefone} onValor={setTelefone} autoComplete="tel" erro={erroTel} />
         <p className="text-apoio text-aco-forte">A barbearia usa o nome e o celular para cuidar do seu horário.</p>
-        <Botao largo type="submit">Revisar</Botao>
+        {falha && <Aviso tipo="erro">{falha.texto}</Aviso>}
+        {exige && sessao?.telefone !== digitosTelefone(telefone) && (
+          <p className="text-apoio text-aco-forte">Vamos mandar um código de 4 números no seu WhatsApp.</p>
+        )}
+        <Botao largo type="submit" carregando={enviando}>{enviando ? 'Enviando o código…' : 'Revisar'}</Botao>
         <Botao variante="texto" onClick={() => ir('horario')}>Trocar o horário</Botao>
       </form>
+    );
+  }
+
+  if (passo === 'codigo') {
+    return (
+      <Codigo slug={casa.slug} telefone={telefone} onTrocar={() => ir('voce')}
+        onConfirmado={(s) => { setSessao(s); ir('revisao'); }} />
     );
   }
 

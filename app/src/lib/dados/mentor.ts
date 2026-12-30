@@ -4,7 +4,8 @@ export type Detalhe = { valor: number | null; peso: number; piso: number; alvo: 
 export type Preco = {
   situacao: string; amostra: number; minimo?: number; meu_preco: number | null; preco_do_meio?: number; faixa_min?: number; faixa_max?: number;
   diferenca_pct?: number; coletado_de?: string | null; coletado_ate?: string | null; informados_pelo_dono?: number; cidades?: string[];
-  fontes?: string[]; estimativa_mais_5_reais_mes?: number; relacao_pct?: number;
+  fontes?: string[]; estimativa_mais_5_reais_mes?: number; relacao_pct?: number; cidade?: string; vizinhas?: string[];
+  bairro?: { nome: string; amostra: number; preco_do_meio: number }; nivel?: { nome: string; amostra: number; preco_do_meio: number };
 };
 export type Indicadores = Record<string, unknown> & {
   data: string; comandas: number; faturamento: number; novos: number; preco: Preco;

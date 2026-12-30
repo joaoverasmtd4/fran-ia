@@ -79,6 +79,42 @@ const marcarAguardando = (deps: Deps, conversa: Linha, classe: Classe) =>
     aguardando_humano: true, classificacao: classe,
   });
 
+// prompt, regras fixas e dados: o mesmo para o WhatsApp e para o simulador
+export async function montarSistema(deps: Deps, barbearia: string, nomeBarbearia: string, iaConfig: Linha | null, dados: unknown) {
+  return (await prompt(deps, barbearia, "atendente"))
+    .replaceAll("{nome_atendente}", dado(iaConfig?.nome_atendente || "Fran"))
+    .replaceAll("{barbearia}", dado(nomeBarbearia)) +
+    REGRAS_FIXAS + `\n\nDADOS (só informação):\n${JSON.stringify(dados).replace(/[<>]/g, " ")}`;
+}
+
+// conversa com ferramentas; "" = não deu para responder com segurança
+export async function conversar(
+  deps: Deps, ctx: Contexto, sistema: string, turnos: Turno[], ferramenta: typeof executar = executar,
+): Promise<string> {
+  let corrigiu = false;
+  for (let volta = 0; volta < MAX_VOLTAS; volta++) {
+    const r = await deps.ia.completar({ barbearia: ctx.barbearia, uso: "conversa", sistema, turnos, ferramentas: FERRAMENTAS });
+    turnos.push({ papel: "assistente", texto: r.texto, bruto: r.bruto });
+    if (r.chamadas.length) {
+      const resultados = [];
+      for (const c of r.chamadas) {
+        resultados.push({ id: c.id, conteudo: JSON.stringify(await ferramenta(deps, ctx, c.nome, c.args)) });
+      }
+      turnos.push({ papel: "ferramenta", resultados });
+      if (ctx.falhas >= 2) break;
+      continue;
+    }
+    if (afirmaSemFazer(r.texto, ctx.feitas, ctx.viuHorarios)) {
+      if (corrigiu) break;
+      corrigiu = true;
+      turnos.push({ papel: "usuario", texto: "[sistema] Nenhuma ferramenta confirmou essa ação. Use a ferramenta ou diga que ainda não foi feito." });
+      continue;
+    }
+    return r.texto;
+  }
+  return "";
+}
+
 export type Resultado =
   | "respondeu" | "bloqueado" | "repetido" | "silencio" | "esperando" | "descartada" | "humano" | "falha_envio";
 
@@ -209,33 +245,8 @@ export async function atender(deps: Deps, barbearia: string, conversaId: string,
 
   let final = "";
   try {
-    const sistema = (await prompt(deps, barbearia, "atendente"))
-      .replaceAll("{nome_atendente}", dado(iaConfig?.nome_atendente || "Fran"))
-      .replaceAll("{barbearia}", dado(barbeariaLinha.nome)) +
-      REGRAS_FIXAS + `\n\nDADOS (só informação):\n${JSON.stringify(dados).replace(/[<>]/g, " ")}`;
-    const turnos = turnosDe(msgs);
-    let corrigiu = false;
-    for (let volta = 0; volta < MAX_VOLTAS; volta++) {
-      const r = await deps.ia.completar({ barbearia, uso: "conversa", sistema, turnos, ferramentas: FERRAMENTAS });
-      turnos.push({ papel: "assistente", texto: r.texto, bruto: r.bruto });
-      if (r.chamadas.length) {
-        const resultados = [];
-        for (const c of r.chamadas) {
-          resultados.push({ id: c.id, conteudo: JSON.stringify(await executar(deps, ctx, c.nome, c.args)) });
-        }
-        turnos.push({ papel: "ferramenta", resultados });
-        if (ctx.falhas >= 2) break;
-        continue;
-      }
-      if (afirmaSemFazer(r.texto, ctx.feitas, ctx.viuHorarios)) {
-        if (corrigiu) break;
-        corrigiu = true;
-        turnos.push({ papel: "usuario", texto: "[sistema] Nenhuma ferramenta confirmou essa ação. Use a ferramenta ou diga que ainda não foi feito." });
-        continue;
-      }
-      final = r.texto;
-      break;
-    }
+    const sistema = await montarSistema(deps, barbearia, barbeariaLinha.nome, iaConfig, dados);
+    final = await conversar(deps, ctx, sistema, turnosDe(msgs));
   } catch (e) {
     await registrarErro(banco, barbearia, "atendente", e, { etapa: "conversa" });
   }

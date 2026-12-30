@@ -7,6 +7,7 @@ import { criarMeta, listarMetas, progressoMetas } from '../lib/dados/financeiro'
 import { useUnidadeAtual } from '../lib/unidade';
 import { Carregando } from './cliente/comum';
 import { CampoData, dia } from './financeiro/comum';
+import Ranking from './financeiro/Ranking';
 
 const TIPOS = [
   ['faturamento', 'Faturamento'], ['produtos', 'Produtos vendidos'], ['bebidas', 'Bebidas vendidas'],
@@ -17,13 +18,13 @@ const emReais = (tipo: string) => tipo === 'faturamento' || tipo === 'ticket';
 const medida = (tipo: string, v: number) => (emReais(tipo) ? formatarDinheiro(v) : `${v.toLocaleString('pt-BR')} un.`);
 
 export default function Metas() {
-  const { barbeariaId, papel, fuso, ehGestor, carregando } = useUnidadeAtual();
+  const { barbeariaId, papel, fuso, ehGestor, ehDono, carregando } = useUnidadeAtual();
   if (papel === 'recepcao') return <Vazio titulo="Seu perfil não tem acesso às metas" texto="Peça ao dono ou gerente." />;
   if (!barbeariaId || !papel || carregando) return <Carregando texto="Abrindo as metas…" />;
-  return <Lista key={barbeariaId} barbeariaId={barbeariaId} fuso={fuso} gestor={ehGestor} />;
+  return <Lista key={barbeariaId} barbeariaId={barbeariaId} fuso={fuso} gestor={ehGestor} dono={ehDono} />;
 }
 
-function Lista({ barbeariaId, fuso, gestor }: { barbeariaId: string; fuso: string; gestor: boolean }) {
+function Lista({ barbeariaId, fuso, gestor, dono }: { barbeariaId: string; fuso: string; gestor: boolean; dono: boolean }) {
   const dados = useConsulta(async () => {
     const [metas, progresso] = await Promise.all([listarMetas(barbeariaId), progressoMetas(barbeariaId)]);
     return { metas, progresso };
@@ -101,6 +102,8 @@ function Lista({ barbeariaId, fuso, gestor }: { barbeariaId: string; fuso: strin
           </ul>
         </section>
       )}
+
+      <Ranking barbeariaId={barbeariaId} ehDono={dono} />
 
       {gestor && (
         <>

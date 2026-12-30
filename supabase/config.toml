@@ -17,3 +17,14 @@ verify_jwt = false
 # página pública: sem login; a função resolve o slug e o banco limita as tentativas
 [functions.agendar-publico]
 verify_jwt = false
+
+# pesquisa de preços: exige login; a função confere dono/gerente
+[functions.precos-regiao]
+verify_jwt = true
+
+# TV e totem: sem login; o token do endereço é conferido no banco
+[functions.aparelho]
+verify_jwt = false
+
+[functions.promo-ia]
+verify_jwt = true

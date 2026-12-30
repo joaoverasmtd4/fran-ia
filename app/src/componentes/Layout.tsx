@@ -10,6 +10,7 @@ const TITULOS: Record<string, string> = {
   '/mais/produtos': 'Produtos e bebidas',
   '/mais/financeiro': 'Financeiro',
   '/mais/comissoes': 'Comissões e vales',
+  '/mais/meu-dia': 'Meu dia',
   '/mais/metas': 'Metas',
   '/mais/promocoes': 'Promoções',
   '/mais/mentor': 'Mentor',

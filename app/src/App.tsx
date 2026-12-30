@@ -34,8 +34,12 @@ import Clube from './paginas/Clube';
 import Fila from './paginas/Fila';
 import LinkPublico from './paginas/LinkPublico';
 import AgendarPublico from './paginas/AgendarPublico';
+import Tv from './paginas/Tv';
+import Totem from './paginas/Totem';
 import NaoEncontrada from './paginas/NaoEncontrada';
 import Vitrine from './paginas/Vitrine';
+import MeuDia from './paginas/MeuDia';
+import Recibo from './paginas/Recibo';
 
 export default function App() {
   return (
@@ -45,6 +49,8 @@ export default function App() {
           <Routes>
             <Route path="/vitrine" element={<Vitrine />} />
             {!SO_ETAPA_1 && <Route path="/b/:slug" element={<AgendarPublico />} />}
+            {!SO_ETAPA_1 && <Route path="/tv/:token" element={<Tv />} />}
+            {!SO_ETAPA_1 && <Route path="/totem/:token" element={<Totem />} />}
             <Route path="/entrar" element={<Entrar />} />
             <Route path="/criar-conta" element={<CriarConta />} />
             <Route path="/convite/:token" element={<Convite />} />
@@ -55,6 +61,7 @@ export default function App() {
               <Route path="comecar" element={<Comecar />} />
 
               <Route element={<RotaBarbearia />}>
+                {!SO_ETAPA_1 && <Route path="mais/recibo/:id" element={<Recibo />} />}
                 <Route element={<Layout />}>
                   <Route index element={<Agenda />} />
                   <Route path="agenda" element={<Navigate to="/" replace />} />
@@ -71,6 +78,7 @@ export default function App() {
                   {!SO_ETAPA_1 && (
                     <>
                       <Route path="mais/financeiro" element={<Financeiro />} />
+                      <Route path="mais/meu-dia" element={<MeuDia />} />
                       <Route path="mais/comissoes" element={<Comissoes />} />
                       <Route path="mais/metas" element={<Metas />} />
                       <Route path="mais/promocoes" element={<Promocoes />} />

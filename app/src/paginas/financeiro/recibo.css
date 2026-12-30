@@ -1,0 +1,28 @@
+/* Impressão do recibo: papel branco e texto preto, mesmo com o app no tema escuro. */
+@media print {
+  html:root,
+  html:root.escuro {
+    --cor-porcelana: 255 255 255;
+    --cor-branco: 255 255 255;
+    --cor-tinta: 0 0 0;
+    --cor-linha: 200 200 200;
+    color-scheme: light;
+  }
+  html body::before {
+    display: none;
+  }
+  .recibo {
+    max-width: none;
+    padding: 0;
+  }
+  .recibo .nao-imprimir {
+    display: none;
+  }
+  .recibo li,
+  .recibo .assinatura {
+    break-inside: avoid;
+  }
+  @page {
+    margin: 16mm;
+  }
+}

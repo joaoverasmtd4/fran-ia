@@ -488,7 +488,7 @@ Cada onda chama 3 clientes; quem responde depois de a vaga ser preenchida recebe
 - [ ] **3.16 Retorno diário.** Entre 9h e 11h, a Fran chama quem está atrasado há 2 dias ou mais e sem horário marcado, primeiro os de confiança alta. A mensagem propõe 2 horários no dia e turno em que o cliente costuma vir.
 - [ ] **3.17 Sumidos.** Uma mensagem ao passar de 2 ciclos e outra 30 dias depois. Depois disso, para.
 - [ ] **3.18 Pós-corte.** 2 horas depois da comanda fechada: agradecimento e pesquisa de 1 a 5. Nota 4 ou 5: agradece e, se não há próximo horário, propõe a data do ciclo (“te deixo marcado dia 12, mesmo horário?”). Nota 1 a 3: pede desculpa, pergunta o que houve e avisa o dono na hora.
-- [ ] **3.19 Avaliação no Google.** Só para quem deu nota 5, sem oferecer brinde em troca (o Google proíbe avaliação incentivada).
+- [ ] **3.19 Avaliação no Google.** Para todos que respondem à pesquisa, com texto neutro e sem brinde: o Google proíbe tanto a avaliação incentivada quanto pedir só a quem gostou.
 
 ### Lista negra
 

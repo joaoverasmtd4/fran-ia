@@ -1,12 +1,18 @@
-// Reprocessa uma conversa (chamada interna, com o segredo da rotina). O caminho normal é via whatsapp-entrada.
+// Reprocessa uma conversa (chamada interna, com o segredo da rotina) e atende o simulador da tela.
+// O caminho normal de atendimento é via whatsapp-entrada.
 import { type Deps, depsDoAmbiente } from "../_comum/ambiente.ts";
 import { um } from "../_comum/banco.ts";
 import { registrarErro } from "../_comum/erros.ts";
 import { erro, json, lerJson } from "../_comum/respostas.ts";
 import { segredoConfere } from "../_comum/segredo.ts";
 import { atender } from "./logica.ts";
+import { simular } from "./simulacao.ts";
 
 export async function tratar(req: Request, deps: Deps): Promise<Response> {
+  // sem o segredo da rotina só existe o simulador da tela, que exige login de dono ou gerente
+  if (req.method === "OPTIONS" || (req.method === "POST" && !req.headers.has("x-rotina-segredo") && req.headers.has("authorization"))) {
+    return await simular(req, deps);
+  }
   if (req.method !== "POST") return erro("Use POST", 405);
   if (!await segredoConfere(req.headers.get("x-rotina-segredo"), deps.segredoRotina)) return erro("Não autorizado", 401);
   const corpo = await lerJson(req, 10_000);

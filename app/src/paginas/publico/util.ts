@@ -10,7 +10,9 @@ export const quando = (iso: string, fuso: string) => `${diaPorExtenso(iso, fuso)
 const data = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, '');
 const escapar = (t: string) => t.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 
-export function arquivoIcs(casa: BarbeariaPublica, h: HorarioMarcado, link: string): string {
+type NoCalendario = Pick<HorarioMarcado, 'inicio' | 'fim' | 'servicos' | 'barbeiro' | 'endereco'>;
+
+export function arquivoIcs(casa: BarbeariaPublica, h: NoCalendario, link: string): string {
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fran IA//Agendamento//PT-BR', 'BEGIN:VEVENT',
     `UID:${data(h.inicio)}-${casa.slug}@fran-ia`,

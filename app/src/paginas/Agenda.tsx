@@ -1,19 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { Aviso, Botao, ListraPoste, TiraDias, Vazio } from '../componentes/kit';
 import { useAgendaDoDia } from '../lib/dados/agenda';
+import { useAgendaPeriodo } from '../lib/dados/agendaSemana';
 import { useBarbeiros, useBloqueios, useJornada } from '../lib/dados/equipe';
 import { useExcecoesServico, useServicos } from '../lib/dados/servicos';
-import { diaDaSemana, fimDoDia, hojeNoFuso, inicioDoDia, somarDias } from '../lib/dados/util';
+import { diaDaSemana, fimDoDia, hojeNoFuso, inicioDoDia, somarDias, ymdDoInstante } from '../lib/dados/util';
+import { SO_ETAPA_1 } from '../lib/etapas';
 import { useUnidadeAtual } from '../lib/unidade';
+import Colunas from './agenda/Colunas';
+import { AvisoExemplo, VerExemplo } from './agenda/Exemplo';
 import FolhaAgendar from './agenda/FolhaAgendar';
 import FolhaDetalhe from './agenda/FolhaDetalhe';
 import LinhaDoTempo from './agenda/LinhaDoTempo';
+import { ocupacaoDoDia } from './agenda/ocupacao';
 import Proximo from './agenda/Proximo';
+import ResumoDia from './agenda/ResumoDia';
+import Semana from './agenda/Semana';
 import type { Contexto, Preset } from './agenda/tipos';
 import { dataDeYmd, faixaDaJornada, hora, vagosDoBarbeiro, ymdDeData, type Vago } from './agenda/tempo';
+import { useLargo } from './agenda/useLargo';
+
+type Visao = 'dia' | 'semana';
+const CHAVE_VISAO = 'fran_agenda_visao';
+
+function visaoSalva(): Visao {
+  try {
+    return localStorage.getItem(CHAVE_VISAO) === 'semana' ? 'semana' : 'dia';
+  } catch {
+    return 'dia';
+  }
+}
 
 export default function Agenda() {
-  const { barbeariaId, unidadeId, fuso, papel, barbeiroId, ehGestor, carregando, erro } = useUnidadeAtual();
+  const { barbeariaId, unidadeId, fuso, papel, barbeiroId, ehGestor, ehDono, carregando, erro } = useUnidadeAtual();
   const soBarbeiro = papel === 'barbeiro' ? barbeiroId : null;
 
   const [agora, setAgora] = useState(Date.now);
@@ -25,19 +44,43 @@ export default function Agenda() {
   const [detalheId, setDetalheId] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
 
+  const [visao, setVisao] = useState<Visao>(visaoSalva);
+  const mudarVisao = (v: Visao) => {
+    setVisao(v);
+    try {
+      localStorage.setItem(CHAVE_VISAO, v);
+    } catch {
+      // sem armazenamento: vale até sair da tela
+    }
+  };
+  const largo = useLargo();
+  const segunda = somarDias(dia, -((diaDaSemana(dia) + 6) % 7));
+  const domingo = somarDias(segunda, 6);
+  const emSemana = visao === 'semana';
+
   const agenda = useAgendaDoDia(barbeariaId, unidadeId, dia, { fuso, tempoReal: true });
   const barbeiros = useBarbeiros(barbeariaId, false);
   const servicos = useServicos(barbeariaId, false);
   const excecoes = useExcecoesServico(barbeariaId);
   const jornada = useJornada(unidadeId, null);
-  const bloqueios = useBloqueios(barbeariaId, inicioDoDia(dia, fuso), fimDoDia(dia, fuso));
+  const bloqueios = useBloqueios(
+    barbeariaId,
+    inicioDoDia(emSemana ? segunda : dia, fuso),
+    fimDoDia(emSemana ? domingo : dia, fuso),
+  );
+  const semana = useAgendaPeriodo(barbeariaId, unidadeId, segunda, domingo, fuso, emSemana);
+  // muda a cada recarga, para o resumo buscar as vendas de novo
+  const [versao, setVersao] = useState(0);
 
   // Recarrega ao voltar para a tela e, de minuto em minuto, enquanto ela está visível.
   const recarregarRef = useRef(() => {});
   recarregarRef.current = () => {
     agenda.recarregar();
     bloqueios.recarregar();
+    semana.recarregar();
+    setVersao((v) => v + 1);
   };
+  const recarregarTudo = () => recarregarRef.current();
   useEffect(() => {
     const atualizar = () => {
       if (document.visibilityState !== 'visible') return;
@@ -72,12 +115,12 @@ export default function Agenda() {
     if (document.getElementById('proximo')) return;
     roladoEm.current = dia;
     refAgora.current.scrollIntoView({ block: 'center' });
-  }, [pronto, dia, hoje]);
+  }, [pronto, dia, hoje, visao]);
 
-  const falha = erro ?? agenda.erro ?? barbeiros.erro ?? servicos.erro ?? jornada.erro ?? excecoes.erro ?? bloqueios.erro;
+  const falha = erro ?? agenda.erro ?? barbeiros.erro ?? servicos.erro ?? jornada.erro ?? excecoes.erro ?? bloqueios.erro ?? (emSemana ? semana.erro : null);
   const tentar = () => {
     if (erro) return window.location.reload();
-    [agenda, barbeiros, servicos, jornada, excecoes, bloqueios].forEach((c) => c.recarregar());
+    [agenda, barbeiros, servicos, jornada, excecoes, bloqueios, semana].forEach((c) => c.recarregar());
   };
 
   if (!barbeariaId || !unidadeId || !pronto) {
@@ -155,8 +198,30 @@ export default function Agenda() {
           .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))[0]
       : undefined;
 
-  const abrirVago = (v: Vago) => setAgendar({ preset: { barbeiroId: v.barbeiroId, inicio: v.inicio, dia } });
+  const abrirVago = (v: Vago, noDia = dia) => setAgendar({ preset: { barbeiroId: v.barbeiroId, inicio: v.inicio, dia: noDia } });
   const podeAgendar = !falta && !(papel === 'barbeiro' && !barbeiroId);
+  const visiveis = barbeiros.dados ? ativos.filter((b) => doBarbeiro(b.id)) : [];
+  const daSemana = (semana.dados ?? []).filter((a) => visiveis.some((b) => b.id === a.barbeiro_id));
+  const colunas = !emSemana && largo && visiveis.length > 1 && !falta && Boolean(horas || itens.length);
+  // grade das colunas: horas inteiras que cobrem a jornada e os horários do dia
+  const pontosGrade = [
+    ...doDia.flatMap((j) => faixaDaJornada(j, dia, fuso)),
+    ...itens.flatMap((a) => [Date.parse(a.inicio), Date.parse(a.fim)]),
+  ];
+  const inicioGrade = pontosGrade.length ? Math.min(...pontosGrade) : 0;
+  const base = inicioGrade - (inicioGrade % 3_600_000);
+  const totalHoras = pontosGrade.length ? Math.ceil((Math.max(...pontosGrade) - base) / 3_600_000) : 0;
+  const ocupacao = ocupacaoDoDia({
+    dia,
+    fuso,
+    unidadeId,
+    barbeiroIds: visiveis.map((b) => b.id),
+    jornadas,
+    bloqueios: bloqueios.dados ?? [],
+    agendamentos: itens,
+  });
+  const detalhe =
+    (emSemana ? daSemana : todos).find((a) => a.id === detalheId) ?? null;
   const mudarDia = (d: string) => {
     setEscolhido(d === hoje ? null : d);
     setSucesso(null);
@@ -165,15 +230,32 @@ export default function Agenda() {
   return (
     <div className="-mx-4 -mt-4 sm:-mx-6">
       <div className="border-b border-linha bg-branco px-2 py-1">
-        <TiraDias
-          selecionado={dataDeYmd(dia)}
-          onSelecionar={(d) => mudarDia(ymdDeData(d))}
-          inicio={dataDeYmd(somarDias(hoje, -7))}
-          quantidade={52}
-          hoje={dataDeYmd(hoje)}
-        />
+        <div role="group" aria-label="Visão" className="flex gap-2 px-2 py-1">
+          {(['dia', 'semana'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={visao === v}
+              onClick={() => mudarVisao(v)}
+              className={`min-h-12 flex-1 rounded border font-semibold ${
+                visao === v ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'
+              }`}
+            >
+              {v === 'dia' ? 'Dia' : 'Semana'}
+            </button>
+          ))}
+        </div>
+        {!emSemana && (
+          <TiraDias
+            selecionado={dataDeYmd(dia)}
+            onSelecionar={(d) => mudarDia(ymdDeData(d))}
+            inicio={dataDeYmd(somarDias(dia < somarDias(hoje, -7) || dia > somarDias(hoje, 44) ? dia : hoje, -7))}
+            quantidade={52}
+            hoje={dataDeYmd(hoje)}
+          />
+        )}
       </div>
-      {agenda.carregando && <ListraPoste andando rotulo="Atualizando a agenda" />}
+      {(emSemana ? semana.carregando : agenda.carregando) && <ListraPoste andando rotulo="Atualizando a agenda" />}
 
       {!soBarbeiro && ativos.length > 1 && (
         <div role="group" aria-label="Barbeiro" className="sem-barra flex gap-2 overflow-x-auto px-4 pt-4">
@@ -198,7 +280,20 @@ export default function Agenda() {
       )}
 
       <div className="flex flex-col gap-4 px-4 pt-4">
+        {!SO_ETAPA_1 && <AvisoExemplo />}
         {falha && <Aviso tipo="erro" onTentar={tentar}>{falha}</Aviso>}
+
+        {!emSemana && ehGestor && !falta && agenda.dados && (
+          <ResumoDia
+            barbeariaId={barbeariaId}
+            unidadeId={unidadeId}
+            fuso={fuso}
+            dia={dia}
+            hoje={hoje}
+            ocupacao={ocupacao}
+            versao={versao}
+          />
+        )}
 
         {falta && (
           <Vazio
@@ -207,10 +302,61 @@ export default function Agenda() {
             acao={ehGestor ? <Botao para={falta.para}>{falta.rotulo}</Botao> : undefined}
           />
         )}
+        {falta && ehDono && !SO_ETAPA_1 && (
+          <div className="flex justify-center">
+            <VerExemplo />
+          </div>
+        )}
 
+        {emSemana ? (
+          semana.dados ? (
+            <Semana
+              inicio={segunda}
+              hoje={hoje}
+              agora={agora}
+              fuso={fuso}
+              unidadeId={unidadeId}
+              largo={largo}
+              barbeiros={visiveis}
+              jornadas={jornadas}
+              bloqueios={bloqueios.dados ?? []}
+              itens={daSemana}
+              minimoMin={Math.min(...listaServicos.map((s) => s.duracao_min))}
+              podeAgendar={podeAgendar}
+              onSemana={(d) => mudarDia(d)}
+              onDia={(d) => {
+                mudarDia(d);
+                mudarVisao('dia');
+              }}
+              onItem={setDetalheId}
+              onVago={abrirVago}
+              diaDe={(i) => ymdDoInstante(i, fuso)}
+            />
+          ) : (
+            !semana.erro && <p role="status" className="text-aco-forte">Carregando a semana…</p>
+          )
+        ) : (
+        <>
         {proximo && <Proximo item={proximo} fuso={fuso} agora={agora} onAbrir={() => setDetalheId(proximo.id)} />}
 
-        {horas && !(falta && itens.length === 0) ? (
+        {colunas ? (
+          <Colunas
+            itens={itens}
+            vagos={vagos}
+            barbeiros={visiveis}
+            fuso={fuso}
+            base={base}
+            totalHoras={totalHoras}
+            agora={dia === hoje ? agora : null}
+            refAgora={refAgora}
+            onItem={setDetalheId}
+            onVago={(v) => abrirVago(v)}
+            onRemarcado={(m) => {
+              setSucesso(m);
+              recarregarTudo();
+            }}
+          />
+        ) : horas && !(falta && itens.length === 0) ? (
           <LinhaDoTempo
             itens={itens}
             vagos={vagos}
@@ -220,7 +366,7 @@ export default function Agenda() {
             agora={dia === hoje ? agora : null}
             refAgora={refAgora}
             onItem={setDetalheId}
-            onVago={abrirVago}
+            onVago={(v) => abrirVago(v)}
           />
         ) : passado && itens.length > 0 ? (
           <LinhaDoTempo
@@ -232,7 +378,7 @@ export default function Agenda() {
             agora={null}
             refAgora={refAgora}
             onItem={setDetalheId}
-            onVago={abrirVago}
+            onVago={(v) => abrirVago(v)}
           />
         ) : (
           !falta &&
@@ -243,6 +389,8 @@ export default function Agenda() {
               acao={!passado && ehGestor ? <Botao variante="texto" para="/mais/horarios">Ver horários da equipe</Botao> : undefined}
             />
           )
+        )}
+        </>
         )}
       </div>
 
@@ -273,16 +421,19 @@ export default function Agenda() {
         preset={agendar?.preset ?? null}
         diaInicial={dia}
         ctx={ctx}
-        onFechar={() => setAgendar(null)}
+        onFechar={() => {
+          setAgendar(null);
+          recarregarTudo();
+        }}
         onAgendado={(d, mensagem) => {
           setAgendar(null);
           mudarDia(d);
           setSucesso(mensagem);
-          agenda.recarregar();
+          recarregarTudo();
         }}
       />
       <FolhaDetalhe
-        item={todos.find((a) => a.id === detalheId) ?? null}
+        item={detalhe}
         ctx={ctx}
         agora={agora}
         onFechar={() => setDetalheId(null)}
@@ -290,7 +441,7 @@ export default function Agenda() {
           setDetalheId(null);
           if (d) mudarDia(d);
           setSucesso(mensagem);
-          agenda.recarregar();
+          recarregarTudo();
         }}
       />
     </div>

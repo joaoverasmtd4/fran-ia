@@ -19,6 +19,8 @@ const total = async (m: Mundo, t: string) => Number((await linhas(m, `select cou
 const teste = (name: string, fn: (m: Mundo) => Promise<void>) =>
   Deno.test({ name, sanitizeOps: false, sanitizeResources: false, fn: async () => {
     const m = await mundo();
+    // sem WhatsApp conectado o link não pede código (o caminho com código está em link_codigo_test.ts)
+    await m.db.exec("update conexoes_whatsapp set status = 'desconectada'");
     try { await fn(m); } finally { await m.db.close(); }
   } });
 

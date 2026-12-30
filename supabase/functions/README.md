@@ -5,7 +5,9 @@
 | `whatsapp-conexao` | tela: criar, qrcode, estado, desconectar | **ligado** | JWT do usuário + papel dono/gerente em `membros` |
 | `whatsapp-entrada` | webhook da Evolution | desligado | cabeçalho `x-fran-segredo` (HMAC por instância) |
 | `rotina` | cron | desligado | cabeçalho `x-rotina-segredo` |
-| `atendente` | reprocessar uma conversa (interno) | desligado | cabeçalho `x-rotina-segredo` |
+| `precos-regiao` | tela do Mentor: pesquisar preços da cidade (busca na web da Anthropic; usa `ANTHROPIC_API_KEY`, opcional `IA_MODELO_BUSCA`) | **ligado** | JWT do usuário + papel dono/gerente; 1 coleta por cidade, 3 pesquisas por barbearia em 30 dias |
+| `atendente` | reprocessar uma conversa (interno) e simulador da tela (`simulacao`) | desligado | interno: `x-rotina-segredo`; simulador: JWT do usuário + papel dono/gerente |
+| `promo-ia` | tela Promoções: "Criar com a Fran" (nunca cria nem ativa) | **ligado** | JWT do usuário + papel dono/gerente |
 
 `_comum/` e `_testes/` não são publicados como função. Cada função inclui os arquivos que importa
 (`whatsapp-entrada` usa `../atendente/logica.ts` e `ferramentas.ts`).
@@ -71,3 +73,5 @@ select cron.schedule('fran_ciclos',       '0 6 * * *',    $$select public.chamar
 - `whatsapp-entrada`: sem cabeçalho: 401. Com o número conectado, mandar mensagem, repetir o mesmo evento, mandar em grupo e responder pelo aparelho.
 - `rotina`: `POST {"tarefa":"enviar_fila"}` com o segredo; sem ele 401; tarefa inexistente 400.
 - `atendente`: `POST {"barbearia_id":"...","conversa_id":"..."}` com o segredo; repetir devolve `repetido`.
+
+A migração 0061 agenda `fran_resumos` (a cada 10 minutos, tarefa `resumos`) quando o `pg_cron` existe: resumo do dia a partir das 20h e do mentor na segunda das 8h ao meio-dia, no fuso da barbearia.

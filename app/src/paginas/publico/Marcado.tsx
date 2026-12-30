@@ -54,7 +54,7 @@ export default function Marcado({ dados, codigo, novo, onMudou, onOutro }: Props
             Adicionar ao calendário
           </Botao>
           <section>
-            <p className="text-corpo">Guarde o link abaixo. É só com ele que dá para ver ou cancelar este horário.</p>
+            <p className="text-corpo">Guarde o link abaixo para ver ou cancelar este horário.</p>
             <p className="mt-2 break-all rounded border border-linha bg-branco p-4 text-apoio">{link}</p>
             <Botao variante="secundario" largo className="mt-2" onClick={async () => setCopiado(await copiar(link))}>
               {copiado ? 'Link copiado' : 'Copiar meu link'}

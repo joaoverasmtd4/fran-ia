@@ -4,16 +4,22 @@ import { formatarHora, useAcao, useConsulta } from '../lib/dados';
 import { chamarProximo, encerrarFila, lerFila, passarVez } from '../lib/dados/fila';
 import { useUnidadeAtual } from '../lib/unidade';
 import { Carregando } from './cliente/comum';
+import Aparelhos from './fila/Aparelhos';
 import Entrar from './fila/Entrar';
 
 export default function Fila() {
-  const { barbeariaId, unidadeId, fuso, papel, barbeiroId, carregando, erro } = useUnidadeAtual();
+  const { barbeariaId, unidadeId, fuso, papel, barbeiroId, ehGestor, carregando, erro } = useUnidadeAtual();
   if (erro) return <Aviso tipo="erro" onTentar={() => window.location.reload()}>{erro}</Aviso>;
   if (!barbeariaId || !unidadeId) {
     return carregando ? <Carregando texto="Abrindo a fila…" /> : <Vazio titulo="Nenhuma unidade" texto="Cadastre uma unidade primeiro." />;
   }
-  return <Tela key={unidadeId} barbeariaId={barbeariaId} unidadeId={unidadeId} fuso={fuso}
-    meu={papel === 'barbeiro' ? barbeiroId ?? '' : null} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <Tela key={unidadeId} barbeariaId={barbeariaId} unidadeId={unidadeId} fuso={fuso}
+        meu={papel === 'barbeiro' ? barbeiroId ?? '' : null} />
+      {ehGestor && <Aparelhos key={`a-${unidadeId}`} unidadeId={unidadeId} fuso={fuso} />}
+    </div>
+  );
 }
 
 /** meu: id do barbeiro logado; null para dono, gerente e recepção. */

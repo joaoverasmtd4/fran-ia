@@ -9,6 +9,53 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      agendamento_series: {
+        Row: {
+          a_cada_semanas: number
+          barbearia_id: string
+          criado_em: string
+          criado_por: string | null
+          id: string
+          resultado: Json | null
+          unidade_id: string
+          vezes: number
+        }
+        ComputedFields: never
+        Insert: {
+          a_cada_semanas: number
+          barbearia_id: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          resultado?: Json | null
+          unidade_id: string
+          vezes: number
+        }
+        Update: {
+          a_cada_semanas?: number
+          barbearia_id?: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          resultado?: Json | null
+          unidade_id?: string
+          vezes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agendamento_series_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamento_series_barbearia_id_unidade_id_fkey"
+            columns: ["barbearia_id", "unidade_id"]
+            referencedRelation: "unidades"
+            referencedColumns: ["barbearia_id", "id"]
+          },
+        ]
+      }
       agendamento_servicos: {
         Row: {
           agendamento_id: string
@@ -86,6 +133,7 @@ export type Database = {
           marcado_em: string | null
           motivo_cancelamento: string | null
           origem: string
+          serie_id: string | null
           sinal_expira_em: string | null
           sinal_pago: number
           status: string
@@ -110,6 +158,7 @@ export type Database = {
           marcado_em?: string | null
           motivo_cancelamento?: string | null
           origem?: string
+          serie_id?: string | null
           sinal_expira_em?: string | null
           sinal_pago?: number
           status?: string
@@ -133,6 +182,7 @@ export type Database = {
           marcado_em?: string | null
           motivo_cancelamento?: string | null
           origem?: string
+          serie_id?: string | null
           sinal_expira_em?: string | null
           sinal_pago?: number
           status?: string
@@ -168,6 +218,12 @@ export type Database = {
             foreignKeyName: "agendamentos_comanda_fk"
             columns: ["barbearia_id", "comanda_id"]
             referencedRelation: "comandas"
+            referencedColumns: ["barbearia_id", "id"]
+          },
+          {
+            foreignKeyName: "agendamentos_serie_fk"
+            columns: ["barbearia_id", "serie_id"]
+            referencedRelation: "agendamento_series"
             referencedColumns: ["barbearia_id", "id"]
           },
         ]
@@ -349,12 +405,52 @@ export type Database = {
           },
         ]
       }
+      avisos_dono: {
+        Row: {
+          barbearia_id: string
+          criado_em: string
+          id: string
+          link_google: string | null
+          resumo_diario: boolean
+          resumo_mentor: boolean
+          telefone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          barbearia_id: string
+          criado_em?: string
+          id?: string
+          link_google?: string | null
+          resumo_diario?: boolean
+          resumo_mentor?: boolean
+          telefone?: string | null
+        }
+        Update: {
+          barbearia_id?: string
+          criado_em?: string
+          id?: string
+          link_google?: string | null
+          resumo_diario?: boolean
+          resumo_mentor?: boolean
+          telefone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "avisos_dono_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       barbearias: {
         Row: {
           bairro: string | null
           cidade: string | null
           cor: string | null
           criado_em: string
+          exemplo: boolean
+          exemplo_dono: string | null
           fuso: string
           id: string
           logo: string | null
@@ -372,6 +468,8 @@ export type Database = {
           cidade?: string | null
           cor?: string | null
           criado_em?: string
+          exemplo?: boolean
+          exemplo_dono?: string | null
           fuso?: string
           id?: string
           logo?: string | null
@@ -388,6 +486,8 @@ export type Database = {
           cidade?: string | null
           cor?: string | null
           criado_em?: string
+          exemplo?: boolean
+          exemplo_dono?: string | null
           fuso?: string
           id?: string
           logo?: string | null
@@ -987,6 +1087,74 @@ export type Database = {
             columns: ["barbearia_id", "caixa_id"]
             referencedRelation: "caixas"
             referencedColumns: ["barbearia_id", "id"]
+          },
+        ]
+      }
+      coletas_preco: {
+        Row: {
+          atualizada_em: string
+          bairro: string | null
+          barbearia_id: string
+          buscas: number
+          cidade: string
+          cidade_chave: string
+          concluida_em: string | null
+          criado_em: string
+          encontradas: number
+          etapa: string
+          id: string
+          iniciada_em: string
+          mensagem: string | null
+          paginas: number
+          status: string
+          uf: string
+          vizinhas: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          atualizada_em?: string
+          bairro?: string | null
+          barbearia_id: string
+          buscas?: number
+          cidade: string
+          cidade_chave: string
+          concluida_em?: string | null
+          criado_em?: string
+          encontradas?: number
+          etapa?: string
+          id?: string
+          iniciada_em?: string
+          mensagem?: string | null
+          paginas?: number
+          status?: string
+          uf: string
+          vizinhas?: string[]
+        }
+        Update: {
+          atualizada_em?: string
+          bairro?: string | null
+          barbearia_id?: string
+          buscas?: number
+          cidade?: string
+          cidade_chave?: string
+          concluida_em?: string | null
+          criado_em?: string
+          encontradas?: number
+          etapa?: string
+          id?: string
+          iniciada_em?: string
+          mensagem?: string | null
+          paginas?: number
+          status?: string
+          uf?: string
+          vizinhas?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coletas_preco_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2394,6 +2562,123 @@ export type Database = {
           },
           {
             foreignKeyName: "link_codigos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      link_envios: {
+        Row: {
+          barbearia_id: string
+          criado_em: string
+          id: string
+          ip_hash: string
+          tel_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          barbearia_id: string
+          criado_em?: string
+          id?: string
+          ip_hash: string
+          tel_hash: string
+        }
+        Update: {
+          barbearia_id?: string
+          criado_em?: string
+          id?: string
+          ip_hash?: string
+          tel_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "link_envios_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      link_otp: {
+        Row: {
+          barbearia_id: string
+          bloqueado_ate: string | null
+          codigo_hash: string | null
+          criado_em: string
+          dia_inicio: string
+          enviado_em: string | null
+          erros: number
+          erros_dia: number
+          expira_em: string | null
+          id: string
+          tel_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          barbearia_id: string
+          bloqueado_ate?: string | null
+          codigo_hash?: string | null
+          criado_em?: string
+          dia_inicio?: string
+          enviado_em?: string | null
+          erros?: number
+          erros_dia?: number
+          expira_em?: string | null
+          id?: string
+          tel_hash: string
+        }
+        Update: {
+          barbearia_id?: string
+          bloqueado_ate?: string | null
+          codigo_hash?: string | null
+          criado_em?: string
+          dia_inicio?: string
+          enviado_em?: string | null
+          erros?: number
+          erros_dia?: number
+          expira_em?: string | null
+          id?: string
+          tel_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "link_otp_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      link_sessoes: {
+        Row: {
+          barbearia_id: string
+          criado_em: string
+          expira_em: string
+          id: string
+          telefone: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          barbearia_id: string
+          criado_em?: string
+          expira_em: string
+          id?: string
+          telefone: string
+          token_hash: string
+        }
+        Update: {
+          barbearia_id?: string
+          criado_em?: string
+          expira_em?: string
+          id?: string
+          telefone?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "link_sessoes_barbearia_id_fkey"
             columns: ["barbearia_id"]
             referencedRelation: "barbearias"
             referencedColumns: ["id"]
@@ -4000,6 +4285,7 @@ export type Database = {
           id: string
           nome: string
           revogado_em: string | null
+          tipo: string
           token_hash: string
           ultimo_acesso: string | null
           unidade_id: string
@@ -4011,6 +4297,7 @@ export type Database = {
           id?: string
           nome: string
           revogado_em?: string | null
+          tipo?: string
           token_hash: string
           ultimo_acesso?: string | null
           unidade_id: string
@@ -4021,6 +4308,7 @@ export type Database = {
           id?: string
           nome?: string
           revogado_em?: string | null
+          tipo?: string
           token_hash?: string
           ultimo_acesso?: string | null
           unidade_id?: string
@@ -4264,6 +4552,10 @@ export type Database = {
         Args: { p_barbeiro?: string; p_membro: string; p_papel: string }
         Returns: undefined
       }
+      apagar_barbearia_exemplo: {
+        Args: { p_barbearia: string }
+        Returns: boolean
+      }
       aplicar_promocao: {
         Args: { p_comanda: string; p_promocao: string }
         Returns: number
@@ -4311,6 +4603,10 @@ export type Database = {
         Args: { p_despesa: string; p_encerrar?: boolean }
         Returns: undefined
       }
+      cancelar_serie: {
+        Args: { p_agendamento: string; p_motivo?: string }
+        Returns: Json
+      }
       candidatos_tapa_furo: {
         Args: { p_tapa_furo: string }
         Returns: {
@@ -4328,6 +4624,7 @@ export type Database = {
         Args: { p_classe: string; p_conversa: string }
         Returns: undefined
       }
+      coleta_preco: { Args: { p_barbearia: string }; Returns: Json }
       comanda_fechar_interna: {
         Args: { p_comanda_id: string; p_pagamentos: Json }
         Returns: Json
@@ -4429,6 +4726,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      cota_parte: {
+        Args: { p_barbearia: string; p_fim: string; p_inicio: string }
+        Returns: Json
+      }
       criar_agendamento: {
         Args: {
           p_barbeiro: string
@@ -4440,6 +4741,15 @@ export type Database = {
           p_unidade: string
         }
         Returns: string
+      }
+      criar_aparelho: {
+        Args: {
+          p_id?: string
+          p_nome: string
+          p_tipo: string
+          p_unidade: string
+        }
+        Returns: Json
       }
       criar_assinatura: {
         Args: { p_cliente: string; p_plano: string }
@@ -4455,6 +4765,10 @@ export type Database = {
           p_nome_dono?: string
           p_uf?: string
         }
+        Returns: string
+      }
+      criar_barbearia_exemplo: {
+        Args: Record<PropertyKey, never>
         Returns: string
       }
       criar_cobranca: {
@@ -4486,6 +4800,19 @@ export type Database = {
           p_texto?: string
         }
         Returns: string
+      }
+      criar_serie_agendamentos: {
+        Args: {
+          p_barbeiro: string
+          p_cliente: string
+          p_id: string
+          p_inicio: string
+          p_semanas: number
+          p_servicos: string[]
+          p_unidade: string
+          p_vezes: number
+        }
+        Returns: Json
       }
       criar_totem: {
         Args: { p_id?: string; p_nome: string; p_unidade: string }
@@ -4546,6 +4873,7 @@ export type Database = {
         Returns: Json
       }
       enfileirar_pos_corte: { Args: { p_agora?: string }; Returns: number }
+      enfileirar_resumos: { Args: { p_agora?: string }; Returns: number }
       enfileirar_retornos: { Args: { p_agora?: string }; Returns: number }
       entrar_na_fila: {
         Args: {
@@ -4684,6 +5012,22 @@ export type Database = {
         }[]
       }
       iniciar_atendimento: { Args: { p_agendamento: string }; Returns: string }
+      itens_vendidos: {
+        Args: { p_ate: string; p_barbearia: string; p_de: string }
+        Returns: {
+          atendido_em: string
+          barbeiro_id: string
+          coberto: number
+          comanda_id: string
+          fechada_em: string
+          item_id: string
+          nome: string
+          qtd: number
+          ref_id: string
+          tipo: string
+          venda: number
+        }[]
+      }
       lancar_despesa: {
         Args: {
           p_barbearia: string
@@ -4708,6 +5052,10 @@ export type Database = {
         Returns: string
       }
       liberar_sinais_vencidos: { Args: { p_agora?: string }; Returns: string[] }
+      ligar_ranking: {
+        Args: { p_barbearia: string; p_ligado: boolean }
+        Returns: boolean
+      }
       marcar_contato_pessoal: {
         Args: { p_conversa: string; p_pessoal: boolean }
         Returns: undefined
@@ -4728,6 +5076,7 @@ export type Database = {
         Returns: number
       }
       meu_barbeiro_id: { Args: { barbearia_id: string }; Returns: string }
+      meu_dia: { Args: { p_barbearia: string; p_dia?: string }; Returns: Json }
       minhas_barbearias: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4803,6 +5152,7 @@ export type Database = {
           marcado_em: string | null
           motivo_cancelamento: string | null
           origem: string
+          serie_id: string | null
           sinal_expira_em: string | null
           sinal_pago: number
           status: string
@@ -4999,10 +5349,15 @@ export type Database = {
         Returns: string
       }
       proximo_numero_comanda: { Args: { p_barbearia: string }; Returns: number }
+      ranking_equipe: {
+        Args: { p_barbearia: string; p_fim?: string; p_inicio?: string }
+        Returns: Json
+      }
       reabrir_comanda: {
         Args: { p_comanda_id: string; p_motivo?: string }
         Returns: Json
       }
+      reais_texto: { Args: { p: number }; Returns: string }
       recalcular_ciclos: { Args: Record<PropertyKey, never>; Returns: number }
       recalcular_comanda: { Args: { p_comanda: string }; Returns: undefined }
       receber_no_balcao: {
@@ -5014,6 +5369,7 @@ export type Database = {
         }
         Returns: Json
       }
+      recibo_acerto: { Args: { p_fechamento: string }; Returns: Json }
       recusar_tapa_furo: {
         Args: { p_barbearia: string; p_cliente: string; p_tapa_furo: string }
         Returns: undefined
@@ -5087,6 +5443,10 @@ export type Database = {
         Args: { p_barbearia: string; p_fim: string; p_inicio: string }
         Returns: Json
       }
+      relatorio_vendas: {
+        Args: { p_barbearia: string; p_fim: string; p_inicio: string }
+        Returns: Json
+      }
       remarcar_agendamento: {
         Args: { p_agendamento: string; p_barbeiro?: string; p_inicio: string }
         Returns: string
@@ -5126,6 +5486,10 @@ export type Database = {
         Args: { p_barbearia: string; p_fim: string; p_inicio: string }
         Returns: Json
       }
+      resumo_vagos: {
+        Args: { p_barbearia: string; p_dia: string }
+        Returns: string
+      }
       retirar_promocao: {
         Args: { p_comanda: string; p_promocao: string }
         Returns: undefined
@@ -5137,6 +5501,19 @@ export type Database = {
         Returns: undefined
       }
       saldo_cashback: { Args: { p_cliente: string }; Returns: number }
+      salvar_avisos_dono: {
+        Args: {
+          p_barbearia: string
+          p_diario: boolean
+          p_mentor: boolean
+          p_telefone: string
+        }
+        Returns: undefined
+      }
+      salvar_link_google: {
+        Args: { p_barbearia: string; p_link: string }
+        Returns: undefined
+      }
       servico_padrao: { Args: { p_nome: string }; Returns: string }
       servicos_habituais: { Args: { p_cliente: string }; Returns: string[] }
       simular_promocao: {
@@ -5145,6 +5522,16 @@ export type Database = {
       }
       sinal_devido: { Args: { p_agendamento: string }; Returns: number }
       sincronizar_rodizio: { Args: { p_unidade: string }; Returns: undefined }
+      srv_andamento_coleta: {
+        Args: {
+          p_buscas: number
+          p_encontradas: number
+          p_etapa: string
+          p_id: string
+          p_paginas: number
+        }
+        Returns: boolean
+      }
       srv_cancelar_agendamento: {
         Args: {
           p_agendamento: string
@@ -5153,6 +5540,15 @@ export type Database = {
           p_motivo?: string
         }
         Returns: undefined
+      }
+      srv_concluir_coleta: {
+        Args: {
+          p_id: string
+          p_itens: Json
+          p_mensagem?: string
+          p_vizinhas?: string[]
+        }
+        Returns: number
       }
       srv_conferir_unidade: {
         Args: { p_barbearia: string; p_unidade: string }
@@ -5179,6 +5575,10 @@ export type Database = {
         Args: { p_barbearia: string; p_nome: string; p_telefone: string }
         Returns: string
       }
+      srv_falhar_coleta: {
+        Args: { p_id: string; p_mensagem: string }
+        Returns: undefined
+      }
       srv_horarios_livres: {
         Args: {
           p_barbearia: string
@@ -5191,6 +5591,10 @@ export type Database = {
           barbeiro_id: string
           inicio: string
         }[]
+      }
+      srv_iniciar_coleta_preco: {
+        Args: { p_barbearia: string; p_pode_buscar?: boolean }
+        Returns: Json
       }
       srv_link_agendar: {
         Args: {
@@ -5213,6 +5617,21 @@ export type Database = {
         Args: { p_barbearia: string; p_codigo_hash: string }
         Returns: Json
       }
+      srv_link_exige_codigo: { Args: { p_barbearia: string }; Returns: boolean }
+      srv_link_marcar: {
+        Args: {
+          p_barbearia: string
+          p_barbeiro: string
+          p_codigo_hash: string
+          p_inicio: string
+          p_nome: string
+          p_servicos: string[]
+          p_sessao_hash?: string
+          p_telefone: string
+          p_unidade: string
+        }
+        Returns: Json
+      }
       srv_link_tentar: {
         Args: {
           p_acao: string
@@ -5221,6 +5640,101 @@ export type Database = {
           p_tel_hash?: string
         }
         Returns: boolean
+      }
+      srv_meu_agendamento: {
+        Args: { p_agendamento: string; p_barbearia: string; p_telefone: string }
+        Returns: {
+          barbearia_id: string
+          barbeiro_escolhido: boolean
+          barbeiro_id: string
+          cancelado_em: string | null
+          cancelado_por: string | null
+          chegou_em: string | null
+          cliente_id: string | null
+          comanda_id: string | null
+          criado_em: string
+          fim: string
+          google_event_id: string | null
+          id: string
+          inicio: string
+          marcado_em: string | null
+          motivo_cancelamento: string | null
+          origem: string
+          serie_id: string | null
+          sinal_expira_em: string | null
+          sinal_pago: number
+          status: string
+          unidade_id: string
+          valor_previsto: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "agendamentos"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      srv_meu_cancelar: {
+        Args: {
+          p_agendamento: string
+          p_barbearia: string
+          p_sessao_hash: string
+        }
+        Returns: Json
+      }
+      srv_meu_livres: {
+        Args: {
+          p_agendamento: string
+          p_barbearia: string
+          p_dia: string
+          p_sessao_hash: string
+        }
+        Returns: Json
+      }
+      srv_meu_remarcar: {
+        Args: {
+          p_agendamento: string
+          p_barbearia: string
+          p_inicio: string
+          p_sessao_hash: string
+        }
+        Returns: Json
+      }
+      srv_meus_horarios: {
+        Args: { p_barbearia: string; p_sessao_hash: string }
+        Returns: Json
+      }
+      srv_otp_confirmar: {
+        Args: {
+          p_barbearia: string
+          p_codigo_hash: string
+          p_sessao_hash: string
+          p_tel_hash: string
+          p_telefone: string
+        }
+        Returns: Json
+      }
+      srv_otp_enviado: {
+        Args: {
+          p_barbearia: string
+          p_conexao: string
+          p_telefone: string
+          p_wa_id: string
+        }
+        Returns: undefined
+      }
+      srv_otp_falhou: {
+        Args: { p_barbearia: string; p_tel_hash: string }
+        Returns: undefined
+      }
+      srv_otp_pedir: {
+        Args: {
+          p_barbearia: string
+          p_codigo_hash: string
+          p_ip_hash: string
+          p_tel_hash: string
+        }
+        Returns: Json
       }
       srv_pegar_agendamento: {
         Args: { p_agendamento: string; p_barbearia: string; p_cliente: string }
@@ -5241,6 +5755,7 @@ export type Database = {
           marcado_em: string | null
           motivo_cancelamento: string | null
           origem: string
+          serie_id: string | null
           sinal_expira_em: string | null
           sinal_pago: number
           status: string
@@ -5264,13 +5779,31 @@ export type Database = {
         }
         Returns: string
       }
+      srv_sessao_telefone: {
+        Args: { p_barbearia: string; p_sessao_hash: string }
+        Returns: string
+      }
+      srv_totem_dados: { Args: { p_token: string }; Returns: Json }
+      srv_tv_painel: { Args: { p_token: string }; Returns: Json }
       tapa_furo_criar: { Args: { p_agendamento: string }; Returns: string }
       tapa_furo_encerrar: {
         Args: { p_status: string; p_tapa_furo: string }
         Returns: undefined
       }
+      telefone_de_resumo: {
+        Args: { p_barbearia: string; p_telefone: string }
+        Returns: boolean
+      }
       tenho_item_na_comanda: { Args: { p_comanda: string }; Returns: boolean }
       texto_busca: { Args: { texto: string }; Returns: string }
+      texto_resumo_dia: {
+        Args: { p_barbearia: string; p_dia: string }
+        Returns: string
+      }
+      texto_resumo_mentor: {
+        Args: { p_barbearia: string; p_dia: string }
+        Returns: string
+      }
       totem_checkin: {
         Args: { p_telefone: string; p_token: string }
         Returns: Json
@@ -5292,6 +5825,7 @@ export type Database = {
       }
       validar_regra_promocao: { Args: { p_regra: Json }; Returns: Json }
       valor_da_meta: { Args: { p_meta: string }; Returns: number }
+      ver_avisos_dono: { Args: { p_barbearia: string }; Returns: Json }
       ver_comissoes_barbeiros: {
         Args: { p_barbearia: string }
         Returns: {

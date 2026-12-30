@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Aviso, Bolinha, Botao, Campo, Folha, Linha, ListraPoste, formatarDinheiro } from '../../componentes/kit';
+import { Aviso, Bolinha, Botao, Caixinha, Campo, Folha, Linha, ListraPoste, Selecao, formatarDinheiro } from '../../componentes/kit';
 import { criarAgendamento } from '../../lib/dados/agenda';
 import { useBuscaClientes, useCriarCliente } from '../../lib/dados/clientes';
-import { useAcao } from '../../lib/dados/util';
+import { criarSerie, type ResultadoSerie } from '../../lib/dados/serieExemplo';
+import { somarDias, useAcao, ymdDoInstante } from '../../lib/dados/util';
+import { SO_ETAPA_1 } from '../../lib/etapas';
+import { gerarUuid } from '../../lib/ids';
 import GradeHorarios, { useLivres } from './GradeHorarios';
 import type { Contexto, Preset } from './tipos';
 import { diaPorExtenso, duracaoTexto, hora, mostrarTelefone } from './tempo';
@@ -41,6 +44,13 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
   const topo = useRef<HTMLDivElement>(null);
   const livres = useLivres(etapa === 'cliente' || etapa === 'servicos' ? null : unidadeId, barbeiroId, servicoIds, dia);
   const criar = useAcao(criarAgendamento);
+  const serie = useAcao(criarSerie);
+  const [repetir, setRepetir] = useState(false);
+  const [semanas, setSemanas] = useState(2);
+  const [vezes, setVezes] = useState(4);
+  const [resultado, setResultado] = useState<ResultadoSerie | null>(null);
+  // O mesmo pedido repetido leva o mesmo id: o banco não marca duas vezes.
+  const tentativa = useRef({ chave: '', id: '' });
 
   const etapas: Etapa[] = soBarbeiro || preset
     ? ['cliente', 'servicos', 'horario', 'revisao']
@@ -90,8 +100,11 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
   const duracao = escolhidos.reduce((t, s) => t + s.duracao, 0);
   const podeVariar = !barbeiroId && excecoes.some((e) => servicoIds.includes(e.servico_id) && (e.preco !== null || e.duracao_min !== null));
 
+  const ocupado = criar.executando || serie.executando;
+
   const voltar = () => {
     criar.limparErro();
+    serie.limparErro();
     setConferindo(false);
     setEtapa(etapas[Math.max(0, etapas.indexOf(etapa) - 1)]);
   };
@@ -106,8 +119,27 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
     }
   };
 
+  const agendarSerie = async (ms: number) => {
+    const pedido = {
+      unidadeId,
+      clienteId: pessoa?.id ?? null,
+      barbeiroId,
+      servicoIds,
+      inicio: new Date(ms).toISOString(),
+      semanas,
+      vezes,
+    };
+    const chave = JSON.stringify(pedido);
+    if (tentativa.current.chave !== chave) tentativa.current = { chave, id: gerarUuid() };
+    const r = await serie.executar({ id: tentativa.current.id, ...pedido });
+    if (!r) return;
+    if (r.falhas.length > 0) setResultado(r);
+    else onAgendado(dia, `Agendado ${r.criados.length} vezes: ${pessoa?.nome ?? 'sem cliente'}, a partir de ${diaPorExtenso(dia)} às ${hora(ms, fuso)}.`);
+  };
+
   const agendar = async () => {
     if (inicio === null) return;
+    if (repetir) return agendarSerie(inicio);
     const id = await criar.executar({
       unidadeId,
       // O banco aceita cliente e barbeiro vazios (sem cliente / qualquer um).
@@ -120,6 +152,31 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
     if (id) onAgendado(dia, `Agendado: ${pessoa?.nome ?? 'sem cliente'}, ${diaPorExtenso(dia)} às ${hora(inicio, fuso)}.`);
   };
 
+  if (resultado) {
+    const quando = (iso: string) => `${diaPorExtenso(ymdDoInstante(iso, fuso))}, ${hora(iso, fuso)}`;
+    return (
+      <div ref={topo} className="flex flex-col gap-4">
+        <p className="font-placa text-titulo font-semibold">
+          {resultado.criados.length} {resultado.criados.length === 1 ? 'horário marcado' : 'horários marcados'}
+        </p>
+        <Aviso tipo="erro">
+          {resultado.falhas.length === 1 ? 'Uma data não coube.' : `${resultado.falhas.length} datas não couberam.`} Marque à parte se precisar.
+        </Aviso>
+        <ul aria-label="Datas que não couberam" className="divide-y divide-linha border-y border-linha">
+          {resultado.falhas.map((f) => (
+            <li key={f.inicio} className="py-2">
+              <span className="block font-semibold first-letter:uppercase">{quando(f.inicio)}</span>
+              <span className="block text-apoio text-aco-forte">{f.motivo}</span>
+            </li>
+          ))}
+        </ul>
+        <Botao largo onClick={() => onAgendado(dia, `${resultado.criados.length} horários marcados.`)}>
+          Ver agenda
+        </Botao>
+      </div>
+    );
+  }
+
   return (
     <div ref={topo}>
       <div className="mb-4 flex min-h-12 items-center justify-between gap-4">
@@ -127,7 +184,7 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
           Passo {etapas.indexOf(etapa) + 1} de {etapas.length}
         </p>
         {etapa !== 'cliente' && (
-          <Botao variante="texto" onClick={voltar} disabled={criar.executando}>
+          <Botao variante="texto" onClick={voltar} disabled={ocupado}>
             Voltar
           </Botao>
         )}
@@ -272,15 +329,41 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
             <span className="font-placa text-titulo font-semibold">{formatarDinheiro(total)}</span>
           </p>
           {podeVariar && <p className="text-apoio text-aco-forte">Pode mudar conforme o barbeiro que atender.</p>}
-          {criar.erro && (
+          {!SO_ETAPA_1 && (
             <div className="mt-2">
-              <Aviso tipo="erro">{criar.erro}</Aviso>
+              <Caixinha rotulo="Repetir este horário" checked={repetir} disabled={ocupado} onChange={(e) => setRepetir(e.target.checked)} />
+              {repetir && (
+                <div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <Selecao
+                      rotulo="A cada"
+                      value={semanas}
+                      onChange={(e) => setSemanas(Number(e.target.value))}
+                      opcoes={[1, 2, 3, 4, 5, 6, 8, 12].map((n) => ({ valor: String(n), rotulo: n === 1 ? '1 semana' : `${n} semanas` }))}
+                    />
+                    <Selecao
+                      rotulo="Quantas vezes"
+                      value={vezes}
+                      onChange={(e) => setVezes(Number(e.target.value))}
+                      opcoes={[2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24].map((n) => ({ valor: String(n), rotulo: `${n} vezes` }))}
+                    />
+                  </div>
+                  <p className="mt-2 text-apoio text-aco-forte">
+                    Contando este. O último cai em {diaPorExtenso(somarDias(dia, (vezes - 1) * semanas * 7))}.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+          {(criar.erro || serie.erro) && (
+            <div className="mt-2">
+              <Aviso tipo="erro">{criar.erro ?? serie.erro}</Aviso>
             </div>
           )}
           <Rodape>
-            {criar.executando && <ListraPoste andando rotulo="Agendando" className="mb-2" />}
-            <Botao largo carregando={criar.executando} onClick={() => void agendar()}>
-              {criar.executando ? 'Agendando…' : 'Agendar'}
+            {ocupado && <ListraPoste andando rotulo="Agendando" className="mb-2" />}
+            <Botao largo carregando={ocupado} onClick={() => void agendar()}>
+              {ocupado ? 'Agendando…' : repetir ? `Agendar ${vezes} vezes` : 'Agendar'}
             </Botao>
           </Rodape>
         </div>

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Aviso, Botao, Caixinha, Campo } from '../../componentes/kit';
 import { criarServico, definirServicoAtivo, editarServico, type listarServicos } from '../../lib/dados/servicos';
 import { centavosParaReais, paraCentavos, useAcao } from '../../lib/dados/util';
+import AvisoPreco from './AvisoPreco';
 import CampoCentavos from './CampoCentavos';
 import { ERRO_DURACAO, ERRO_PCT, lerDuracao, lerPct } from './campos';
 
@@ -62,6 +63,7 @@ export default function FormServico({ barbeariaId, servico, proximaOrdem, onSalv
         <Campo rotulo="Duração (min)" inputMode="numeric" value={duracao} onChange={(e) => setDuracao(e.target.value)} erro={erroDuracao} disabled={ocupado} />
         <CampoCentavos rotulo="Preço" centavos={preco} onCentavos={setPreco} erro={erroPreco} disabled={ocupado} />
       </div>
+      <AvisoPreco barbeariaId={barbeariaId} nome={nome} centavos={preco} />
       <Campo rotulo="Comissão % (opcional)" inputMode="decimal" value={comissao} onChange={(e) => setComissao(e.target.value)} erro={erroPct} ajuda="Em branco, vale a comissão do barbeiro." disabled={ocupado} />
       <Caixinha rotulo="Conta no ciclo de corte" checked={ciclo} onChange={(e) => setCiclo(e.target.checked)} disabled={ocupado} />
       {salvar.erro && <Aviso tipo="erro">{salvar.erro}</Aviso>}

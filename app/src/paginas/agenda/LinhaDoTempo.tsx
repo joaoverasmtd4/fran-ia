@@ -1,6 +1,7 @@
 import { Fragment, type Ref } from 'react';
 import { Etiqueta, type StatusAgendamento } from '../../componentes/kit';
 import type { Agendamento, Barbeiro } from './tipos';
+import { chegadaDe } from '../../lib/dados/agenda';
 import { duracaoTexto, hora, type Vago } from './tempo';
 
 const ENCERRADOS: StatusAgendamento[] = ['concluido', 'cancelado', 'faltou'];
@@ -90,6 +91,7 @@ export default function LinhaDoTempo({ itens, vagos, barbeiros, fuso, horas, ago
         <span className="mt-1 flex items-center justify-between gap-2">
           <span className="min-w-0 break-words text-apoio text-aco-forte">
             {servicos}, com {a.barbeiro?.nome}
+            {chegadaDe(a) && <strong className="block text-verde-caixa">Chegou às {hora(chegadaDe(a)!, fuso)}</strong>}
           </span>
           <Etiqueta status={status} />
         </span>

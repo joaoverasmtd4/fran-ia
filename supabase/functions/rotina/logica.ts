@@ -60,6 +60,7 @@ const RPC: Record<string, string> = {
   pos_corte: "enfileirar_pos_corte",
   retornos: "enfileirar_retornos",
   ciclos: "recalcular_ciclos",
+  resumos: "enfileirar_resumos",
 };
 
 export async function rotina(req: Request, deps: Deps): Promise<Response> {

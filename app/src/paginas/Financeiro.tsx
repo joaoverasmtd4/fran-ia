@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { Aviso, Vazio } from '../componentes/kit';
 import { useConsulta } from '../lib/dados/util';
 import { relatorio } from '../lib/dados/financeiro';
@@ -5,6 +6,10 @@ import { useUnidadeAtual } from '../lib/unidade';
 import { Carregando } from './cliente/comum';
 import { Conta, dia, usePeriodo } from './financeiro/comum';
 import Despesas from './financeiro/Despesas';
+import Relatorios from './financeiro/Relatorios';
+import CotaParte from './financeiro/CotaParte';
+
+const ABAS = [['resultado', 'Resultado'], ['relatorios', 'Relatórios'], ['cota', 'Cota-parte']] as const;
 
 export default function Financeiro() {
   const { barbeariaId, fuso, ehGestor, carregando } = useUnidadeAtual();
@@ -16,14 +21,32 @@ export default function Financeiro() {
 function Painel({ barbeariaId, fuso }: { barbeariaId: string; fuso: string }) {
   const { periodo, valido, seletor } = usePeriodo(fuso);
   const { inicio, fim } = periodo;
-  const rel = useConsulta(valido ? () => relatorio(barbeariaId, inicio, fim) : null, [barbeariaId, inicio, fim, valido]);
+  const [busca, setBusca] = useSearchParams();
+  const aba = ABAS.find(([chave]) => chave === busca.get('ver'))?.[0] ?? 'resultado';
+  const resultado = aba === 'resultado';
+  const rel = useConsulta(valido && resultado ? () => relatorio(barbeariaId, inicio, fim) : null, [barbeariaId, inicio, fim, valido, resultado]);
   const r = rel.dados;
 
   return (
     <div className="flex flex-col gap-6">
+      <nav aria-label="Parte do financeiro" className="grid grid-cols-3 border-b border-linha">
+        {ABAS.map(([chave, rotulo]) => (
+          <button
+            key={chave}
+            type="button"
+            aria-current={aba === chave ? 'page' : undefined}
+            onClick={() => setBusca(chave === 'resultado' ? {} : { ver: chave }, { replace: true })}
+            className={`min-h-12 border-b-4 font-semibold ${aba === chave ? 'border-azul-poste text-azul-poste' : 'border-transparent text-aco-forte'}`}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </nav>
       {seletor}
-      {rel.erro && <Aviso tipo="erro" onTentar={rel.recarregar}>{rel.erro}</Aviso>}
-      {!r ? (
+      {aba === 'relatorios' && valido && <Relatorios barbeariaId={barbeariaId} periodo={periodo} />}
+      {aba === 'cota' && valido && <CotaParte barbeariaId={barbeariaId} periodo={periodo} />}
+      {resultado && rel.erro && <Aviso tipo="erro" onTentar={rel.recarregar}>{rel.erro}</Aviso>}
+      {!resultado ? null : !r ? (
         rel.carregando && <Carregando texto="Somando…" />
       ) : (
         <section aria-label="Resultado">
@@ -65,7 +88,7 @@ function Painel({ barbeariaId, fuso }: { barbeariaId: string; fuso: string }) {
           </p>
         </section>
       )}
-      {valido && <Despesas barbeariaId={barbeariaId} fuso={fuso} inicio={inicio} fim={fim} onMudou={rel.recarregar} />}
+      {resultado && valido && <Despesas barbeariaId={barbeariaId} fuso={fuso} inicio={inicio} fim={fim} onMudou={rel.recarregar} />}
     </div>
   );
 }

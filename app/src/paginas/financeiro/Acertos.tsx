@@ -100,6 +100,7 @@ export function Fechamentos({ lista, fuso, nome }: { lista: Fechamento[]; fuso: 
               <Conta rotulo="Vales (desconta)" valor={f.vales} />
               <Conta total rotulo="Líquido" valor={f.liquido} />
             </dl>
+            <Botao variante="texto" para={`/mais/recibo/${f.id}`}>Ver recibo para imprimir</Botao>
           </details>
         </li>
       ))}

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { SO_ETAPA_1 } from '../etapas';
 import { gerarUuid } from '../ids';
 import { supabase } from '../supabase';
 import {
@@ -19,6 +20,12 @@ export type OrigemAgendamento =
 export type StatusAgendamento =
   | 'agendado' | 'confirmado' | 'em_atendimento' | 'concluido' | 'cancelado' | 'faltou';
 
+const COLUNAS_ETAPA_1 =
+  'id, barbearia_id, unidade_id, barbeiro_id, cliente_id, comanda_id, inicio, fim, status, origem, barbeiro_escolhido, valor_previsto, sinal_pago, motivo_cancelamento, cancelado_em, barbeiro:barbeiros(id, nome, cor), cliente:clientes(id, nome, telefone), itens:agendamento_servicos(id, servico_id, duracao_min, preco, servico:servicos(id, nome))';
+// A chegada (totem e fila) só existe no banco depois da Etapa 1.
+const COLUNAS_AGENDA = (SO_ETAPA_1 ? COLUNAS_ETAPA_1 : `${COLUNAS_ETAPA_1}, chegou_em`) as typeof COLUNAS_ETAPA_1;
+export const chegadaDe = (a: object) => (a as { chegou_em?: string | null }).chegou_em ?? null;
+
 // Agenda do dia com cliente, barbeiro e serviços. Colunas protegidas de barbeiros não entram.
 export function listarAgendaDoDia(
   barbeariaId: string,
@@ -31,7 +38,7 @@ export function listarAgendaDoDia(
   let consulta = cliente()
     .from('agendamentos')
     .select(
-      'id, barbearia_id, unidade_id, barbeiro_id, cliente_id, comanda_id, inicio, fim, status, origem, barbeiro_escolhido, valor_previsto, sinal_pago, motivo_cancelamento, cancelado_em, barbeiro:barbeiros(id, nome, cor), cliente:clientes(id, nome, telefone), itens:agendamento_servicos(id, servico_id, duracao_min, preco, servico:servicos(id, nome))',
+      COLUNAS_AGENDA,
     )
     .eq('barbearia_id', barbeariaId)
     .gte('inicio', inicio)

@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Botao, Caixinha, Linha } from '../componentes/kit';
 import { rotuloPapel, useBarbearia } from '../lib/barbearia';
 import { useSessao } from '../lib/sessao';
+import { AvisoExemplo, VerExemplo } from './agenda/Exemplo';
 import { aplicarClasseTema, salvarTema, temaAtual, type Tema } from '../lib/tema';
 
 export default function Mais() {
   const { sair } = useSessao();
-  const { lista, atual, ehGestor, trocar } = useBarbearia();
+  const { lista, atual, ehGestor, barbeiro_id: barbeiroId, trocar } = useBarbearia();
   const [mostrarTroca, setMostrarTroca] = useState(false);
   const [tema, setTema] = useState<Tema>(temaAtual);
 
@@ -19,7 +20,13 @@ export default function Mais() {
 
   return (
     <div className="flex flex-col gap-6">
+      {!SO_ETAPA_1 && <AvisoExemplo />}
       <ul aria-label="Conta" className="divide-y divide-linha border-y border-linha">
+        {barbeiroId && !SO_ETAPA_1 && (
+          <li>
+            <Linha titulo="Meu dia" apoio="Sua agenda, comandas, comissão e meta" para="/mais/meu-dia" />
+          </li>
+        )}
         {ehGestor && !SO_ETAPA_1 && (
           <li>
             <Linha titulo="Mentor" apoio="Saúde da barbearia e missão da semana" para="/mais/mentor" />
@@ -127,6 +134,11 @@ export default function Mais() {
           </li>
         )}
 
+        {!SO_ETAPA_1 && (
+          <li className="empty:hidden">
+            <VerExemplo comoLinha />
+          </li>
+        )}
         <li>
           <Linha titulo="Nova barbearia" para="/comecar" />
         </li>

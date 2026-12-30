@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Aviso, Botao, Caixinha, Campo, Passos, type Passo } from '../../componentes/kit';
 import { criarServico } from '../../lib/dados/servicos';
 import { centavosParaReais, mensagemDe } from '../../lib/dados/util';
+import AvisoPreco from './AvisoPreco';
 import CampoCentavos from './CampoCentavos';
 import { ERRO_DURACAO, lerDuracao } from './campos';
 
@@ -89,6 +90,9 @@ export default function ServicosComuns({ barbeariaId, onComecar, onFim }: {
               <div className="grid grid-cols-2 gap-4 pb-4 pl-8">
                 <CampoCentavos rotulo="Preço" centavos={i.preco} onCentavos={(preco) => mudar(i.nome, { preco })} erro={tentou && i.preco === null ? 'Digite o preço.' : null} disabled={criando} />
                 <Campo rotulo="Duração (min)" inputMode="numeric" value={i.duracao} onChange={(e) => mudar(i.nome, { duracao: e.target.value })} erro={tentou && !lerDuracao(i.duracao) ? ERRO_DURACAO : null} disabled={criando} />
+                <div className="col-span-2">
+                  <AvisoPreco barbeariaId={barbeariaId} nome={i.nome} centavos={i.preco} />
+                </div>
               </div>
             )}
           </li>

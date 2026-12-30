@@ -3,6 +3,7 @@ import { Aviso, Botao, Folha, Linha, ListraPoste, Vazio } from '../componentes/k
 import { useBarbearia } from '../lib/barbearia';
 import { carregarPromocoes, type Situacao } from '../lib/dados/promocoes';
 import { useConsulta } from '../lib/dados/util';
+import Conversa from './promocoes/Conversa';
 import Detalhe from './promocoes/Detalhe';
 import Formulario from './promocoes/Formulario';
 import { frase, type Regra } from './promocoes/regra';
@@ -12,7 +13,7 @@ const VAZIO: Record<Situacao, string> = {
   ativa: 'Nenhuma promoção ativa', pausada: 'Nenhuma promoção pausada', rascunho: 'Nenhum rascunho', encerrada: 'Nenhuma promoção encerrada',
 };
 
-type Aberta = null | { tipo: 'modelos' } | { tipo: 'form'; id?: string; nome: string; regra: Regra } | { tipo: 'detalhe'; id: string };
+type Aberta = null | { tipo: 'fran' } | { tipo: 'modelos' } | { tipo: 'form'; id?: string; nome: string; regra: Regra } | { tipo: 'detalhe'; id: string };
 
 export default function Promocoes() {
   const { atual, ehGestor, carregando } = useBarbearia();
@@ -36,6 +37,7 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
     consulta.recarregar();
   }
   const nova = () => { setMensagem(null); setAberta({ tipo: 'modelos' }); };
+  const comFran = () => { setMensagem(null); setAberta({ tipo: 'fran' }); };
 
   if (!d) {
     return consulta.erro ? <Aviso tipo="erro" onTentar={consulta.recarregar}>{consulta.erro}</Aviso> : (
@@ -47,7 +49,10 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <Botao largo onClick={nova}>Nova promoção</Botao>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Botao className="sm:flex-1" onClick={comFran}>Criar com a Fran</Botao>
+        <Botao variante="secundario" className="sm:flex-1" onClick={nova}>Escolher modelo</Botao>
+      </div>
       {mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}
       {consulta.erro && <Aviso tipo="erro" onTentar={consulta.recarregar}>{consulta.erro}</Aviso>}
       {consulta.carregando && <ListraPoste andando rotulo="Atualizando" />}
@@ -60,8 +65,7 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
         ))}
       </div>
       {daAba.length === 0 ? (
-        <Vazio titulo={VAZIO[aba]} texto={aba === 'ativa' ? 'Escolha um modelo pronto, veja a simulação e ative.' : undefined}
-          acao={aba === 'ativa' ? <Botao variante="secundario" onClick={nova}>Escolher um modelo</Botao> : undefined} />
+        <Vazio titulo={VAZIO[aba]} texto={aba === 'ativa' ? 'Conte para a Fran ou escolha um modelo, veja a simulação e ative.' : undefined} />
       ) : (
         <ul className="divide-y divide-linha border-y border-linha">
           {daAba.map((p) => {
@@ -78,7 +82,10 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
       )}
 
       <Folha aberta={aberta !== null} onFechar={() => setAberta(null)}
-        titulo={aberta?.tipo === 'modelos' ? 'Modelos prontos' : aberta?.tipo === 'form' ? 'Ajustar promoção' : escolhida?.nome ?? 'Promoção'}>
+        titulo={aberta?.tipo === 'fran' ? 'Criar com a Fran' : aberta?.tipo === 'modelos' ? 'Modelos prontos' : aberta?.tipo === 'form' ? 'Ajustar promoção' : escolhida?.nome ?? 'Promoção'}>
+        {aberta?.tipo === 'fran' && (
+          <Conversa barbeariaId={barbeariaId} nomes={d.nomes} onUsar={(nome, regra) => setAberta({ tipo: 'form', nome, regra })} />
+        )}
         {aberta?.tipo === 'modelos' && (
           <ul className="divide-y divide-linha">
             {d.modelos.map((m) => (

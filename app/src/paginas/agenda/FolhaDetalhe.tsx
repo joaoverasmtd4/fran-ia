@@ -8,7 +8,9 @@ import {
   marcarFalta,
   remarcarAgendamento,
 } from '../../lib/dados/agenda';
+import { cancelarSerie, useSerieDoHorario } from '../../lib/dados/serieExemplo';
 import { useAcao, ymdDoInstante } from '../../lib/dados/util';
+import { SO_ETAPA_1 } from '../../lib/etapas';
 import GradeHorarios, { useLivres } from './GradeHorarios';
 import type { Agendamento, Contexto } from './tipos';
 import { diaPorExtenso, hora, mostrarTelefone } from './tempo';
@@ -39,11 +41,18 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
   const dia = ymdDoInstante(item.inicio, fuso);
   const nome = item.cliente?.nome ?? 'Sem cliente';
 
+  const serie = useSerieDoHorario(SO_ETAPA_1 ? null : item.id);
+  const repete = serie.dados?.serie ?? null;
+  const [alcance, setAlcance] = useState<'este' | 'proximos'>('este');
+
   // Uma ação por vez: toque duplo é ignorado pelo useAcao.
   const acao = useAcao(async (qual: 'confirmar' | 'falta' | 'iniciar' | 'cancelar') => {
     if (qual === 'confirmar') await confirmarAgendamento(item.id);
     if (qual === 'falta') await marcarFalta(item.id);
-    if (qual === 'cancelar') await cancelarAgendamento(item.id, motivo.trim() || null);
+    if (qual === 'cancelar') {
+      if (repete && alcance === 'proximos') return String((await cancelarSerie(item.id, motivo.trim() || null)).cancelados);
+      await cancelarAgendamento(item.id, motivo.trim() || null);
+    }
     if (qual === 'iniciar') return iniciarAtendimento(item.id);
     return '';
   });
@@ -56,6 +65,7 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
     if (qual === 'iniciar') navegar(`/comandas/${resposta}`);
     else if (qual === 'confirmar') onMudou('Horário confirmado.');
     else if (qual === 'falta') onMudou('Falta marcada.');
+    else if (resposta) onMudou(`${resposta} ${resposta === '1' ? 'horário cancelado' : 'horários cancelados'}.`);
     else onMudou('Horário cancelado.');
   };
 
@@ -85,6 +95,13 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
           {diaPorExtenso(dia)}, {hora(inicio, fuso)} a {hora(item.fim, fuso)}
           {item.barbeiro ? `, com ${item.barbeiro.nome}` : ''}
         </p>
+        {repete && (
+          <p className="text-apoio text-aco-forte">
+            {repete.semanas
+              ? `Repete a cada ${repete.semanas === 1 ? 'semana' : `${repete.semanas} semanas`}`
+              : 'Faz parte de uma repetição'}
+          </p>
+        )}
       </div>
 
       <ul className="divide-y divide-linha border-y border-linha">
@@ -130,8 +147,28 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
       {modo === 'cancelar' && (
         <div className="flex flex-col gap-4">
           <p className="font-semibold">Cancelar o horário de {nome}?</p>
+          {serie.erro && <Aviso tipo="erro" onTentar={serie.recarregar}>{serie.erro}</Aviso>}
+          {serie.carregando && <ListraPoste andando rotulo="Conferindo se o horário se repete" />}
+          {repete && (
+            <fieldset>
+              <legend className="text-apoio text-aco-forte">O horário se repete. Cancelar qual?</legend>
+              {([['este', 'Só este'], ['proximos', 'Este e os próximos']] as const).map(([valor, rotulo]) => (
+                <label key={valor} className="flex min-h-12 items-center gap-4">
+                  <input
+                    type="radio"
+                    name="alcance"
+                    className="h-6 w-6 shrink-0 accent-azul-poste"
+                    checked={alcance === valor}
+                    disabled={acao.executando}
+                    onChange={() => setAlcance(valor)}
+                  />
+                  {rotulo}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <Campo rotulo="Motivo (opcional)" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-          <Botao variante="perigo" largo carregando={acao.executando} onClick={() => void fazer('cancelar')}>
+          <Botao variante="perigo" largo carregando={acao.executando} disabled={serie.carregando} onClick={() => void fazer('cancelar')}>
             {acao.executando ? 'Cancelando…' : 'Sim, cancelar horário'}
           </Botao>
           <Botao variante="secundario" largo disabled={acao.executando} onClick={() => setModo('ver')}>

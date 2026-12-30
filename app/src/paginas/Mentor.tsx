@@ -80,6 +80,12 @@ function Nota({ d }: { d: DadosMentor }) {
               <p className="text-apoio text-aco-forte">
                 {x.valor === null ? `Peso ${x.peso}. ${INDICADORES[k]?.falta ?? ''}` : `Você: ${valorDe(k, x.valor)}. Zero em ${valorDe(k, x.piso)}, cheio em ${valorDe(k, x.alvo)}.`}
               </p>
+              {d.referencias.filter((r) => r.indicador === k).map((r) => (
+                <p key={r.id} className="text-apoio text-aco-forte">
+                  Referência de mercado: {faixa(r)} ({r.local}).{' '}
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-azul-poste underline">{r.fonte}</a>, {dataBr(r.coletado_em)}.
+                </p>
+              ))}
             </li>
           ))}
         </ul>
@@ -182,6 +188,11 @@ const Fileira = ({ nome, a, b }: { nome: string; a: string; b: string }) => (
   </tr>
 );
 
+const faixa = (r: DadosMentor['referencias'][number]) =>
+  r.valor !== null ? valorDe(r.indicador, Number(r.valor))
+    : r.faixa_max !== null ? `${valorDe(r.indicador, Number(r.faixa_min))} a ${valorDe(r.indicador, Number(r.faixa_max))}`
+    : `alerta abaixo de ${valorDe(r.indicador, Number(r.faixa_min))}`;
+
 const FORCA: Record<string, string> = { boa: 'boa', media: 'média', fraca: 'fraca' };
 
 function Referencias({ d }: { d: DadosMentor }) {
@@ -195,10 +206,7 @@ function Referencias({ d }: { d: DadosMentor }) {
           {d.referencias.map((r) => (
             <li key={r.id} className="py-2">
               <p className="font-semibold">
-                {INDICADORES[r.indicador]?.nome ?? r.indicador}:{' '}
-                {r.valor !== null ? valorDe(r.indicador, Number(r.valor))
-                  : r.faixa_max !== null ? `${valorDe(r.indicador, Number(r.faixa_min))} a ${valorDe(r.indicador, Number(r.faixa_max))}`
-                  : `alerta abaixo de ${valorDe(r.indicador, Number(r.faixa_min))}`}
+                {INDICADORES[r.indicador]?.nome ?? r.indicador}: {faixa(r)}
               </p>
               <p className="text-apoio text-aco-forte">
                 {r.local}. <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-azul-poste underline">{r.fonte}</a>, {dataBr(r.coletado_em)}, força {FORCA[r.forca]}.
