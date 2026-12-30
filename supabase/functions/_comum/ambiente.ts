@@ -17,10 +17,25 @@ export interface Deps {
 
 export const env = (nome: string) => Deno.env.get(nome) ?? "";
 
-export function depsDoAmbiente(): Deps {
+// Segredos internos vêm do Vault (migração 0070); a variável de ambiente, quando existe, vale mais.
+let guardados: Record<string, string> | null = null;
+async function segredosDoBanco(banco: Banco): Promise<Record<string, string>> {
+  if (guardados) return guardados;
+  try {
+    const r = await banco.rpc<Record<string, string>>("srv_segredos", {});
+    if (r?.rotina_segredo) guardados = r;
+    return r ?? {};
+  } catch (e) {
+    console.error(`[segredos] ${String(e)}`);
+    return {};
+  }
+}
+
+export async function depsDoAmbiente(): Promise<Deps> {
   const url = env("SUPABASE_URL");
   const banco = bancoRest(url, env("SUPABASE_SERVICE_ROLE_KEY"));
-  let evoUrl = env("EVOLUTION_URL");
+  const cofre = await segredosDoBanco(banco);
+  let evoUrl = env("EVOLUTION_URL") || (cofre.evolution_url ?? "");
   // a chave da Evolution não viaja sem HTTPS, salvo liberação explícita durante a instalação
   if (evoUrl && !evoUrl.startsWith("https://") && env("EVOLUTION_PERMITIR_HTTP") !== "1") evoUrl = "";
   let precos;
@@ -31,8 +46,8 @@ export function depsDoAmbiente(): Deps {
     ia: clienteIA(banco, { chaveAnthropic: env("ANTHROPIC_API_KEY"), chaveOpenAI: env("OPENAI_API_KEY"), precos }),
     agora: () => new Date(),
     esperar: (ms) => new Promise((ok) => setTimeout(ok, ms)),
-    segredoWebhook: env("WHATSAPP_WEBHOOK_SEGREDO"),
-    segredoRotina: env("ROTINA_SEGREDO"),
+    segredoWebhook: env("WHATSAPP_WEBHOOK_SEGREDO") || (cofre.webhook_segredo ?? ""),
+    segredoRotina: env("ROTINA_SEGREDO") || (cofre.rotina_segredo ?? ""),
     urlFuncoes: `${url}/functions/v1`,
     async usuarioDoToken(token) {
       const r = await fetch(`${url}/auth/v1/user`, {

@@ -6,4 +6,4 @@ const bancoDoUsuario = (token: string) =>
   bancoRest(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), (url, init) =>
     fetch(url, { ...init, headers: { ...(init?.headers as Record<string, string>), Authorization: `Bearer ${token}` } }));
 
-Deno.serve((req) => promoIa(req, { ...depsDoAmbiente(), bancoDoUsuario }));
+Deno.serve(async (req) => promoIa(req, { ...await depsDoAmbiente(), bancoDoUsuario }));

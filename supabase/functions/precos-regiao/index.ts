@@ -1,8 +1,8 @@
 import { depois, depsDoAmbiente, env } from "../_comum/ambiente.ts";
 import { precosRegiao } from "./logica.ts";
 
-Deno.serve((req) => {
-  const d = depsDoAmbiente();
+Deno.serve(async (req) => {
+  const d = await depsDoAmbiente();
   let precos;
   try { precos = JSON.parse(env("IA_PRECOS") || "{}"); } catch { console.error("IA_PRECOS inválido"); }
   return precosRegiao(req, {

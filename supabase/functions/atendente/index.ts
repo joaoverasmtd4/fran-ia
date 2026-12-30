@@ -30,4 +30,4 @@ export async function tratar(req: Request, deps: Deps): Promise<Response> {
   }
 }
 
-Deno.serve((req) => tratar(req, depsDoAmbiente()));
+Deno.serve(async (req) => tratar(req, await depsDoAmbiente()));

@@ -19,8 +19,8 @@
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` | o Supabase já fornece | |
 | `EVOLUTION_URL` | sim | endereço HTTPS da Evolution da Fran |
 | `EVOLUTION_CHAVE` | sim | chave de API da Evolution |
-| `WHATSAPP_WEBHOOK_SEGREDO` | sim | texto aleatório longo; dele sai o segredo de cada instância. Trocar exige reconfigurar o webhook das instâncias |
-| `ROTINA_SEGREDO` | sim | texto aleatório longo, o mesmo guardado no Vault como `rotina_segredo` |
+| `WHATSAPP_WEBHOOK_SEGREDO` (opcional: vem do Vault, migração 0070) | sim | texto aleatório longo; dele sai o segredo de cada instância. Trocar exige reconfigurar o webhook das instâncias |
+| `ROTINA_SEGREDO` (opcional: vem do Vault, migração 0070) | sim | texto aleatório longo, o mesmo guardado no Vault como `rotina_segredo` |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | ao menos uma | a OpenAI é necessária para transcrever áudio |
 | `IA_PRECOS` | não | JSON `{"modelo":{"entrada":0,"saida":0}}` em US$ por milhão de tokens. Sem ele, `ia_uso.custo` fica 0 |
 | `EVOLUTION_PERMITIR_HTTP` | não | `1` libera Evolution sem HTTPS (só durante a instalação) |
