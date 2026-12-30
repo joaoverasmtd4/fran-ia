@@ -46,7 +46,7 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
   const escolhida = aberta?.tipo === 'detalhe' ? d.promocoes.find((p) => p.id === aberta.id) : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Botao largo onClick={nova}>Nova promoção</Botao>
       {mensagem && <Aviso tipo="sucesso">{mensagem}</Aviso>}
       {consulta.erro && <Aviso tipo="erro" onTentar={consulta.recarregar}>{consulta.erro}</Aviso>}
@@ -54,7 +54,7 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
       <div role="group" aria-label="Situação" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {ABAS.map(([s, t]) => (
           <button key={s} type="button" aria-pressed={aba === s} onClick={() => setAba(s)}
-            className={`min-h-[44px] rounded border font-semibold ${aba === s ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}>
+            className={`min-h-12 rounded border font-semibold ${aba === s ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}>
             {t} ({d.promocoes.filter((p) => p.status === s).length})
           </button>
         ))}

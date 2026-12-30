@@ -15,7 +15,7 @@ const TONS = [
 export default function Atendente({ barbeariaId }: { barbeariaId: string }) {
   const atual = useConsulta(() => buscarAtendente(barbeariaId), [barbeariaId]);
   return (
-    <section aria-label="Atendente" className="flex flex-col gap-3">
+    <section aria-label="Atendente" className="flex flex-col gap-4">
       <h2 className="border-b-2 border-tinta pb-1 font-placa text-titulo font-semibold">Atendente</h2>
       {atual.erro && <Aviso tipo="erro" onTentar={atual.recarregar}>{atual.erro}</Aviso>}
       {atual.dados ? <Formulario barbeariaId={barbeariaId} inicial={atual.dados} /> : !atual.erro && <Carregando texto="Lendo a atendente…" />}
@@ -60,7 +60,7 @@ function Formulario({ barbeariaId, inicial }: { barbeariaId: string; inicial: Da
   );
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Campo rotulo="Nome da atendente" maxLength={30} value={nome} onChange={(e) => setNome(e.target.value)} erro={tentou ? erroNome : undefined} />
       <Selecao rotulo="Tom de voz" opcoes={TONS} value={tom} onChange={(e) => setTom(e.target.value)} />
       {tom === 'livre' && (
@@ -69,7 +69,7 @@ function Formulario({ barbeariaId, inicial }: { barbeariaId: string; inicial: Da
       <fieldset>
         <legend className="font-semibold">Horário de silêncio</legend>
         <p className="text-apoio text-aco-forte">Nada sai da fila nesse período. Começo e fim iguais: sem silêncio.</p>
-        <div className="mt-2 grid grid-cols-2 gap-3">
+        <div className="mt-2 grid grid-cols-2 gap-4">
           {hora('Começa', inicio, setInicio)}
           {hora('Termina', fim, setFim)}
         </div>

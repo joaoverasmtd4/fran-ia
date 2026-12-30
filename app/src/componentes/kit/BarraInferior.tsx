@@ -15,7 +15,7 @@ type Props = {
   demonstracao?: string;
 };
 
-const CLASSE = 'flex min-h-[60px] flex-col items-center justify-center gap-0.5 border-t-[3px] text-apoio';
+const CLASSE = 'flex min-h-16 flex-col items-center justify-center gap-1 border-t-4 text-apoio';
 const classeItem = (ativo: boolean) =>
   `${CLASSE} ${ativo ? 'border-azul-poste font-semibold text-azul-poste' : 'border-transparent text-aco-forte'}`;
 
@@ -23,7 +23,7 @@ export default function BarraInferior({ demonstracao }: Props) {
   const moldura = (filhos: ReactNode) => (
     <nav
       aria-label="Menu principal"
-      className="border-t border-linha bg-branco"
+      className="vidro vidro-baixo"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <ul className="mx-auto grid max-w-conteudo grid-cols-5">{filhos}</ul>

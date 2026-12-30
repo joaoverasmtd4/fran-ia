@@ -38,7 +38,7 @@ const HOJE = new Date(2026, 11, 29);
 function LinhaAgora() {
   return (
     <div className="flex items-center gap-2 py-1" aria-label={`Agora são ${AGORA}`}>
-      <span className="rounded-sm bg-tinta px-1.5 font-placa text-corpo font-semibold text-porcelana">{AGORA}</span>
+      <span className="rounded-sm bg-tinta px-2 font-placa text-corpo font-semibold text-porcelana">{AGORA}</span>
       <span className="h-0.5 flex-1 bg-tinta" />
     </div>
   );
@@ -59,18 +59,18 @@ export default function AgendaModelo() {
         <TiraDias selecionado={dia} onSelecionar={setDia} hoje={HOJE} />
       </div>
 
-      <div role="group" aria-label="Barbeiro" className="sem-barra flex shrink-0 gap-1.5 overflow-x-auto px-3 py-3">
+      <div role="group" aria-label="Barbeiro" className="sem-barra flex shrink-0 gap-2 overflow-x-auto px-4 py-4">
         {[{ id: 'todos', nome: 'Todos', cor: '' }, ...BARBEIROS].map((b) => (
           <button
             key={b.id}
             type="button"
             aria-pressed={filtro === b.id}
             onClick={() => setFiltro(b.id)}
-            className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 font-medium ${
-              filtro === b.id ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'
+            className={`inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 font-medium ${
+              filtro === b.id ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'
             }`}
           >
-            {b.cor && <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: b.cor }} />}
+            {b.cor && <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: b.cor }} />}
             {b.nome}
           </button>
         ))}
@@ -90,8 +90,8 @@ export default function AgendaModelo() {
             const agoraAqui = hora === Number(AGORA.slice(0, 2));
             const antes = daHora.filter((h) => h.hora <= AGORA).length;
             return (
-              <li key={hora} className="grid min-h-[40px] grid-cols-[3.25rem_minmax(0,1fr)] border-t border-linha">
-                <span className="pt-2 font-placa text-hora font-semibold">{hora}h</span>
+              <li key={hora} className="grid min-h-12 grid-cols-[3.25rem_minmax(0,1fr)] border-t border-linha">
+                <span className="pt-2 font-placa text-titulo font-semibold">{hora}h</span>
                 <div className="flex flex-col py-1">
                   {daHora.map((h, i) => {
                     const b = BARBEIROS.find((x) => x.id === h.barbeiro)!;
@@ -102,8 +102,8 @@ export default function AgendaModelo() {
                         {agoraAqui && i === antes && <LinhaAgora />}
                         {h.cliente && h.status && ENCERRADOS.includes(h.status) ? (
                           // O que já passou ocupa uma linha só: sobra tela para o que vem.
-                          <div className="my-0.5 flex min-h-[44px] items-center gap-2 border-l-[6px] bg-branco py-1 pl-3 pr-2" style={{ borderColor: b.cor }}>
-                            <span className="font-placa text-preco text-aco-forte">{`${hora}:${minutos}`}</span>
+                          <div className="my-1 flex min-h-12 items-center gap-2 border-l-8 bg-branco py-1 pl-4 pr-2" style={{ borderColor: b.cor }}>
+                            <span className="font-placa text-corpo text-aco-forte">{`${hora}:${minutos}`}</span>
                             <span className={`min-w-0 flex-1 truncate text-aco-forte ${apagado ? 'line-through' : 'font-medium'}`}>
                               {h.cliente}
                               <span className="sr-only">
@@ -113,12 +113,12 @@ export default function AgendaModelo() {
                             <Etiqueta status={h.status} />
                           </div>
                         ) : h.cliente ? (
-                          <div className="my-0.5 border-l-[6px] bg-branco py-2 pl-3 pr-2" style={{ borderColor: b.cor }}>
+                          <div className="my-1 border-l-8 bg-branco py-2 pl-4 pr-2" style={{ borderColor: b.cor }}>
                             <p className="break-words font-semibold">
-                              <span className="mr-2 font-placa text-preco">{`${hora}:${minutos}`}</span>
+                              <span className="mr-2 font-placa text-corpo">{`${hora}:${minutos}`}</span>
                               {h.cliente}
                             </p>
-                            <div className="mt-0.5 flex items-center justify-between gap-2">
+                            <div className="mt-1 flex items-center justify-between gap-2">
                               <p className="min-w-0 text-apoio text-aco-forte">
                                 {h.servico}, com {b.nome}
                               </p>
@@ -129,11 +129,11 @@ export default function AgendaModelo() {
                           <button
                             type="button"
                             onClick={() => setAviso(`Encaixe às ${h.hora} com ${b.nome}.`)}
-                            className="my-0.5 flex min-h-[56px] items-center justify-between gap-2 rounded border-2 border-dashed border-azul-poste py-2 pl-3 pr-3 text-left"
+                            className="my-1 flex min-h-14 items-center justify-between gap-2 rounded border-2 border-dashed border-azul-poste py-2 pl-4 pr-4 text-left"
                           >
                             <span className="min-w-0">
                               <span className="block font-semibold">
-                                <span className="mr-2 font-placa text-preco">{h.hora}</span>
+                                <span className="mr-2 font-placa text-corpo">{h.hora}</span>
                                 Vago
                               </span>
                               <span className="block text-apoio text-aco-forte">

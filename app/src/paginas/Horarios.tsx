@@ -49,7 +49,7 @@ function Tela({ barbeariaId, unidadeId, fuso }: { barbeariaId: string; unidadeId
       {trocarPara && (
         <Aviso>
           <p>A semana de {barbeiro.nome} tem mudanças não salvas.</p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-4">
             <Botao variante="secundario" onClick={() => setTrocarPara(null)}>
               Continuar editando
             </Botao>

@@ -70,18 +70,18 @@ export default function AdicionarItem({ comandaId, barbeariaId, barbeiros, barbe
 
   if (item) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <p className="break-words font-placa text-titulo font-semibold">{item.nome}</p>
         <div>
           <p className="text-apoio font-medium">Quantidade</p>
-          <div className="mt-1 flex items-center gap-3">
-            <Botao variante="secundario" aria-label="Diminuir quantidade" disabled={qtd <= 1} onClick={() => setQtd(qtd - 1)} className="min-w-[56px]">
+          <div className="mt-1 flex items-center gap-4">
+            <Botao variante="secundario" aria-label="Diminuir quantidade" disabled={qtd <= 1} onClick={() => setQtd(qtd - 1)} className="min-w-14">
               −
             </Botao>
             <span aria-live="polite" className="min-w-[2ch] text-center font-placa text-titulo font-semibold">
               {qtd}
             </span>
-            <Botao variante="secundario" aria-label="Aumentar quantidade" disabled={qtd >= 99} onClick={() => setQtd(qtd + 1)} className="min-w-[56px]">
+            <Botao variante="secundario" aria-label="Aumentar quantidade" disabled={qtd >= 99} onClick={() => setQtd(qtd + 1)} className="min-w-14">
               +
             </Botao>
             <Dinheiro valor={(Math.round(precoDe(item) * 100) * qtd) / 100} tamanho="g" className="ml-auto" />
@@ -106,7 +106,7 @@ export default function AdicionarItem({ comandaId, barbeariaId, barbeiros, barbe
   }
 
   return (
-    <div className="flex min-h-[55dvh] flex-col gap-3">
+    <div className="flex min-h-[55dvh] flex-col gap-4">
       <div role="group" aria-label="Tipo de item" className="grid grid-cols-3 gap-2">
         {ABAS.map((a) => (
           <button
@@ -114,7 +114,7 @@ export default function AdicionarItem({ comandaId, barbeariaId, barbeiros, barbe
             type="button"
             aria-pressed={tipo === a.tipo}
             onClick={() => setTipo(a.tipo)}
-            className={`min-h-[44px] rounded border font-semibold ${tipo === a.tipo ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}
+            className={`min-h-12 rounded border font-semibold ${tipo === a.tipo ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}
           >
             {a.rotulo}
           </button>

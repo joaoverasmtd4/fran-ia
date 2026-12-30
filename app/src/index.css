@@ -16,11 +16,19 @@
   --cor-sobre-placa: 246 247 249;
   --cor-sobre-acao: 255 255 255;
   --cor-linha: 218 222 230; /* #DADEE6 linhas finas */
+  --cor-escolhido: 19 26 42; /* item marcado */
+  --cor-sobre-escolhido: 246 247 249;
+  --altura-barra: 69px; /* 64 do item + 4 da marca + 1 do fio */
+  /* Luz ambiente: azul-poste no alto, lâmpada embaixo. A hora ajusta a força. */
+  --luz-alto: 0.2;
+  --luz-baixo: 0.22;
+  --fio-vidro: rgb(19 26 42 / 0.12);
   color-scheme: light;
 }
 
 /* Tema escuro, preparado: classe "escuro" no elemento html. */
-:root.escuro {
+:root.escuro,
+.vidro-foto {
   --cor-porcelana: 14 18 29;
   --cor-branco: 23 29 44;
   --cor-tinta: 238 240 245;
@@ -33,11 +41,46 @@
   --cor-sobre-placa: 246 247 249;
   --cor-sobre-acao: 14 18 29;
   --cor-linha: 44 52 72;
+  --cor-escolhido: 238 240 245;
+  --cor-sobre-escolhido: 14 18 29;
+  --luz-alto: 0.4;
+  --luz-baixo: 0.24;
+  --fio-vidro: rgb(255 255 255 / 0.14);
   color-scheme: dark;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+}
+
+/* A hora do dia muda a luz de leve (atributo posto por lib/tema.ts). */
+:root[data-luz='manha'] {
+  --luz-alto: 0.24;
+  --luz-baixo: 0.14;
+}
+:root[data-luz='noite'] {
+  --luz-alto: 0.18;
+  --luz-baixo: 0.3;
+}
+:root.escuro[data-luz='manha'] {
+  --luz-alto: 0.46;
+  --luz-baixo: 0.16;
+}
+:root.escuro[data-luz='noite'] {
+  --luz-alto: 0.34;
+  --luz-baixo: 0.32;
+}
+
+/* Parada, atrás de tudo: uma camada fixa, sem animação nem custo de rolagem. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 60% at 10% 4%, rgb(56 96 230 / var(--luz-alto)), transparent 72%),
+    radial-gradient(120% 56% at 92% 98%, rgb(240 156 52 / var(--luz-baixo)), transparent 72%);
 }
 
 body {
@@ -114,6 +157,139 @@ h3 {
 .picote::after {
   top: 1.5px;
   background: rgb(var(--cor-branco));
+}
+
+/* Vidro: só no que flutua sobre conteúdo. Sólido por padrão; translúcido onde há desfoque. */
+.vidro {
+  background-color: rgb(var(--cor-branco));
+  border-top: 1px solid var(--fio-vidro);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+:root.escuro .vidro {
+  box-shadow: none;
+}
+.vidro.vidro-baixo {
+  box-shadow: 0 -8px 24px rgb(19 26 42 / 0.08);
+}
+.vidro.vidro-folha {
+  box-shadow: 0 -8px 32px rgb(19 26 42 / 0.28);
+}
+.vidro-placa {
+  background-color: rgb(var(--cor-placa));
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: 0 8px 24px rgb(19 26 42 / 0.16);
+}
+
+/* Sobre vidro claro o vermelho escurece um pouco para continuar AA. */
+:root:not(.escuro) .vidro:not(.vidro-foto) {
+  --cor-vermelho-poste: 187 38 34;
+  --cor-aco-forte: 58 66 84;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro,
+  .vidro-placa {
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+  }
+  .vidro {
+    background-color: rgb(var(--cor-branco) / 0.78);
+  }
+  .vidro.vidro-folha {
+    background-color: rgb(var(--cor-branco) / 0.84);
+  }
+  .vidro.vidro-foto {
+    background-color: rgb(var(--cor-porcelana) / 0.66);
+  }
+  .vidro-placa {
+    background-color: rgb(var(--cor-placa) / 0.9);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .vidro,
+  .vidro-placa {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .vidro,
+  .vidro.vidro-folha,
+  .vidro.vidro-foto {
+    background-color: rgb(var(--cor-branco));
+  }
+  .vidro-placa {
+    background-color: rgb(var(--cor-placa));
+  }
+}
+
+/* Sobre a foto o vidro é escuro nos dois temas, para a cena passar. */
+.vidro.vidro-foto {
+  color: rgb(var(--cor-tinta));
+  border-top-color: rgb(255 255 255 / 0.24);
+  box-shadow: none;
+}
+.vidro-foto input,
+.vidro-foto select {
+  background-color: rgb(var(--cor-porcelana) / 0.6);
+}
+
+/* Bloco em tinta para o número que manda na tela. */
+.bloco-placa {
+  background-color: rgb(var(--cor-placa));
+  color: rgb(var(--cor-sobre-placa));
+}
+:root.escuro .bloco-placa {
+  border: 1px solid rgb(var(--cor-linha));
+  background-color: rgb(var(--cor-branco));
+  color: rgb(var(--cor-tinta));
+}
+:root.escuro .bloco-placa .text-sobre-placa {
+  color: rgb(var(--cor-tinta)) !important;
+}
+
+/* Foto das telas de fora: véu em tinta onde há texto (AA mesmo sobre foto clara), limpo no resto.
+   Celular: a foto sobe um pouco para a cadeira ficar acima do formulário. */
+.foto-entrada {
+  position: absolute;
+  left: 0;
+  top: -13dvh;
+  width: 100%;
+  height: auto;
+  /* o pé da foto se desfaz na tinta, sem emenda */
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
+}
+.entrada-alto {
+  min-height: 52dvh;
+}
+.entrada-curta {
+  min-height: 32dvh;
+}
+.veu-entrada {
+  background: linear-gradient(to bottom, rgb(19 26 42 / 0.78) 0%, rgb(19 26 42 / 0.66) 17%, rgb(19 26 42 / 0.08) 30%, rgb(19 26 42 / 0.08) 60%, rgb(19 26 42 / 0.5) 100%);
+}
+.foto-capa {
+  object-position: center 52%;
+}
+.veu-capa {
+  background: linear-gradient(to bottom, rgb(19 26 42 / 0.1) 0%, rgb(19 26 42 / 0.14) 52%, rgb(19 26 42 / 0.7) 76%, rgb(19 26 42 / 0.92) 100%);
+}
+@media (min-width: 768px) {
+  .foto-entrada {
+    top: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .entrada-alto,
+  .entrada-curta {
+    min-height: 0;
+  }
+  .veu-entrada {
+    background: linear-gradient(to right, rgb(19 26 42 / 0.8) 0%, rgb(19 26 42 / 0.66) 26%, rgb(19 26 42 / 0.05) 48%);
+  }
 }
 
 /* Na vitrine pelo celular, as telas-modelo ficam uma abaixo da outra: barra sem prender. */

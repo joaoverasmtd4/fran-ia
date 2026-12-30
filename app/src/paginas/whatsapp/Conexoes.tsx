@@ -138,7 +138,7 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
       {conexoes.dados && lista.length === 0 && <p className="text-aco-forte">Nenhum número conectado ainda.</p>}
 
       {lista.map((c) => (
-        <article key={c.id} className="flex flex-col gap-3 border-b border-linha pb-4">
+        <article key={c.id} className="flex flex-col gap-4 border-b border-linha pb-4">
           <div>
             <h3 className="font-semibold">{nomeDe(c.barbeiro_id)}</h3>
             <p className={c.status === 'conectada' ? 'font-semibold text-verde-caixa' : 'text-aco-forte'}>
@@ -158,9 +158,9 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
             )
           )}
           {qr?.conexao === c.id && (
-            <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-col items-center gap-4">
               {qr.imagem && qr.sobra > 0 ? (
-                <img src={qr.imagem} alt="QR code para conectar o WhatsApp" className="aspect-square w-full max-w-[280px] border border-linha bg-white p-3" />
+                <img src={qr.imagem} alt="QR code para conectar o WhatsApp" className="aspect-square w-full max-w-[280px] border border-linha bg-white p-4" />
               ) : null}
               <p role="status" className="text-aco-forte">
                 {qr.sobra > 0
@@ -187,7 +187,7 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
       {(pedirQr.executando || qr) && <Passos passos={passos} rotulo="Andamento da conexão" />}
 
       {conexoes.dados && semNumero.length > 0 && !qr && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {semNumero.length > 1 && (
             <Selecao rotulo="De quem é o número" opcoes={semNumero} value={escolhido} onChange={(e) => setDe(e.target.value)} />
           )}
@@ -208,7 +208,7 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
       <Folha aberta={desconectando !== null} titulo="Desconectar o número?" onFechar={() => setDesconectando(null)}>
         <p>A Fran para de responder e as mensagens da fila não saem até conectar de novo.</p>
         {desconectar.erro && <Aviso tipo="erro">{desconectar.erro}</Aviso>}
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="mt-4 flex flex-col gap-2">
           <Botao variante="perigo" largo carregando={desconectar.executando} onClick={() => desconectando && desconectar.executar(desconectando)}>
             Desconectar
           </Botao>
@@ -240,7 +240,7 @@ function Ajustes({ conexao, aoGravar }: { conexao: Conexao; aoGravar: () => void
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Selecao
         rotulo="Modo da IA"
         opcoes={MODOS}

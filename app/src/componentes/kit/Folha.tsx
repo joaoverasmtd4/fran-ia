@@ -11,16 +11,16 @@ type Props = {
 
 function Miolo({ id, titulo, onFechar, children }: { id: string; titulo: string; onFechar: () => void; children: ReactNode }) {
   return (
-    <div className="max-h-[85dvh] overflow-y-auto px-4 pt-2" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
-      <div className="flex items-center justify-between gap-3 border-b border-linha pb-2">
+    <div className="max-h-[85dvh] overflow-y-auto px-4 pt-2 sm:px-6" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+      <div className="flex items-center justify-between gap-4 border-b border-linha pb-2">
         <h2 id={id} className="font-placa text-titulo font-semibold">
           {titulo}
         </h2>
-        <button type="button" onClick={onFechar} className="min-h-[44px] px-2 font-semibold text-azul-poste underline underline-offset-4">
+        <button type="button" onClick={onFechar} className="min-h-12 px-2 font-semibold text-azul-poste underline underline-offset-4">
           Fechar
         </button>
       </div>
-      <div className="pt-3">{children}</div>
+      <div className="pt-4">{children}</div>
     </div>
   );
 }
@@ -39,7 +39,7 @@ export default function Folha({ aberta, titulo, onFechar, children, contida = fa
 
   if (contida) {
     return aberta ? (
-      <section aria-labelledby={id} className="rounded-t-xl bg-branco text-tinta shadow-[0_-8px_32px_rgba(19,26,42,0.28)]">
+      <section aria-labelledby={id} className="vidro vidro-folha rounded-t-xl text-tinta">
         <Miolo id={id} titulo={titulo} onFechar={onFechar}>
           {children}
         </Miolo>
@@ -58,7 +58,7 @@ export default function Folha({ aberta, titulo, onFechar, children, contida = fa
       onClick={(e) => {
         if (e.target === e.currentTarget) onFechar();
       }}
-      className="folha m-0 mt-auto w-full max-w-full rounded-t-xl bg-branco p-0 text-tinta shadow-2xl sm:m-auto sm:max-w-md sm:rounded-xl"
+      className="folha m-0 mt-auto w-full max-w-full vidro vidro-folha rounded-t-xl p-0 text-tinta sm:m-auto sm:max-w-md sm:rounded-xl"
     >
       {aberta && (
         <Miolo id={id} titulo={titulo} onFechar={onFechar}>

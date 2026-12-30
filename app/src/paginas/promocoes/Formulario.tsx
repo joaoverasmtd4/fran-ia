@@ -36,7 +36,7 @@ function Varios<T extends string | number>({ rotulo, opcoes, marcados, onMudar }
   return (
     <fieldset>
       <legend className="text-apoio font-semibold">{rotulo}</legend>
-      <div className="grid grid-cols-2 gap-x-3">
+      <div className="grid grid-cols-2 gap-x-4">
         {opcoes.map(([v, t]) => (
           <Caixinha key={v} rotulo={t} checked={marcados.includes(v)} onChange={(e) => onMudar(e.target.checked ? [...marcados, v] : marcados.filter((x) => x !== v))} />
         ))}
@@ -46,8 +46,8 @@ function Varios<T extends string | number>({ rotulo, opcoes, marcados, onMudar }
 }
 
 const Parte = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-3 border-t border-linha pt-3">
-    <h3 className="font-placa text-preco font-semibold">{titulo}</h3>
+  <section className="flex flex-col gap-4 border-t border-linha pt-4">
+    <h3 className="font-placa text-corpo font-semibold">{titulo}</h3>
     {children}
   </section>
 );
@@ -100,8 +100,8 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
   const erro = acaoSimular.erro ?? acaoSalvar.erro;
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="border-l-4 border-azul-poste pl-3" aria-live="polite">{frase(limpa, nomes)}</p>
+    <div className="flex flex-col gap-4">
+      <p className="border-l-4 border-azul-poste pl-4" aria-live="polite">{frase(limpa, nomes)}</p>
       <Campo rotulo="Nome da promoção" value={nome} onChange={(e) => setNome(e.target.value)} />
 
       <Parte titulo="Quando vale">
@@ -186,8 +186,8 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
       </Parte>
 
       <details className="border-t border-linha pt-1">
-        <summary className="min-h-[44px] cursor-pointer py-2 font-placa text-preco font-semibold">Condições (opcional)</summary>
-        <div className="flex flex-col gap-3">
+        <summary className="min-h-12 cursor-pointer py-2 font-placa text-corpo font-semibold">Condições (opcional)</summary>
+        <div className="flex flex-col gap-4">
           <Varios rotulo="Só com estes serviços na comanda" opcoes={pares(nomes.servicos)} marcados={c.servicos ?? []} onMudar={(servicos) => con({ servicos })} />
           <Varios rotulo="Só com estes barbeiros" opcoes={pares(nomes.barbeiros)} marcados={c.barbeiros ?? []} onMudar={(barbeiros) => con({ barbeiros })} />
           <Varios rotulo="Só nestes dias" opcoes={DIAS.map((d, i): [number, string] => [i, d])} marcados={c.dias_semana ?? []} onMudar={(dias_semana) => con({ dias_semana })} />
@@ -211,7 +211,7 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
           {(['inicio', 'fim'] as const).map((k) => (
             <label key={k} className="text-apoio font-semibold">
               {k === 'inicio' ? 'Começa em' : 'Termina em'}
-              <input type="date" value={l[k] ?? ''} onChange={(e) => lim({ [k]: e.target.value })} className="mt-1 block min-h-[44px] w-full rounded border border-aco bg-branco px-3 text-corpo" />
+              <input type="date" value={l[k] ?? ''} onChange={(e) => lim({ [k]: e.target.value })} className="mt-1 block min-h-12 w-full rounded border border-aco bg-branco px-4 text-corpo" />
             </label>
           ))}
         </div>
@@ -226,7 +226,7 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
         {resultado && (resultado.situacao !== 'ok' ? (
           <Aviso>Faltam dados: nenhuma comanda fechada com cliente nos últimos {resultado.periodo_dias} dias. Dá para ativar, mas sem previsão.</Aviso>
         ) : (
-          <div role="status" className="bg-porcelana p-3">
+          <div role="status" className="bg-porcelana p-4">
             <p>Nos últimos {resultado.periodo_dias} dias ({resultado.comandas_analisadas} {resultado.comandas_analisadas === 1 ? 'comanda analisada' : 'comandas analisadas'}):</p>
             <p><strong>{resultado.clientes_que_ganhariam}</strong> {resultado.clientes_que_ganhariam === 1 ? 'cliente teria ganho' : 'clientes teriam ganho'}, num total de <strong>{resultado.premios}</strong> {resultado.premios === 1 ? 'prêmio' : 'prêmios'}.</p>
             <p>Custo estimado: <strong>{formatarDinheiro(Number(resultado.custo_estimado))}</strong>.</p>

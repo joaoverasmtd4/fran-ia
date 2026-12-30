@@ -16,14 +16,14 @@ type Props = {
 
 export default function Topo({ nome, tela, acao, ocupado = false, fixo = true }: Props) {
   return (
-    <header className={`na-placa bg-placa text-sobre-placa ${fixo ? 'sticky top-0 z-10' : ''}`}>
+    <header className={`na-placa vidro-placa text-sobre-placa ${fixo ? 'sticky top-0 z-10' : ''}`}>
       <div
-        className="mx-auto flex min-h-[60px] max-w-conteudo items-center justify-between gap-3 px-4 py-2"
+        className="mx-auto flex min-h-16 max-w-conteudo items-center justify-between gap-4 px-4 py-2 sm:px-6"
         style={{ paddingTop: fixo ? 'calc(0.5rem + env(safe-area-inset-top))' : undefined }}
       >
         <div className="min-w-0">
           <p className="truncate font-placa text-titulo font-semibold">{nome}</p>
-          {tela && <h1 className="truncate text-apoio opacity-80">{tela}</h1>}
+          {tela && <h1 className="truncate text-apoio opacity-90">{tela}</h1>}
         </div>
         {acao}
       </div>

@@ -72,7 +72,7 @@ export default function CriarConta() {
   }
 
   return (
-    <TelaEntrada titulo="Criar conta">
+    <TelaEntrada longo titulo="Criar conta">
       {aguardandoConfirmacao ? (
         <div className="flex flex-col gap-4">
           <Aviso tipo="sucesso">Enviamos um link de confirmação para o seu e-mail.</Aviso>
@@ -116,7 +116,7 @@ export default function CriarConta() {
             onChange={(e) => setSenha(e.target.value)}
             disabled={enviando}
             acao={
-              <Botao variante="secundario" onClick={() => setMostrarSenha((v) => !v)} aria-pressed={mostrarSenha} className="!min-h-[48px] !px-3">
+              <Botao variante="secundario" onClick={() => setMostrarSenha((v) => !v)} aria-pressed={mostrarSenha} className="!min-h-12 !px-4">
                 {mostrarSenha ? 'Ocultar' : 'Mostrar'}
               </Botao>
             }

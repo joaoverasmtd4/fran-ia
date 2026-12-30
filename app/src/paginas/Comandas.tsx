@@ -37,7 +37,7 @@ export default function Comandas() {
       )}
 
       <section aria-labelledby="t-abertas">
-        <h2 id="t-abertas" className="font-placa text-titulo font-semibold">Abertas</h2>
+        <h2 id="t-abertas" className="pb-2 font-semibold">Abertas</h2>
         {abertas.erro && <Aviso tipo="erro" onTentar={abertas.recarregar}>{abertas.erro}</Aviso>}
         {abertas.dados?.length === 0 && <p className="border-y border-linha py-4 text-aco-forte">Nenhuma comanda aberta. Abra a primeira no botão abaixo.</p>}
         {!!abertas.dados?.length && (
@@ -57,7 +57,7 @@ export default function Comandas() {
       </section>
 
       <section aria-labelledby="t-fechadas">
-        <h2 id="t-fechadas" className="font-placa text-titulo font-semibold">Fechadas hoje</h2>
+        <h2 id="t-fechadas" className="pb-2 font-semibold">Fechadas hoje</h2>
         {fechadas.erro && <Aviso tipo="erro" onTentar={fechadas.recarregar}>{fechadas.erro}</Aviso>}
         {fechadas.dados?.length === 0 && <p className="border-y border-linha py-4 text-aco-forte">Nada fechado hoje ainda.</p>}
         {!!fechadas.dados?.length && (
@@ -74,15 +74,15 @@ export default function Comandas() {
                 </li>
               ))}
             </ul>
-            <div className="flex items-end justify-between gap-3 pt-2">
-              <span className="pb-1 font-placa text-titulo font-semibold">Total do dia</span>
+            <div className="flex items-end justify-between gap-4 pt-2">
+              <span className="pb-2 font-semibold">Total do dia</span>
               <Dinheiro valor={totalDoDia} tamanho="gg" tom="verde" />
             </div>
           </>
         )}
       </section>
 
-      <div className="sticky z-10 bg-porcelana py-2" style={{ bottom: 'calc(4rem + env(safe-area-inset-bottom))' }}>
+      <div className="vidro sticky z-10 -mx-4 px-4 py-2 sm:-mx-6 sm:px-6" style={{ bottom: 'calc(var(--altura-barra) + env(safe-area-inset-bottom))' }}>
         <Botao largo disabled={!unidadeId} onClick={() => setAbrindo(true)}>
           Abrir comanda
         </Botao>

@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 export default function Moldura({ titulo, id, children }: { titulo: string; id: string; children: ReactNode }) {
   return (
     <section id={id} aria-label={titulo} className="w-full sm:w-[380px]">
-      <p className="flex items-center justify-between gap-3 px-4 py-2 sm:px-0">
+      <p className="flex items-center justify-between gap-4 px-4 py-2 sm:px-0">
         <span className="font-semibold">{titulo}</span>
-        <a href={`/vitrine?tela=${id}`} className="inline-flex min-h-[44px] items-center text-azul-poste underline underline-offset-4">
+        <a href={`/vitrine?tela=${id}`} className="inline-flex min-h-12 items-center text-azul-poste underline underline-offset-4">
           Abrir sozinha
         </a>
       </p>

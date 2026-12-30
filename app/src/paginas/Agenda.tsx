@@ -8,6 +8,7 @@ import { useUnidadeAtual } from '../lib/unidade';
 import FolhaAgendar from './agenda/FolhaAgendar';
 import FolhaDetalhe from './agenda/FolhaDetalhe';
 import LinhaDoTempo from './agenda/LinhaDoTempo';
+import Proximo from './agenda/Proximo';
 import type { Contexto, Preset } from './agenda/tipos';
 import { dataDeYmd, faixaDaJornada, hora, vagosDoBarbeiro, ymdDeData, type Vago } from './agenda/tempo';
 
@@ -58,6 +59,7 @@ export default function Agenda() {
   }, [sucesso]);
 
   // Ao abrir o dia de hoje, rola até o "agora" (uma vez por visita ao dia).
+  // Com o destaque "Próximo" no alto não rola: ele já diz onde a agenda está.
   const refAgora = useRef<HTMLDivElement>(null);
   const roladoEm = useRef<string | null>(null);
   const pronto = Boolean(agenda.dados && jornada.dados && barbeiros.dados && servicos.dados);
@@ -67,6 +69,7 @@ export default function Agenda() {
       return;
     }
     if (!pronto || roladoEm.current === dia || !refAgora.current) return;
+    if (document.getElementById('proximo')) return;
     roladoEm.current = dia;
     refAgora.current.scrollIntoView({ block: 'center' });
   }, [pronto, dia, hoje]);
@@ -145,6 +148,13 @@ export default function Agenda() {
     }
   }
 
+  const proximo =
+    dia === hoje
+      ? itens
+          .filter((a) => (a.status === 'agendado' || a.status === 'confirmado') && Date.parse(a.fim) > agora)
+          .sort((a, b) => Date.parse(a.inicio) - Date.parse(b.inicio))[0]
+      : undefined;
+
   const abrirVago = (v: Vago) => setAgendar({ preset: { barbeiroId: v.barbeiroId, inicio: v.inicio, dia } });
   const podeAgendar = !falta && !(papel === 'barbeiro' && !barbeiroId);
   const mudarDia = (d: string) => {
@@ -153,7 +163,7 @@ export default function Agenda() {
   };
 
   return (
-    <div className="-mx-4 -mt-4">
+    <div className="-mx-4 -mt-4 sm:-mx-6">
       <div className="border-b border-linha bg-branco px-2 py-1">
         <TiraDias
           selecionado={dataDeYmd(dia)}
@@ -166,7 +176,7 @@ export default function Agenda() {
       {agenda.carregando && <ListraPoste andando rotulo="Atualizando a agenda" />}
 
       {!soBarbeiro && ativos.length > 1 && (
-        <div role="group" aria-label="Barbeiro" className="sem-barra flex gap-1.5 overflow-x-auto px-3 pt-3">
+        <div role="group" aria-label="Barbeiro" className="sem-barra flex gap-2 overflow-x-auto px-4 pt-4">
           {[null, ...ativos].map((b) => {
             const marcado = filtroValido === (b?.id ?? null);
             return (
@@ -175,11 +185,11 @@ export default function Agenda() {
                 type="button"
                 aria-pressed={marcado}
                 onClick={() => setFiltro(b?.id ?? null)}
-                className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 font-medium ${
-                  marcado ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'
+                className={`inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 font-medium ${
+                  marcado ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'
                 }`}
               >
-                {b?.cor && <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: b.cor }} />}
+                {b?.cor && <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ backgroundColor: b.cor }} />}
                 {b?.nome ?? 'Todos'}
               </button>
             );
@@ -187,7 +197,7 @@ export default function Agenda() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 px-4 pt-3">
+      <div className="flex flex-col gap-4 px-4 pt-4">
         {falha && <Aviso tipo="erro" onTentar={tentar}>{falha}</Aviso>}
 
         {falta && (
@@ -197,6 +207,8 @@ export default function Agenda() {
             acao={ehGestor ? <Botao para={falta.para}>{falta.rotulo}</Botao> : undefined}
           />
         )}
+
+        {proximo && <Proximo item={proximo} fuso={fuso} agora={agora} onAbrir={() => setDetalheId(proximo.id)} />}
 
         {horas && !(falta && itens.length === 0) ? (
           <LinhaDoTempo
@@ -238,8 +250,8 @@ export default function Agenda() {
       {podeAgendar && <div aria-hidden="true" className="h-16" />}
       {(podeAgendar || sucesso) && (
         <div
-          className="fixed inset-x-0 z-10 border-t border-linha bg-porcelana px-4 py-2"
-          style={{ bottom: 'calc(61px + env(safe-area-inset-bottom))' }}
+          className="vidro vidro-baixo fixed inset-x-0 z-10 px-4 py-2"
+          style={{ bottom: 'calc(var(--altura-barra) + env(safe-area-inset-bottom))' }}
         >
           <div className="mx-auto max-w-conteudo">
             {sucesso && (

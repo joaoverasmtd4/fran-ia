@@ -13,7 +13,7 @@ type Props = {
   'aria-expanded'?: boolean;
 };
 
-const CLASSE = 'flex min-h-[56px] w-full items-center gap-3 py-2 text-left';
+const CLASSE = 'flex min-h-14 w-full items-center gap-4 py-2 text-left';
 
 /** Linha de lista. Coloque várias dentro de <ul className="divide-y divide-linha">. */
 export default function Linha({ titulo, apoio, valor, inicio, para, onClick, ...aria }: Props) {

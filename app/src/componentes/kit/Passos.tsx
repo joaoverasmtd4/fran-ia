@@ -30,10 +30,10 @@ export default function Passos({ passos, rotulo = 'Andamento' }: { passos: Passo
     <ol aria-label={rotulo} aria-live="polite" className="divide-y divide-linha">
       {passos.map((passo) => (
         <li key={passo.rotulo} className="py-2">
-          <div className="flex min-h-[32px] items-center gap-3">
-            <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${MARCA[passo.estado]}`}>
+          <div className="flex min-h-8 items-center gap-4">
+            <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${MARCA[passo.estado]}`}>
               {SINAL[passo.estado] && (
-                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-sobre-acao" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <svg viewBox="0 0 16 16" className="h-4 w-4 text-sobre-acao" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d={SINAL[passo.estado] ?? ''} />
                 </svg>
               )}

@@ -19,21 +19,21 @@ const FORMAS = Object.keys(COMO);
 function Pagamento() {
   const [forma, setForma] = useState('Dinheiro');
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <dl>
-        <div className="flex justify-between gap-3 text-aco-forte">
+        <div className="flex justify-between gap-4 text-aco-forte">
           <dt>Total da comanda</dt>
           <dd>
             <Dinheiro valor={TOTAL} tamanho="p" />
           </dd>
         </div>
-        <div className="flex justify-between gap-3 text-aco-forte">
+        <div className="flex justify-between gap-4 text-aco-forte">
           <dt>Já pago no Pix</dt>
           <dd>
             <Dinheiro valor={PAGO} tamanho="p" />
           </dd>
         </div>
-        <div className="mt-1 flex items-end justify-between gap-3 border-t border-dashed border-aco pt-2">
+        <div className="mt-1 flex items-end justify-between gap-4 border-t border-dashed border-aco pt-2">
           <dt className="pb-1 font-placa text-titulo font-semibold">Falta</dt>
           <dd>
             <Dinheiro valor={TOTAL - PAGO} tamanho="gg" />
@@ -47,8 +47,8 @@ function Pagamento() {
             type="button"
             aria-pressed={forma === f}
             onClick={() => setForma(f)}
-            className={`min-h-[56px] rounded border text-corpo font-semibold ${
-              forma === f ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'
+            className={`min-h-14 rounded border text-corpo font-semibold ${
+              forma === f ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'
             }`}
           >
             {f}

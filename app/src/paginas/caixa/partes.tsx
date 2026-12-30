@@ -37,7 +37,7 @@ export function Resumo({ resumo }: { resumo: ResumoFechamento }) {
     <div className="border-b border-linha">
       <dl className="divide-y divide-linha">
         {linhas.map(([rotulo, valor]) => (
-          <div key={rotulo} className="flex items-center justify-between gap-3 py-1.5">
+          <div key={rotulo} className="flex items-center justify-between gap-4 py-2">
             <dt>{rotulo}</dt>
             <dd>
               <Dinheiro valor={Number(valor)} />

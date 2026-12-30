@@ -132,7 +132,7 @@ export default function Convite() {
             {erroAceite && <Aviso tipo="erro">{erroAceite}</Aviso>}
           </>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <Botao largo para="/entrar" onClick={guardarParaDepois}>
               Entrar
             </Botao>

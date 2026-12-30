@@ -45,7 +45,7 @@ export default function AbrirComanda({ barbeariaId, unidadeId, meuBarbeiroId, eh
 
   if (cadastrando) {
     return (
-      <form onSubmit={cadastrar} className="flex flex-col gap-3">
+      <form onSubmit={cadastrar} className="flex flex-col gap-4">
         <Campo rotulo="Nome do cliente" required autoFocus value={nome} onChange={(e) => setNome(e.target.value)} />
         <Campo tipo="telefone" rotulo="Telefone (opcional)" valor={telefone} onValor={setTelefone} />
         {criar.erro && <Aviso tipo="erro">{criar.erro}</Aviso>}
@@ -61,9 +61,9 @@ export default function AbrirComanda({ barbeariaId, unidadeId, meuBarbeiroId, eh
 
   const achados = busca.dados ?? [];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {escolhido ? (
-        <div className="flex items-center justify-between gap-3 border-y border-linha py-2">
+        <div className="flex items-center justify-between gap-4 border-y border-linha py-2">
           <span className="min-w-0">
             <span className="block text-apoio text-aco-forte">Cliente</span>
             <span className="block break-words font-semibold">{escolhido.nome}</span>

@@ -22,7 +22,7 @@ export default function Bolinha({ nome, cor, tamanho = 'm' }: Props) {
       aria-label={nome}
       title={nome}
       className={`inline-flex shrink-0 items-center justify-center rounded-full font-placa font-semibold ${
-        tamanho === 'p' ? 'h-7 w-7 text-corpo' : 'h-10 w-10 text-preco'
+        tamanho === 'p' ? 'h-8 w-8 text-corpo' : 'h-10 w-10 text-titulo'
       }`}
       style={{ backgroundColor: fundo, color: letraSobre(fundo) }}
     >

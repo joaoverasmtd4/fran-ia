@@ -12,7 +12,7 @@ type Props = {
   className?: string;
 };
 
-const TAMANHOS = { p: 'text-corpo', m: 'text-preco', g: 'text-titulo', gg: 'text-total' };
+const TAMANHOS = { p: 'text-corpo', m: 'text-corpo', g: 'text-titulo', gg: 'text-numero' };
 const TONS = { tinta: 'text-tinta', verde: 'text-verde-caixa', vermelho: 'text-vermelho-poste' };
 
 export default function Dinheiro({ valor, tamanho = 'm', tom = 'tinta', className = '' }: Props) {

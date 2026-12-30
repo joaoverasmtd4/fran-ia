@@ -21,13 +21,13 @@ type Props = Comum &
   };
 
 const BASE =
-  'relative inline-flex min-h-[44px] items-center justify-center gap-2 overflow-hidden rounded text-corpo font-semibold disabled:cursor-not-allowed';
+  'relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden rounded text-corpo font-semibold disabled:cursor-not-allowed';
 
 const VARIANTES: Record<VarianteBotao, string> = {
-  principal: 'bg-azul-poste px-5 text-sobre-acao disabled:opacity-60',
-  secundario: 'border border-aco bg-branco px-5 text-tinta disabled:opacity-60',
+  principal: 'bg-azul-poste px-6 text-sobre-acao disabled:opacity-60',
+  secundario: 'border border-aco bg-branco px-6 text-tinta disabled:opacity-60',
   texto: 'text-azul-poste underline underline-offset-4 disabled:opacity-60',
-  perigo: 'bg-vermelho-poste px-5 text-sobre-acao disabled:opacity-60',
+  perigo: 'bg-vermelho-poste px-6 text-sobre-acao disabled:opacity-60',
 };
 
 export default function Botao({
@@ -63,7 +63,7 @@ export default function Botao({
   return (
     <button {...resto} type={type} disabled={disabled || carregando} aria-busy={carregando || undefined} className={classe}>
       {children}
-      {carregando && <span aria-hidden="true" className="listra-poste listra-andando absolute inset-x-0 bottom-0 !h-[5px]" />}
+      {carregando && <span aria-hidden="true" className="listra-poste listra-andando absolute inset-x-0 bottom-0 !h-1" />}
     </button>
   );
 }

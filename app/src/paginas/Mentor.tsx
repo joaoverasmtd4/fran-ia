@@ -45,23 +45,23 @@ function Nota({ d }: { d: DadosMentor }) {
 
   return (
     <section>
-      <h2 className="font-placa text-titulo font-semibold">Saúde da barbearia</h2>
+      <h2 className="font-semibold">Saúde da barbearia</h2>
       {nota === null ? (
         <div className="flex flex-col gap-2">
-          <p className="font-semibold">A nota ainda não existe: faltam dados.</p>
+          <p className="font-placa text-titulo font-semibold">A nota ainda não existe: faltam dados.</p>
           <p>
             {d.mes.comandas} {d.mes.comandas === 1 ? 'comanda fechada' : 'comandas fechadas'} nos últimos 30 dias.
             {faltamComandas > 0 ? ` ${faltamComandas === 1 ? 'Falta 1' : `Faltam ${faltamComandas}`} para os primeiros números.` : ''}
           </p>
           <p>A nota aparece quando os indicadores com dado somarem 50 dos 100 pontos de peso. Hoje somam {pesoComDados}.</p>
-          <div className="h-3 rounded bg-linha" role="progressbar" aria-label="Peso com dados" aria-valuenow={pesoComDados} aria-valuemin={0} aria-valuemax={50}>
-            <div className="h-3 rounded bg-azul-poste" style={{ width: `${Math.min(100, pesoComDados * 2)}%` }} />
+          <div className="h-2 rounded bg-linha" role="progressbar" aria-label="Peso com dados" aria-valuenow={pesoComDados} aria-valuemin={0} aria-valuemax={50}>
+            <div className="h-2 rounded bg-azul-poste" style={{ width: `${Math.min(100, pesoComDados * 2)}%` }} />
           </div>
           {faltamComandas > 0 && <Botao para="/comandas" largo>Ir para as comandas</Botao>}
         </div>
       ) : (
         <div>
-          <p className={`font-placa text-marca font-semibold leading-none ${cor}`}>{nota}<span className="text-preco text-aco-forte"> de 100</span></p>
+          <p className={`font-placa text-numero font-semibold ${cor}`}>{nota}<span className="text-corpo text-aco-forte"> de 100</span></p>
           <p className="text-apoio text-aco-forte">
             {anterior ? `${nota === anterior.nota ? 'Igual à' : nota > anterior.nota! ? `Subiu ${nota - anterior.nota!} desde a` : `Caiu ${anterior.nota! - nota} desde a`} nota de ${dataBr(anterior.data)}.` : 'Primeira nota: ainda não há com o que comparar.'}
             {pesoComDados < 100 && ` Calculada sobre ${pesoComDados} dos 100 pontos de peso; o resto está sem dado.`}
@@ -69,13 +69,13 @@ function Nota({ d }: { d: DadosMentor }) {
         </div>
       )}
       <details className="mt-2" open={nota !== null}>
-        <summary className="min-h-[44px] cursor-pointer py-2 font-semibold text-azul-poste">O que compõe a nota</summary>
+        <summary className="min-h-12 cursor-pointer py-2 font-semibold text-azul-poste">O que compõe a nota</summary>
         <ul className="divide-y divide-linha border-y border-linha">
           {detalhes.map(([k, x]) => (
             <li key={k} className="py-2">
-              <div className="flex justify-between gap-3">
+              <div className="flex justify-between gap-4">
                 <span className="min-w-0 font-semibold">{INDICADORES[k]?.nome ?? k}</span>
-                <span className="shrink-0 font-placa text-preco">{x.pontos === null ? 'sem dado' : `${dec(x.pontos, 1)} de ${x.peso}`}</span>
+                <span className="shrink-0 font-placa text-corpo">{x.pontos === null ? 'sem dado' : `${dec(x.pontos, 1)} de ${x.peso}`}</span>
               </div>
               <p className="text-apoio text-aco-forte">
                 {x.valor === null ? `Peso ${x.peso}. ${INDICADORES[k]?.falta ?? ''}` : `Você: ${valorDe(k, x.valor)}. Zero em ${valorDe(k, x.piso)}, cheio em ${valorDe(k, x.alvo)}.`}
@@ -97,14 +97,14 @@ function Furo({ d }: { d: DadosMentor }) {
   const x = furo ? d.mes.detalhes?.[furo] : undefined;
   if (num(d.mes.nota) === null) return null;
   return (
-    <section className="border-t border-linha pt-3">
-      <h2 className="font-placa text-titulo font-semibold">Maior furo</h2>
+    <section className="border-t border-linha pt-4">
+      <h2 className="font-semibold">Maior furo</h2>
       {!furo || !x || d.mes.perda_estimada == null ? (
         <p>Nenhum indicador com dado tem perda que dê para calcular em reais.</p>
       ) : (
         <div className="flex flex-col gap-1">
           <p className="font-semibold">{INDICADORES[furo].nome}: você está em {valorDe(furo, x.valor)}, o alvo é {valorDe(furo, x.alvo)}.</p>
-          <p className="font-placa text-total font-semibold">{formatarDinheiro(d.mes.perda_estimada)}</p>
+          <p className="font-placa text-titulo font-semibold text-vermelho-poste">{formatarDinheiro(d.mes.perda_estimada)}</p>
           <p className="text-apoio text-aco-forte">por mês, estimativa. A conta:</p>
           {conta(furo, x, d.mes).map((l) => <p key={l} className="text-apoio">{l}</p>)}
         </div>
@@ -119,15 +119,15 @@ function Missao({ d }: { d: DadosMentor }) {
   const m = d.missao;
   const corrigir = m.situacao === 'ok' ? CORRIGIR[m.indicador] : undefined;
   return (
-    <section className="border-t border-linha pt-3">
-      <h2 className="font-placa text-titulo font-semibold">Missão da semana</h2>
+    <section className="border-t border-linha pt-4">
+      <h2 className="font-semibold">Missão da semana</h2>
       {m.situacao === 'ok' ? (
         <div className="flex flex-col gap-2">
           <p className="font-semibold">{m.titulo}</p>
           <p className="text-apoio text-aco-forte">
             {INDICADORES[m.indicador]?.nome}: saindo de {valorDe(m.indicador, Number(m.base))}, meta {valorDe(m.indicador, Number(m.meta))}. Semana de {dataBr(m.semana)}.
           </p>
-          {corrigir && <Botao para={corrigir[0]} largo>{corrigir[1]}</Botao>}
+          {corrigir && <Botao variante="secundario" para={corrigir[0]} largo>{corrigir[1]}</Botao>}
         </div>
       ) : (
         <p>{m.situacao === 'sem furo para corrigir' ? 'Nenhum furo para corrigir nesta semana.' : 'A missão aparece quando a nota existir.'}</p>
@@ -152,8 +152,8 @@ const DA_TELA = ['ticket_medio', 'ticket_sobre_corte', 'ocupacao', 'produtos_por
 
 function Indicadores({ d }: { d: DadosMentor }) {
   return (
-    <section className="border-t border-linha pt-3">
-      <h2 className="font-placa text-titulo font-semibold">7 e 30 dias</h2>
+    <section className="border-t border-linha pt-4">
+      <h2 className="font-semibold">7 e 30 dias</h2>
       <table className="w-full text-left">
         <thead>
           <tr className="border-b border-linha text-apoio text-aco-forte">
@@ -186,8 +186,8 @@ const FORCA: Record<string, string> = { boa: 'boa', media: 'média', fraca: 'fra
 
 function Referencias({ d }: { d: DadosMentor }) {
   return (
-    <section className="border-t border-linha pt-3">
-      <h2 className="font-placa text-titulo font-semibold">Referências de mercado</h2>
+    <section className="border-t border-linha pt-4">
+      <h2 className="font-semibold">Referências de mercado</h2>
       {d.referencias.length === 0 ? (
         <p>Nenhuma referência conferida ainda. A Fran só mostra número de fora depois de conferir a fonte.</p>
       ) : (

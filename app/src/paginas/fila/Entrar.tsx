@@ -26,7 +26,7 @@ export default function Entrar({ barbeariaId, unidadeId, onEntrou }: { barbearia
     if (!erro) void entrar.executar();
   }
   return (
-    <form noValidate onSubmit={enviar} className="flex flex-col gap-3">
+    <form noValidate onSubmit={enviar} className="flex flex-col gap-4">
       <Campo rotulo="Nome" autoComplete="off" value={nome} onChange={(e) => setNome(e.target.value)} />
       <Campo tipo="telefone" rotulo="Telefone (opcional)" valor={telefone} onValor={setTelefone} />
       <Selecao rotulo="Serviço" vazio="Escolha" value={servico} onChange={(e) => setServico(e.target.value)}

@@ -63,10 +63,10 @@ function FormExcecao({ barbeariaId, servico, barbeiroId, excecao, onSalvo }: {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3 pb-4">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4 pb-4">
       <Caixinha rotulo="Não faz este serviço" checked={!faz} onChange={(e) => setFaz(!e.target.checked)} />
       {faz && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <CampoCentavos rotulo="Preço dele" centavos={preco} onCentavos={setPreco} />
           <Campo rotulo="Duração (min)" inputMode="numeric" value={duracao} onChange={(e) => setDuracao(e.target.value)} erro={tentou && min === undefined ? ERRO_DURACAO : null} />
         </div>
@@ -92,8 +92,8 @@ export default function Excecoes({ barbeariaId, servico }: { barbeariaId: string
   const erro = barbeiros.erro ?? excecoes.erro;
 
   return (
-    <section aria-labelledby="titulo-excecoes" className="mt-5 border-t border-linha pt-4">
-      <h3 id="titulo-excecoes" className="font-placa text-preco font-semibold">
+    <section aria-labelledby="titulo-excecoes" className="mt-6 border-t border-linha pt-4">
+      <h3 id="titulo-excecoes" className="font-placa text-corpo font-semibold">
         Diferente para algum barbeiro
       </h3>
       {erro ? (

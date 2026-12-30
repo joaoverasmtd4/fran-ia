@@ -20,7 +20,7 @@ export default function NovoVale({ barbeiroId, pedido, onPronto }: { barbeiroId:
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <p className="text-aco-forte">{pedido ? 'O pedido fica esperando o dono ou gerente aprovar.' : 'Será descontado no próximo acerto.'}</p>
       <Campo tipo="dinheiro" rotulo="Valor do vale" valor={valor} onValor={setValor} />
       <Campo rotulo="Motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />

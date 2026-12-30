@@ -54,7 +54,7 @@ function Tela({ barbeariaId, unidadeId, fuso, meu }: { barbeariaId: string; unid
   });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {(acao.executando || fila.carregando) && <ListraPoste andando rotulo="Atualizando a fila" />}
       {fila.erro && <Aviso tipo="erro" onTentar={recarregar}>{fila.erro}</Aviso>}
       {acao.erro && <Aviso tipo="erro">{acao.erro}</Aviso>}
@@ -99,13 +99,13 @@ function Tela({ barbeariaId, unidadeId, fuso, meu }: { barbeariaId: string; unid
               return (
                 <li key={e.id}>
                   <Linha
-                    inicio={<span className="w-7 shrink-0 font-placa text-hora">{i + 1}º</span>}
+                    inicio={<span className="w-8 shrink-0 font-placa text-titulo">{i + 1}º</span>}
                     titulo={e.nome}
                     apoio={`${e.servico?.nome ?? ''}, ${com}, chegou ${formatarHora(e.entrou_em, fuso)}`}
                     valor={
                       !p || p.espera_min === null ? <span className="text-apoio text-aco-forte">sem vaga hoje</span>
                         : p.espera_min <= 0 ? <span className="font-semibold text-verde-caixa">agora</span>
-                        : <span className="font-placa text-preco">{p.espera_min} min</span>
+                        : <span className="font-placa text-corpo">{p.espera_min} min</span>
                     }
                   />
                   <div className="flex justify-end">
@@ -121,13 +121,13 @@ function Tela({ barbeariaId, unidadeId, fuso, meu }: { barbeariaId: string; unid
       <section aria-label="Ordem do rodízio">
         <h3 className="border-b-2 border-tinta pb-1 font-semibold">Ordem do rodízio</h3>
         {d.rodizio.length === 0 ? (
-          <p className="border-b border-linha py-3 text-aco-forte">Nenhum barbeiro com horário nesta unidade. Cadastre em Mais, Horários.</p>
+          <p className="border-b border-linha py-4 text-aco-forte">Nenhum barbeiro com horário nesta unidade. Cadastre em Mais, Horários.</p>
         ) : (
           <ol className="divide-y divide-linha border-b border-linha">
             {d.rodizio.map((r) => (
               <li key={r.barbeiro_id}>
                 <Linha
-                  inicio={<span className="w-7 shrink-0 font-placa text-hora">{r.posicao}º</span>}
+                  inicio={<span className="w-8 shrink-0 font-placa text-titulo">{r.posicao}º</span>}
                   titulo={r.nome}
                   apoio={`${r.livre ? 'Livre' : 'Ocupado ou fora do horário'}${r.ultima_vez ? `, última vez ${formatarHora(r.ultima_vez, fuso)}` : ''}`}
                 />
@@ -154,7 +154,7 @@ function Tela({ barbeariaId, unidadeId, fuso, meu }: { barbeariaId: string; unid
       </Folha>
       <Folha aberta={desistir !== null} titulo="Tirar da fila" onFechar={() => !acao.executando && setDesistir(null)}>
         {desistir && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <p>{desistir.nome} desistiu? Se já foi chamado, o horário criado é cancelado.</p>
             {acao.erro && <Aviso tipo="erro">{acao.erro}</Aviso>}
             <Botao variante="perigo" largo carregando={acao.executando}

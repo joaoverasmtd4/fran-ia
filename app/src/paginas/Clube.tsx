@@ -43,7 +43,7 @@ function Tela({ barbeariaId, unidadeId, gestor }: { barbeariaId: string; unidade
       <nav aria-label="Partes do clube" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {ABAS.map(([id, rotulo]) => (
           <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)}
-            className={`min-h-[44px] rounded border font-semibold ${aba === id ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}>
+            className={`min-h-12 rounded border font-semibold ${aba === id ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}>
             {rotulo}
           </button>
         ))}
@@ -58,7 +58,7 @@ function Tela({ barbeariaId, unidadeId, gestor }: { barbeariaId: string; unidade
       {aba === 'regras' ? <Politicas barbeariaId={barbeariaId} gestor={gestor} />
         : !catalogo.dados || !mov.dados ? (!falha && <Carregando texto="Carregando o clube…" />)
         : aba === 'vender' ? (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <p className="text-aco-forte">O dinheiro recebido entra no caixa aberto.</p>
             <Botao largo onClick={() => vender({ tipo: 'pacote' })}>Vender pacote</Botao>
             <Botao variante="secundario" largo onClick={() => vender({ tipo: 'plano' })}>Vender assinatura do clube</Botao>

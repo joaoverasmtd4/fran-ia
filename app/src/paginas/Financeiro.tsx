@@ -30,7 +30,7 @@ function Painel({ barbeariaId, fuso }: { barbeariaId: string; fuso: string }) {
           <p className="text-apoio text-aco-forte">
             Lucro de {dia(r.inicio)} a {dia(r.fim)}
           </p>
-          <p className={`font-placa text-total font-semibold tabular-nums ${Number(r.lucro) < 0 ? 'text-vermelho-poste' : 'text-verde-caixa'}`}>
+          <p className={`font-placa text-numero font-semibold tabular-nums ${Number(r.lucro) < 0 ? 'text-vermelho-poste' : 'text-verde-caixa'}`}>
             {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(r.lucro))}
           </p>
           <p className="text-aco-forte">
@@ -57,7 +57,7 @@ function Painel({ barbeariaId, fuso }: { barbeariaId: string; fuso: string }) {
           <p className="mt-2 text-apoio text-aco-forte">
             Gorjeta fica fora. Produto sem custo cadastrado conta como custo zero.
           </p>
-          <p className="mt-3 border-t border-linha pt-3">
+          <p className="mt-4 border-t border-linha pt-4">
             No período anterior ({dia(r.anterior.inicio)} a {dia(r.anterior.fim)}):{' '}
             {Number(r.anterior.faturamento) === 0 && Number(r.anterior.lucro) === 0
               ? 'sem movimento para comparar.'

@@ -28,12 +28,12 @@ export default function LinkPublico() {
   const link = `${window.location.origin}/b/${slug}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <style>{IMPRESSAO}</style>
       <section>
         <h2 className="font-placa text-titulo font-semibold">O cliente marca sozinho</h2>
         <p className="mt-1 text-aco-forte">Coloque o link na bio do Instagram e mande para os clientes.</p>
-        <p className="mt-3 break-all rounded border border-linha bg-branco p-3 font-semibold">{link}</p>
+        <p className="mt-4 break-all rounded border border-linha bg-branco p-4 font-semibold">{link}</p>
         <div className="mt-2 grid gap-2 sm:grid-cols-3">
           <Botao onClick={async () => setCopiado(await copiar(link))}>{copiado ? 'Link copiado' : 'Copiar link'}</Botao>
           <Botao variante="secundario" href={`https://wa.me/?text=${encodeURIComponent(`Marque seu horário na ${nome}: ${link}`)}`}>
@@ -44,8 +44,8 @@ export default function LinkPublico() {
         {copiado === false && <p className="mt-2 text-apoio">Não deu para copiar. Segure o link acima e copie.</p>}
       </section>
 
-      <section className="border-t border-linha pt-5">
-        <div id="placa-qr" className="flex flex-col items-center gap-3 rounded border border-linha bg-branco p-4 text-center">
+      <section className="border-t border-linha pt-4">
+        <div id="placa-qr" className="flex flex-col items-center gap-4 rounded border border-linha bg-branco p-4 text-center">
           <p className="break-words font-placa text-titulo font-semibold">{nome}</p>
           <p>Aponte a câmera e marque seu horário</p>
           <Qr texto={link} rotulo={`QR code de ${link}`} />

@@ -25,7 +25,7 @@ export default function Preco({ barbeariaId, dados, onMudou }: { barbeariaId: st
   const meu = p.meu_preco;
 
   return (
-    <section className="flex flex-col gap-2 border-t border-linha pt-3">
+    <section className="flex flex-col gap-2 border-t border-linha pt-4">
       <h2 className="font-placa text-titulo font-semibold">Preço na região</h2>
       <p>Seu corte: <strong>{meu === null ? 'sem serviço de corte cadastrado' : formatarDinheiro(meu)}</strong></p>
       {p.situacao !== 'ok' ? (
@@ -51,7 +51,7 @@ export default function Preco({ barbeariaId, dados, onMudou }: { barbeariaId: st
           {dados.concorrentes.map((c) => {
             const corte = (c.precos as { corte?: number }).corte;
             return (
-              <li key={c.id} className="flex items-center justify-between gap-3">
+              <li key={c.id} className="flex items-center justify-between gap-4">
                 <span className="min-w-0 break-words">{c.nome}</span>
                 <span className="flex shrink-0 items-center gap-2">
                   <span className="font-semibold">{corte ? formatarDinheiro(corte) : 'sem preço'}</span>

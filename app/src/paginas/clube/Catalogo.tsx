@@ -45,7 +45,7 @@ function FormPlano({ plano, barbeariaId, servicos, onSalvo }: { plano: Plano | n
     if (!erro) void salvar.executar();
   }
   return (
-    <form noValidate onSubmit={enviar} className="flex flex-col gap-3">
+    <form noValidate onSubmit={enviar} className="flex flex-col gap-4">
       <Campo rotulo="Nome do plano" value={nome} onChange={(e) => setNome(e.target.value)} />
       <Campo tipo="dinheiro" rotulo="Preço" valor={preco} onValor={setPreco} />
       <Selecao rotulo="Cobrança" value={periodicidade} onChange={(e) => setPeriodicidade(e.target.value)}
@@ -58,7 +58,7 @@ function FormPlano({ plano, barbeariaId, servicos, onSalvo }: { plano: Plano | n
       </div>
       <fieldset>
         <legend className={CLASSE_ROTULO}>Dias em que vale</legend>
-        <div className="grid grid-cols-2 gap-x-3">
+        <div className="grid grid-cols-2 gap-x-4">
           {DIAS.map((d, i) => (
             <Caixinha key={d} rotulo={d} checked={dias.includes(i)}
               onChange={(e) => setDias(e.target.checked ? [...dias, i].sort() : dias.filter((x) => x !== i))} />
@@ -106,7 +106,7 @@ function FormPacote({ pacote, barbeariaId, servicos, onSalvo }: { pacote: Pacote
     if (!erro) void salvar.executar();
   }
   return (
-    <form noValidate onSubmit={enviar} className="flex flex-col gap-3">
+    <form noValidate onSubmit={enviar} className="flex flex-col gap-4">
       <Campo rotulo="Nome do pacote" value={nome} onChange={(e) => setNome(e.target.value)} />
       <EscolhaServicos servicos={servicos} marcados={ids} onMarcar={setIds} />
       <div className="grid grid-cols-2 gap-2">

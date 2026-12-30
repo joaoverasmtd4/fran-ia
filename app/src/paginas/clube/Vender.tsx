@@ -106,7 +106,7 @@ export default function Vender({ pedido, barbeariaId, unidadeId, catalogo, onVen
 
   if (feito) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <Aviso tipo="sucesso">Recebido e lançado no caixa.</Aviso>
         <Dinheiro valor={feito.valor / 100} tamanho="gg" tom="verde" />
         {feito.codigo && (
@@ -122,7 +122,7 @@ export default function Vender({ pedido, barbeariaId, unidadeId, catalogo, onVen
   ];
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {(pedido.tipo === 'pacote' || pedido.tipo === 'plano') && (
         <>
           <EscolherCliente barbeariaId={barbeariaId} escolhido={cli} onEscolher={setCli} />
@@ -144,14 +144,14 @@ export default function Vender({ pedido, barbeariaId, unidadeId, catalogo, onVen
       )}
       {'nome' in pedido && <p className="font-semibold">{pedido.nome}</p>}
 
-      <div className="flex items-end justify-between gap-3 border-t border-dashed border-aco pt-2">
+      <div className="flex items-end justify-between gap-4 border-t border-dashed border-aco pt-2">
         <span className="pb-1 font-placa text-titulo font-semibold">Receber</span>
         <Dinheiro valor={valor / 100} tamanho="gg" />
       </div>
       <div role="group" aria-label="Forma de pagamento" className="grid grid-cols-2 gap-2">
         {FORMAS_BALCAO.map(([f, rotulo]) => (
           <button key={f} type="button" aria-pressed={forma === f} onClick={() => setForma(f)}
-            className={`min-h-[52px] rounded border font-semibold ${forma === f ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}>
+            className={`min-h-14 rounded border font-semibold ${forma === f ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}>
             {rotulo}
           </button>
         ))}

@@ -8,7 +8,7 @@ const STATUS: Status[] = ['agendado', 'confirmado', 'em_atendimento', 'concluido
 
 function Bloco({ nome, children }: { nome: string; children: ReactNode }) {
   return (
-    <section className="flex min-w-0 flex-col gap-3 border-t border-linha pt-3">
+    <section className="flex min-w-0 flex-col gap-4 border-t border-linha pt-4">
       <h3 className="font-placa text-titulo font-semibold">{nome}</h3>
       {children}
     </section>
@@ -87,7 +87,7 @@ export default function Kit() {
       <Bloco nome="Folha">
         <Botao variante="secundario" onClick={() => setFolha(true)}>Abrir folha</Botao>
         <Folha aberta={folha} titulo="Novo horário" onFechar={() => setFolha(false)}>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <Campo rotulo="Cliente" />
             <Botao largo onClick={() => setFolha(false)}>Agendar</Botao>
           </div>

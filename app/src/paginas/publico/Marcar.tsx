@@ -100,7 +100,7 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
         )}
         <ul className="divide-y divide-linha border-y border-linha">
           {servicos.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 py-2">
+            <li key={s.id} className="flex items-center gap-4 py-2">
               <div className="min-w-0 flex-1">
                 <Caixinha
                   rotulo={`${s.nome} (${s.duracao_min} min)`}
@@ -112,7 +112,7 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
                   }}
                 />
               </div>
-              <span className="shrink-0 font-placa text-preco font-semibold">{formatarDinheiro(s.preco)}</span>
+              <span className="shrink-0 font-placa text-corpo font-semibold">{formatarDinheiro(s.preco)}</span>
             </li>
           ))}
         </ul>
@@ -141,8 +141,8 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
             {livres.dados.horarios.map((h) => (
               <li key={h}>
                 <button type="button" onClick={() => { setInicio(h); ir('voce'); }}
-                  className={`min-h-[48px] w-full rounded border font-placa text-hora font-semibold ${
-                    h === inicio ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}>
+                  className={`min-h-12 w-full rounded border font-placa text-titulo font-semibold ${
+                    h === inicio ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}>
                   {formatarHora(h, casa.fuso)}
                 </button>
               </li>
@@ -156,7 +156,7 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
     );
   }
 
-  const escolha = <p className="font-placa text-preco font-semibold text-azul-poste first-letter:uppercase">{quando(inicio, casa.fuso)}</p>;
+  const escolha = <p className="font-placa text-corpo font-semibold text-azul-poste first-letter:uppercase">{quando(inicio, casa.fuso)}</p>;
 
   if (passo === 'voce') {
     return (
@@ -179,12 +179,12 @@ export default function Marcar({ dados, onMarcado, onOcupado }: Props) {
       {escolha}
       <ul className="divide-y divide-linha border-y border-linha">
         {selecionados.map((s) => (
-          <li key={s.id} className="flex justify-between gap-3 py-2">
+          <li key={s.id} className="flex justify-between gap-4 py-2">
             <span>{s.nome}</span>
             <span className="font-semibold">{formatarDinheiro((barbeiro && excecao(s.id, barbeiro)?.preco) || s.preco)}</span>
           </li>
         ))}
-        <li className="flex justify-between gap-3 py-2 font-placa text-preco font-semibold">
+        <li className="flex justify-between gap-4 py-2 font-placa text-corpo font-semibold">
           <span>Total</span>
           <span>{formatarDinheiro(total)}</span>
         </li>

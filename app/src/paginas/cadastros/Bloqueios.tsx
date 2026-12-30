@@ -55,17 +55,17 @@ function FormBloqueio({ barbeariaId, barbeiroId, fuso, onSalvo }: {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Caixinha rotulo="Dia inteiro" checked={inteiro} onChange={(e) => setInteiro(e.target.checked)} />
       {inteiro ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <CampoData type="date" rotulo="Dia" min={hoje} value={data} onChange={(e) => setData(e.target.value)} />
           <CampoData type="date" rotulo="Até (opcional)" min={data} value={ate} onChange={(e) => setAte(e.target.value)} />
         </div>
       ) : (
         <>
           <CampoData type="date" rotulo="Dia" min={hoje} value={data} onChange={(e) => setData(e.target.value)} />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             <CampoData type="time" rotulo="Das" value={de} onChange={(e) => setDe(e.target.value)} />
             <CampoData type="time" rotulo="Até as" value={fim} onChange={(e) => setFim(e.target.value)} />
           </div>
@@ -97,7 +97,7 @@ export default function Bloqueios({ barbeariaId, barbeiroId, fuso }: { barbearia
   const lista = bloqueios.dados?.filter((b) => b.barbeiro_id === barbeiroId);
 
   return (
-    <section aria-labelledby="titulo-bloqueios" className="flex flex-col gap-3 border-t border-linha pt-4">
+    <section aria-labelledby="titulo-bloqueios" className="flex flex-col gap-4 border-t border-linha pt-4">
       <h2 id="titulo-bloqueios" className="font-placa text-titulo font-semibold">
         Folgas e bloqueios
       </h2>
@@ -122,7 +122,7 @@ export default function Bloqueios({ barbeariaId, barbeiroId, fuso }: { barbearia
                 }
               />
               {confirmar === b.id && (
-                <div className="flex flex-wrap items-center gap-3 pb-3">
+                <div className="flex flex-wrap items-center gap-4 pb-4">
                   <Botao variante="perigo" carregando={excluir.executando} onClick={() => void excluir.executar(b.id)}>
                     {excluir.executando ? 'Excluindo…' : 'Confirmar exclusão'}
                   </Botao>

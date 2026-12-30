@@ -43,8 +43,8 @@ export default function TiraDias({ selecionado, onSelecionar, inicio, quantidade
             onClick={() => onSelecionar(dia)}
             aria-pressed={marcado}
             aria-label={`${completo.format(dia)}${ehHoje ? ', hoje' : ''}`}
-            className={`flex min-h-[60px] min-w-[50px] flex-1 flex-col items-center justify-center rounded ${
-              marcado ? 'bg-placa text-sobre-placa' : 'text-tinta'
+            className={`flex min-h-16 min-w-12 flex-1 flex-col items-center justify-center rounded ${
+              marcado ? 'bg-escolhido text-sobre-escolhido' : 'text-tinta'
             }`}
           >
             <span className={`text-apoio ${marcado ? '' : ehHoje ? 'font-semibold text-azul-poste' : 'text-aco-forte'}`}>

@@ -7,7 +7,7 @@ export const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'
 export function Secao({ titulo, acao, children }: { titulo: string; acao?: ReactNode; children: ReactNode }) {
   return (
     <section aria-label={titulo}>
-      <div className="flex min-h-[44px] items-end justify-between gap-3 border-b-2 border-tinta pb-1">
+      <div className="flex min-h-12 items-end justify-between gap-4 border-b-2 border-tinta pb-1">
         <h3 className="font-semibold">{titulo}</h3>
         {acao}
       </div>
@@ -17,7 +17,7 @@ export function Secao({ titulo, acao, children }: { titulo: string; acao?: React
 }
 
 export const Falta = ({ children }: { children: ReactNode }) => (
-  <p className="border-b border-linha py-3 text-aco-forte">{children}</p>
+  <p className="border-b border-linha py-4 text-aco-forte">{children}</p>
 );
 
 export function Numero({ rotulo, valor, onValor, tipo = 'number', ajuda }: {

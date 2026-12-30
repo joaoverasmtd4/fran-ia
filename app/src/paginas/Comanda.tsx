@@ -26,6 +26,7 @@ import { useUnidadeAtual } from '../lib/unidade';
 import AdicionarItem from './comanda/AdicionarItem';
 import Ajustes from './comanda/Ajustes';
 import BilheteAberto from './comanda/BilheteAberto';
+import { SO_ETAPA_1 } from '../lib/etapas';
 import PromocoesComanda from './comanda/PromocoesComanda';
 import Concluido from './comanda/Concluido';
 import { hora, reais, rotuloForma } from './comanda/dados';
@@ -74,7 +75,7 @@ function Tela({ id }: { id: string }) {
   if (!detalhe.dados) {
     if (detalhe.erro) {
       return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <Aviso tipo="erro" onTentar={detalhe.recarregar}>{detalhe.erro}</Aviso>
           <Botao variante="texto" para="/comandas">Voltar às comandas</Botao>
         </div>
@@ -145,7 +146,7 @@ function Tela({ id }: { id: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {detalhe.carregando && <ListraPoste andando rotulo="Atualizando a comanda" />}
       {detalhe.erro && <Aviso tipo="erro" onTentar={detalhe.recarregar}>{detalhe.erro}</Aviso>}
       {barbeiros.erro && <Aviso tipo="erro" onTentar={barbeiros.recarregar}>{barbeiros.erro}</Aviso>}
@@ -162,7 +163,7 @@ function Tela({ id }: { id: string }) {
         </Aviso>
       )}
 
-      {status === 'aberta' && (
+      {!SO_ETAPA_1 && status === 'aberta' && (
         <PromocoesComanda
           comandaId={id}
           clienteId={comanda.cliente_id}
@@ -215,7 +216,7 @@ function Tela({ id }: { id: string }) {
           {pagamentos.length > 0 && (
             <ul className="border-t border-dashed border-aco pt-2">
               {pagamentos.map((p) => (
-                <li key={p.id} className="flex justify-between gap-3 py-0.5">
+                <li key={p.id} className="flex justify-between gap-4 py-1">
                   <span>Pago: {rotuloForma(p.forma)}</span>
                   <Dinheiro valor={paraCentavos(p.valor) / 100} tamanho="p" />
                 </li>
@@ -274,7 +275,7 @@ function Tela({ id }: { id: string }) {
           comandaId={id}
           total={paraCentavos(comanda.total)}
           cashback={cashback}
-          clienteId={comanda.cliente_id}
+          clienteId={SO_ETAPA_1 ? null : comanda.cliente_id}
           onOcupado={setOcupadoFechando}
           onFalha={detalhe.recarregar}
           onFechada={(f) => {
@@ -286,7 +287,7 @@ function Tela({ id }: { id: string }) {
       </Folha>
 
       <Folha aberta={remover !== null} titulo="Remover item" onFechar={() => !remocao.executando && setRemover(null)}>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <p>Tirar "{remover?.nome}" desta comanda?</p>
           {remocao.erro && <Aviso tipo="erro">{remocao.erro}</Aviso>}
           <Botao variante="perigo" largo carregando={remocao.executando} onClick={() => void confirmarRemocao()}>
@@ -297,7 +298,7 @@ function Tela({ id }: { id: string }) {
       </Folha>
 
       <Folha aberta={folha === 'cancelar'} titulo="Cancelar comanda" onFechar={() => !cancelamento.executando && fechar()}>
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <p>A comanda {comanda.numero} será cancelada e não poderá receber pagamento.</p>
           {cancelamento.erro && <Aviso tipo="erro">{cancelamento.erro}</Aviso>}
           <Botao variante="perigo" largo carregando={cancelamento.executando} onClick={() => void confirmarCancelamento()}>
@@ -308,7 +309,7 @@ function Tela({ id }: { id: string }) {
       </Folha>
 
       <Folha aberta={folha === 'reabrir'} titulo="Reabrir comanda" onFechar={() => !reabertura.executando && fechar()}>
-        <form onSubmit={confirmarReabertura} className="flex flex-col gap-3">
+        <form onSubmit={confirmarReabertura} className="flex flex-col gap-4">
           <p>Os pagamentos serão apagados e o estoque volta.</p>
           <Campo rotulo="Motivo" required value={motivo} onChange={(e) => setMotivo(e.target.value)} />
           {reabertura.erro && <Aviso tipo="erro">{reabertura.erro}</Aviso>}

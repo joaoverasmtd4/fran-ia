@@ -41,7 +41,7 @@ export default function ClientesClube({ mov, gestor, onPedido, onMudou }: {
             {mov.saldos.map((s) => (
               <li key={s.id}>
                 <Linha titulo={s.cliente?.nome ?? 'Cliente'} apoio={`${s.pacote?.nome ?? ''}, vence ${dataBr(s.expira_em)}`}
-                  valor={<span className="font-placa text-preco">{s.saldo} de {s.pacote?.qtd}</span>} />
+                  valor={<span className="font-placa text-corpo">{s.saldo} de {s.pacote?.qtd}</span>} />
               </li>
             ))}
           </ul>
@@ -68,7 +68,7 @@ export default function ClientesClube({ mov, gestor, onPedido, onMudou }: {
 
       <Folha aberta={aberta !== null} titulo="Assinatura" onFechar={() => !mudar.executando && setAberta(null)}>
         {aberta && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <p><strong>{aberta.cliente?.nome}</strong>, {aberta.plano?.nome}: {SITUACAO[aberta.status]}</p>
             <Botao largo disabled={mudar.executando} onClick={() => {
               const a = aberta;

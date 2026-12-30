@@ -46,7 +46,7 @@ export default function PromocoesComanda({ comandaId, clienteId, total, chave, o
   }
   const ocupado = acao.executando || consulta.carregando;
   const linha = (chaveLinha: string, nome: string, apoio: string, botao: string, fazer: (() => Promise<void>) | null) => (
-    <li key={chaveLinha} className="flex items-center justify-between gap-3 py-2">
+    <li key={chaveLinha} className="flex items-center justify-between gap-4 py-2">
       <span className="min-w-0">
         <span className="block break-words font-semibold">{nome}</span>
         <span className="block text-apoio text-aco-forte">{apoio}</span>
@@ -57,7 +57,7 @@ export default function PromocoesComanda({ comandaId, clienteId, total, chave, o
 
   return (
     <section aria-label="Promoções do cliente" className="border-y border-linha py-2">
-      <h2 className="font-placa text-preco font-semibold">Promoções e prêmios</h2>
+      <h2 className="font-placa text-corpo font-semibold">Promoções e prêmios</h2>
       {ocupado && <ListraPoste andando rotulo="Conferindo promoções" />}
       {acao.erro && <Aviso tipo="erro">{acao.erro}</Aviso>}
       {consulta.erro && <Aviso tipo="erro" onTentar={consulta.recarregar}>{consulta.erro}</Aviso>}
@@ -87,7 +87,7 @@ export default function PromocoesComanda({ comandaId, clienteId, total, chave, o
         <div className="mt-2 border-t border-dashed border-aco pt-2">
           <p><strong>Cashback do cliente: {formatarDinheiro(saldo / 100)}</strong></p>
           {escolhido > 0 ? (
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-4">
               <p className="text-verde-caixa">{formatarDinheiro(escolhido / 100)} entram como pagamento ao fechar.</p>
               <Botao variante="texto" onClick={() => onCashback(0)}>Não usar</Botao>
             </div>

@@ -69,7 +69,7 @@ const Campo = forwardRef(function Campo(props: Props, ref: Ref<HTMLInputElement>
     const { tipo: _tipo, valor, onValor, ...input } = resto;
     controle = (
       <div className="relative">
-        <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 font-placa text-preco text-aco-forte">
+        <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 font-placa text-corpo text-aco-forte">
           R$
         </span>
         <input
@@ -77,7 +77,7 @@ const Campo = forwardRef(function Campo(props: Props, ref: Ref<HTMLInputElement>
           {...comum}
           type="text"
           inputMode="numeric"
-          className={`${comum.className} pl-11 text-right font-placa !text-preco`}
+          className={`${comum.className} pl-12 text-right font-placa !text-corpo`}
           value={valor === null ? '' : formatoDinheiro.format(valor)}
           placeholder="0,00"
           onChange={(e) => {

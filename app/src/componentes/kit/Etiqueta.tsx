@@ -18,7 +18,7 @@ const ESTILOS: Record<Status, { rotulo: string; classe: string }> = {
 export default function Etiqueta({ status }: { status: Status }) {
   const { rotulo, classe } = ESTILOS[status];
   return (
-    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-sm border px-1.5 text-apoio font-medium leading-5 ${classe}`}>
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-sm border px-2 text-apoio font-medium leading-5 ${classe}`}>
       {rotulo}
     </span>
   );

@@ -63,7 +63,7 @@ function Painel({ barbeariaId, papel, fuso, ehGestor }: { barbeariaId: string; p
       )}
       {ehGestor && <Recuperado barbeariaId={barbeariaId} />}
 
-      <section aria-label="Vagas em aberto" className="flex flex-col gap-3">
+      <section aria-label="Vagas em aberto" className="flex flex-col gap-4">
         <Titulo>Buscas em andamento</Titulo>
         {buscas.erro && <Aviso tipo="erro" onTentar={buscas.recarregar}>{buscas.erro}</Aviso>}
         {responder.erro && <Aviso tipo="erro">{responder.erro}</Aviso>}
@@ -155,8 +155,8 @@ function Vaga({ busca, fuso, ocupado, podeSempre, aoResponder }: {
 }) {
   const ondas = [...new Set(busca.tapa_furo_convites.map((c) => c.onda))].sort();
   return (
-    <article className="flex flex-col gap-2 border-b border-linha pb-3">
-      <h3 className="font-placa text-hora font-semibold">{quandoFoi(busca.inicio, fuso)}</h3>
+    <article className="flex flex-col gap-2 border-b border-linha pb-4">
+      <h3 className="font-placa text-titulo font-semibold">{quandoFoi(busca.inicio, fuso)}</h3>
       <p className="text-aco-forte">Vaga com {busca.barbeiros?.nome ?? 'um barbeiro'}</p>
       {busca.status === 'aguardando' ? (
         <>
@@ -182,7 +182,7 @@ function Vaga({ busca, fuso, ocupado, podeSempre, aoResponder }: {
               <p className="text-apoio font-semibold text-aco-forte">Onda {o}</p>
               <ul className="divide-y divide-linha">
                 {busca.tapa_furo_convites.filter((c) => c.onda === o).map((c) => (
-                  <li key={c.id} className="flex justify-between gap-3 py-2">
+                  <li key={c.id} className="flex justify-between gap-4 py-2">
                     <span className="min-w-0 break-words">{c.clientes?.nome ?? 'Cliente'}</span>
                     <span className="shrink-0 text-apoio text-aco-forte">{situacao(c)}</span>
                   </li>
@@ -219,7 +219,7 @@ function Recuperado({ barbeariaId }: { barbeariaId: string }) {
             <Dinheiro valor={soma('estimado')} tamanho="g" />
           </div>
           {linhas.map((l) => (
-            <p key={l.origem} className="flex justify-between gap-3 border-t border-linha py-1 text-apoio">
+            <p key={l.origem} className="flex justify-between gap-4 border-t border-linha py-1 text-apoio">
               <span>{ORIGENS[l.origem] ?? l.origem}</span>
               <span>
                 <Dinheiro valor={Number(l.confirmado)} tamanho="p" tom="verde" /> confirmado
@@ -235,7 +235,7 @@ function Recuperado({ barbeariaId }: { barbeariaId: string }) {
 function RegrasDoEncaixe({ barbeariaId, aoGravar }: { barbeariaId: string; aoGravar: () => void }) {
   const regras = useConsulta(() => buscarRegras(barbeariaId), [barbeariaId]);
   return (
-    <section aria-label="Regras" className="flex flex-col gap-3">
+    <section aria-label="Regras" className="flex flex-col gap-4">
       <Titulo>Regras do tapa-furo</Titulo>
       {regras.erro && <Aviso tipo="erro" onTentar={regras.recarregar}>{regras.erro}</Aviso>}
       {regras.dados ? (
@@ -267,7 +267,7 @@ function FormRegras({ barbeariaId, inicial, aoGravar }: { barbeariaId: string; i
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Caixinha rotulo="Tapa-furo ligado" checked={ligado} onChange={(e) => { setLigado(e.target.checked); setGravado(false); }} />
       <Caixinha rotulo="Tentar sozinha, sem perguntar" checked={sozinha} disabled={!ligado} onChange={(e) => { setSozinha(e.target.checked); setGravado(false); }} />
       <Campo

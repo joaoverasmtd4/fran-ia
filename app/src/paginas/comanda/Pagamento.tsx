@@ -78,16 +78,16 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <dl>
-        <div className="flex justify-between gap-3 text-aco-forte">
+        <div className="flex justify-between gap-4 text-aco-forte">
           <dt>Total da comanda</dt>
           <dd>
             <Dinheiro valor={total / 100} tamanho="p" />
           </dd>
         </div>
-        <div className="mt-1 flex items-end justify-between gap-3 border-t border-dashed border-aco pt-2">
-          <dt className="pb-1 font-placa text-titulo font-semibold">Falta</dt>
+        <div className="mt-1 flex items-end justify-between gap-4 border-t border-dashed border-aco pt-2">
+          <dt className="pb-2 font-semibold">Falta</dt>
           <dd aria-live="polite">
             <Dinheiro valor={falta / 100} tamanho="gg" tom={falta === 0 ? 'verde' : 'tinta'} />
           </dd>
@@ -97,7 +97,7 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
       {lancados.length > 0 && (
         <ul className="divide-y divide-linha border-y border-linha">
           {lancados.map((l, i) => (
-            <li key={i} className="flex items-center justify-between gap-3 py-1">
+            <li key={i} className="flex items-center justify-between gap-4 py-1">
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{rotuloLancamento(l)}</span>
                 {l.troco > 0 && (
@@ -129,7 +129,7 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
                   setForma(f);
                   setRecebido(null);
                 }}
-                className={`min-h-[52px] rounded border font-semibold ${forma === f ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}
+                className={`min-h-14 rounded border font-semibold ${forma === f ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}
               >
                 {ROTULO_FORMA[f]}
               </button>
@@ -147,9 +147,9 @@ export default function Pagamento({ comandaId, total, onFechada, onFalha, onOcup
             <>
               <Campo tipo="dinheiro" rotulo="Recebido (para o troco)" erro={erroRecebido} valor={recebido} onValor={setRecebido} />
               {troco > 0 && (
-                <div role="status" className="flex items-end justify-between gap-3">
+                <div role="status" className="flex items-end justify-between gap-4">
                   <span className="pb-1 font-placa text-titulo font-semibold">Troco</span>
-                  <Dinheiro valor={troco / 100} tamanho="gg" tom="verde" />
+                  <Dinheiro valor={troco / 100} tamanho="g" tom="verde" />
                 </div>
               )}
             </>

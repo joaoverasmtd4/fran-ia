@@ -76,7 +76,7 @@ export default function ServicosComuns({ barbeariaId, onComecar, onFim }: {
   }
 
   return (
-    <form onSubmit={(e) => void enviar(e)} noValidate className="flex flex-col gap-3">
+    <form onSubmit={(e) => void enviar(e)} noValidate className="flex flex-col gap-4">
       <div>
         <h2 className="font-placa text-titulo font-semibold">Começar com os serviços comuns</h2>
         <p className="mt-1 text-aco-forte">Marque o que a barbearia faz e digite o seu preço.</p>
@@ -86,7 +86,7 @@ export default function ServicosComuns({ barbeariaId, onComecar, onFim }: {
           <li key={i.nome} className="py-1">
             <Caixinha rotulo={<span className="font-semibold">{i.nome}</span>} checked={i.marcado} disabled={criando || feitos.current.has(i.nome)} onChange={(e) => mudar(i.nome, { marcado: e.target.checked })} />
             {i.marcado && (
-              <div className="grid grid-cols-2 gap-3 pb-3 pl-9">
+              <div className="grid grid-cols-2 gap-4 pb-4 pl-8">
                 <CampoCentavos rotulo="Preço" centavos={i.preco} onCentavos={(preco) => mudar(i.nome, { preco })} erro={tentou && i.preco === null ? 'Digite o preço.' : null} disabled={criando} />
                 <Campo rotulo="Duração (min)" inputMode="numeric" value={i.duracao} onChange={(e) => mudar(i.nome, { duracao: e.target.value })} erro={tentou && !lerDuracao(i.duracao) ? ERRO_DURACAO : null} disabled={criando} />
               </div>

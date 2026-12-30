@@ -65,7 +65,7 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
           {ativos.length > 0 && tabela(ativos)}
           {inativos.length > 0 && (
             <section aria-labelledby="titulo-desativados">
-              <h2 id="titulo-desativados" className="mb-1 font-placa text-preco font-semibold text-aco-forte">
+              <h2 id="titulo-desativados" className="mb-1 font-placa text-corpo font-semibold text-aco-forte">
                 Desativados
               </h2>
               {tabela(inativos)}

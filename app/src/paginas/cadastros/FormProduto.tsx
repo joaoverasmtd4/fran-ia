@@ -67,10 +67,10 @@ export default function FormProduto({ barbeariaId, produto, onSalvo }: {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} erro={tentou && !nome.trim() ? 'Escreva o nome do produto.' : null} disabled={ocupado} />
       <Selecao rotulo="Categoria" opcoes={CATEGORIAS} value={categoria} onChange={(e) => setCategoria(e.target.value)} disabled={ocupado} />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <CampoCentavos rotulo="Preço" centavos={preco} onCentavos={setPreco} erro={tentou && preco === null ? 'Digite o preço.' : null} disabled={ocupado} />
         <CampoCentavos rotulo="Custo (opcional)" centavos={custo} onCentavos={setCusto} disabled={ocupado} />
         <Campo rotulo="Estoque" inputMode="numeric" value={estoque} onChange={(e) => setEstoque(e.target.value)} erro={tentou && qtd === undefined ? 'Use um número inteiro.' : null} disabled={ocupado} />

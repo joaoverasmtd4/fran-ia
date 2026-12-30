@@ -21,10 +21,10 @@ export default function Detalhe({ promocao, resumo, nomes, onEditar, onMudou }: 
   const emDinheiro = promocao.regra.gatilho.tipo === 'valor_gasto';
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="border-l-4 border-azul-poste pl-3">{frase(promocao.regra, nomes)}</p>
+    <div className="flex flex-col gap-4">
+      <p className="border-l-4 border-azul-poste pl-4">{frase(promocao.regra, nomes)}</p>
       {resumo && (
-        <dl className="grid grid-cols-2 gap-x-3 border-y border-linha py-2">
+        <dl className="grid grid-cols-2 gap-x-4 border-y border-linha py-2">
           {([
             ['Participantes', resumo.participantes],
             ['Prêmios dados', resumo.premios_dados],
@@ -36,7 +36,7 @@ export default function Detalhe({ promocao, resumo, nomes, onEditar, onMudou }: 
           ] as [string, string | number][])
             .filter(([r]) => (promocao.regra.premio.tipo === 'cashback' ? !['Usados', 'A usar', 'Desconto dado'].includes(r) : r !== 'Cashback gerado'))
             .map(([r, v]) => (
-            <div key={r} className="py-1"><dt className="text-apoio text-aco-forte">{r}</dt><dd className="font-placa text-preco font-semibold">{v}</dd></div>
+            <div key={r} className="py-1"><dt className="text-apoio text-aco-forte">{r}</dt><dd className="font-placa text-corpo font-semibold">{v}</dd></div>
           ))}
         </dl>
       )}
@@ -44,11 +44,11 @@ export default function Detalhe({ promocao, resumo, nomes, onEditar, onMudou }: 
       {detalhe.erro && <Aviso tipo="erro" onTentar={detalhe.recarregar}>{detalhe.erro}</Aviso>}
       {d && d.progresso.length > 0 && n !== undefined && (emDinheiro || n > 1) && (
         <section>
-          <h3 className="font-placa text-preco font-semibold">Progresso</h3>
+          <h3 className="font-placa text-corpo font-semibold">Progresso</h3>
           <ul className="divide-y divide-linha">
             {d.progresso.map((x, i) => (
               <li key={i} className="py-2">
-                <div className="flex justify-between gap-3">
+                <div className="flex justify-between gap-4">
                   <span className="min-w-0 break-words">{x.cliente?.nome}</span>
                   <span className="shrink-0 font-semibold">{emDinheiro ? `${formatarDinheiro(Number(x.contador))} de ${formatarDinheiro(n)}` : `${Number(x.contador)} de ${n}`}</span>
                 </div>
@@ -60,10 +60,10 @@ export default function Detalhe({ promocao, resumo, nomes, onEditar, onMudou }: 
       )}
       {d && (d.premios.length > 0 || d.cashback.length > 0) && (
         <section>
-          <h3 className="font-placa text-preco font-semibold">Prêmios</h3>
+          <h3 className="font-placa text-corpo font-semibold">Prêmios</h3>
           <ul className="divide-y divide-linha">
             {d.premios.map((x) => (
-              <li key={x.id} className="flex justify-between gap-3 py-2">
+              <li key={x.id} className="flex justify-between gap-4 py-2">
                 <span className="min-w-0 break-words">{x.cliente?.nome}
                   {x.status === 'disponivel' && x.expira_em && <span className="block text-apoio text-aco-forte">vence em {dia(x.expira_em)}</span>}
                 </span>
@@ -71,7 +71,7 @@ export default function Detalhe({ promocao, resumo, nomes, onEditar, onMudou }: 
               </li>
             ))}
             {d.cashback.map((x) => (
-              <li key={x.id} className="flex justify-between gap-3 py-2">
+              <li key={x.id} className="flex justify-between gap-4 py-2">
                 <span className="min-w-0 break-words">{x.cliente?.nome}
                   {x.expira_em && <span className="block text-apoio text-aco-forte">vence em {dia(x.expira_em)}</span>}
                 </span>

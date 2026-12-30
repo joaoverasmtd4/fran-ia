@@ -105,7 +105,7 @@ export default function BeneficiosCliente({ comandaId, clienteId, falta, usados,
     <section aria-label="Benefícios do cliente" className="flex flex-col gap-2 border-y border-linha py-2">
       <h3 className="font-semibold">O cliente já tem</h3>
       {usados.map((u, i) => (
-        <div key={i} className="flex items-center justify-between gap-3">
+        <div key={i} className="flex items-center justify-between gap-4">
           <span className="min-w-0 flex-1 break-words font-semibold">{u.rotulo}</span>
           <Dinheiro valor={u.centavos / 100} />
           <Botao variante="texto" onClick={() => onMudar(usados.filter((_, j) => j !== i))}>Tirar</Botao>
@@ -130,7 +130,7 @@ export default function BeneficiosCliente({ comandaId, clienteId, falta, usados,
       </ul>
       {falta > 0 && (
         <details>
-          <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-azul-poste">Usar vale-presente</summary>
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-azul-poste">Usar vale-presente</summary>
           <div className="flex flex-col gap-2 pt-1">
             <Campo rotulo="Código do vale" autoComplete="off" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
             <Campo tipo="dinheiro" rotulo="Quanto usar" ajuda="Em branco, usa o que der." valor={valorVale} onValor={setValorVale} />

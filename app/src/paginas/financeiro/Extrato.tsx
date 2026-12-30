@@ -43,19 +43,19 @@ export default function Extrato({ barbeariaId, barbeiroId, fuso }: { barbeariaId
             ) : (
               <ul className="divide-y divide-linha">
                 {e.vales.map((v) => (
-                  <li key={v.id} className="flex items-center justify-between gap-3 py-2">
+                  <li key={v.id} className="flex items-center justify-between gap-4 py-2">
                     <span className="min-w-0 break-words">
                       {v.motivo || 'Vale'}
                       <span className="block text-apoio text-aco-forte">
                         {dia(v.data)} · {v.descontado ? 'descontado' : STATUS[v.status] ?? v.status}
                       </span>
                     </span>
-                    <span className="shrink-0 font-placa text-preco font-semibold">{formatarDinheiro(Number(v.valor))}</span>
+                    <span className="shrink-0 font-placa text-corpo font-semibold">{formatarDinheiro(Number(v.valor))}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <Botao variante="secundario" largo className="mt-3" onClick={() => setPedindo(true)}>
+            <Botao variante="secundario" largo className="mt-4" onClick={() => setPedindo(true)}>
               Pedir vale
             </Botao>
           </section>

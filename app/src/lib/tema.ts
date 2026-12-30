@@ -22,7 +22,16 @@ export function salvarTema(tema: Tema): void {
   }
 }
 
+// Só enfeite: a luz ambiente acompanha a hora (manhã mais clara, noite mais quente).
+function aplicarLuz(): void {
+  const h = new Date().getHours();
+  document.documentElement.dataset.luz = h >= 5 && h < 12 ? 'manha' : h >= 12 && h < 18 ? 'tarde' : 'noite';
+}
+
+document.addEventListener('visibilitychange', aplicarLuz);
+
 export function aplicarClasseTema(tema: Tema): void {
+  aplicarLuz();
   document.documentElement.classList.toggle('escuro', tema === 'escuro');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', COR_BARRA[tema]);
 }

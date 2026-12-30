@@ -38,7 +38,7 @@ export default function Ajustes({ comandaId, subtotal, desconto, descontoPct, go
   }
 
   return (
-    <form onSubmit={salvar} className="flex flex-col gap-3">
+    <form onSubmit={salvar} className="flex flex-col gap-4">
       <div role="group" aria-label="Tipo de desconto" className="grid grid-cols-2 gap-2">
         {(['valor', 'pct'] as const).map((m) => (
           <button
@@ -46,7 +46,7 @@ export default function Ajustes({ comandaId, subtotal, desconto, descontoPct, go
             type="button"
             aria-pressed={modo === m}
             onClick={() => setModo(m)}
-            className={`min-h-[44px] rounded border font-semibold ${modo === m ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}
+            className={`min-h-12 rounded border font-semibold ${modo === m ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}
           >
             {m === 'valor' ? 'Desconto em R$' : 'Desconto em %'}
           </button>

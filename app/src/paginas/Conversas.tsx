@@ -44,7 +44,7 @@ function Lista({ barbeariaId, fuso }: { barbeariaId: string; fuso: string }) {
 
   if (aberta && conversas.dados) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <Botao variante="texto" className="self-start" onClick={() => setBusca({})}>Voltar para as conversas</Botao>
         {conversa ? (
           <Fio key={conversa.id} conversa={conversa} fuso={fuso} aoMudar={conversas.recarregar} />
@@ -63,7 +63,7 @@ function Lista({ barbeariaId, fuso }: { barbeariaId: string; fuso: string }) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Filtro">
         {FILTROS.map((f) => (
           <button
@@ -71,7 +71,7 @@ function Lista({ barbeariaId, fuso }: { barbeariaId: string; fuso: string }) {
             type="button"
             aria-pressed={filtro === f.id}
             onClick={() => setFiltro(f.id)}
-            className={`min-h-[44px] shrink-0 rounded-full border px-4 text-apoio font-semibold ${filtro === f.id ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}
+            className={`min-h-12 shrink-0 rounded-full border px-4 text-apoio font-semibold ${filtro === f.id ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}
           >
             {f.rotulo}
             {f.id === 'voce' && lista.some((c) => c.aguardando) ? ` (${lista.filter((c) => c.aguardando).length})` : ''}

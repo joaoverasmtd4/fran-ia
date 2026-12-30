@@ -38,7 +38,7 @@ export function usePeriodo(fuso: string) {
   const valido = Boolean(periodo.inicio && periodo.fim && periodo.inicio <= periodo.fim);
 
   const seletor = (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div role="group" aria-label="Período" className="flex flex-wrap gap-2">
         {OPCOES.map(([chave, rotulo]) => (
           <button
@@ -46,14 +46,14 @@ export function usePeriodo(fuso: string) {
             type="button"
             aria-pressed={modo === chave}
             onClick={() => setModo(chave)}
-            className={`min-h-[44px] rounded border px-3 font-semibold ${modo === chave ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'}`}
+            className={`min-h-12 rounded border px-4 font-semibold ${modo === chave ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'}`}
           >
             {rotulo}
           </button>
         ))}
       </div>
       {modo === 'outro' && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-4">
           <CampoData rotulo="De" valor={livre.inicio} onValor={(inicio) => setLivre({ ...livre, inicio })} />
           <CampoData rotulo="Até" valor={livre.fim} onValor={(fim) => setLivre({ ...livre, fim })} />
         </div>
@@ -66,7 +66,7 @@ export function usePeriodo(fuso: string) {
 
 export function Conta({ rotulo, valor, total = false }: { rotulo: string; valor: number; total?: boolean }) {
   return (
-    <div className={`flex items-center justify-between gap-3 py-1.5 ${total ? 'border-t-2 border-tinta font-semibold' : ''}`}>
+    <div className={`flex items-center justify-between gap-4 py-2 ${total ? 'border-t-2 border-tinta font-semibold' : ''}`}>
       <dt className="min-w-0">{rotulo}</dt>
       <dd>
         <Dinheiro valor={Number(valor)} tamanho={total ? 'g' : 'm'} tom={Number(valor) < 0 ? 'vermelho' : 'tinta'} />
@@ -82,7 +82,7 @@ export function Itens({ itens, fuso }: { itens: ItemAcerto[]; fuso: string }) {
   return (
     <ul className="divide-y divide-linha">
       {itens.map((i, n) => (
-        <li key={n} className="flex items-center justify-between gap-3 py-2">
+        <li key={n} className="flex items-center justify-between gap-4 py-2">
           <span className="min-w-0">
             <span className="block break-words">{i.descricao ?? TIPOS[i.tipo] ?? i.tipo}</span>
             <span className="block text-apoio text-aco-forte">

@@ -46,7 +46,7 @@ export default function Despesas({ barbeariaId, fuso, inicio, fim, onMudou }: Pr
         <ul className="divide-y divide-linha border-b border-linha">
           {lista.dados.map((d) => (
             <li key={d.id} className="py-2">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p className="break-words font-semibold">{d.descricao || nomeCategoria(d.categoria)}</p>
                   <p className="text-apoio text-aco-forte">
@@ -56,9 +56,9 @@ export default function Despesas({ barbeariaId, fuso, inicio, fim, onMudou }: Pr
                 </div>
                 <Dinheiro valor={Number(d.valor)} />
               </div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-4">
                 {d.pago_em ? (
-                  <span className="flex min-h-[44px] items-center font-semibold text-verde-caixa">Paga</span>
+                  <span className="flex min-h-12 items-center font-semibold text-verde-caixa">Paga</span>
                 ) : (
                   <Botao variante="secundario" carregando={pagar.executando && pagando === d.id} onClick={() => void pagar.executar(d.id)}>
                     Marcar paga
@@ -82,7 +82,7 @@ export default function Despesas({ barbeariaId, fuso, inicio, fim, onMudou }: Pr
 
       <Folha aberta={cancelando !== null} titulo="Cancelar despesa" onFechar={() => setCancelando(null)}>
         {cancelando && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <p>
               {cancelando.descricao || nomeCategoria(cancelando.categoria)}, {dia(cancelando.data)}. Ela sai da conta do lucro.
             </p>
@@ -121,7 +121,7 @@ function NovaDespesa({ barbeariaId, fuso, onPronto }: { barbeariaId: string; fus
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Selecao rotulo="Categoria" vazio="Escolha" opcoes={CATEGORIAS.map(([v, r]) => ({ valor: v, rotulo: r }))} value={categoria} onChange={(e) => setCategoria(e.target.value)} />
       <Campo tipo="dinheiro" rotulo="Valor" valor={valor} onValor={setValor} />
       <CampoData rotulo="Vencimento" valor={data} onValor={setData} />

@@ -116,7 +116,7 @@ export default function Clientes() {
 
       <Folha aberta={aberta} titulo="Novo cliente" onFechar={() => !criar.executando && setAberta(false)}>
         {barbeariaId && (
-          <form onSubmit={salvar} noValidate className="flex flex-col gap-3">
+          <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
             <CamposCliente barbeariaId={barbeariaId} valor={form} onValor={setForm} erroNome={erroNome} />
             {criar.erro && <Aviso tipo="erro">{traduzirErro(criar.erro)}</Aviso>}
             <Botao type="submit" largo carregando={criar.executando}>

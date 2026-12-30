@@ -46,9 +46,9 @@ function Form({ p, barbeariaId, gestor }: { p: Politica; barbeariaId: string; ge
     void salvar.executar();
   }
   return (
-    <form noValidate onSubmit={enviar} onChange={() => setSalvo(false)} className="flex flex-col gap-3">
+    <form noValidate onSubmit={enviar} onChange={() => setSalvo(false)} className="flex flex-col gap-4">
       {!gestor && <Aviso>Só dono e gerente mudam as regras.</Aviso>}
-      <fieldset disabled={!gestor} className="flex min-w-0 flex-col gap-3">
+      <fieldset disabled={!gestor} className="flex min-w-0 flex-col gap-4">
         <Selecao rotulo="Pedir sinal" value={quando} onChange={(e) => setQuando(e.target.value)} opcoes={[
           { valor: 'nunca', rotulo: 'Nunca' }, { valor: 'sempre', rotulo: 'Sempre' }, { valor: 'novo', rotulo: 'Só de cliente novo' },
           { valor: 'lista_negra', rotulo: 'Só de quem está na lista negra' }, { valor: 'pico', rotulo: 'Só em horário de pico' },

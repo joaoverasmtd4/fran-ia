@@ -100,11 +100,19 @@ export default function Aberto({ caixa, fuso, onFechado, onRecarregar }: Props) 
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="font-placa text-titulo font-semibold">Aberto desde {desde}</h2>
+        <h2 className="font-semibold">Aberto desde {desde}</h2>
         <p className="text-aco-forte">
           Troco inicial: <Dinheiro valor={Number(caixa.valor_inicial)} tamanho="p" />
         </p>
       </div>
+
+      {t && (
+        <div className="bloco-placa rounded p-4">
+          <p>Dinheiro esperado na gaveta</p>
+          <Dinheiro valor={esperado / 100} tamanho="gg" className="!text-sobre-placa" />
+          <p className="text-apoio">Troco + dinheiro recebido + suprimento − sangria</p>
+        </div>
+      )}
 
       {falha && (
         <Aviso tipo="erro" onTentar={() => { totais.recarregar(); movimentos.recarregar(); }}>
@@ -145,7 +153,7 @@ export default function Aberto({ caixa, fuso, onFechado, onRecarregar }: Props) 
                 ))}
               </ul>
             ) : (
-              <p className="border-b border-linha py-3 text-aco-forte">Nenhuma retirada ou reforço neste caixa.</p>
+              <p className="border-b border-linha py-4 text-aco-forte">Nenhuma retirada ou reforço neste caixa.</p>
             )}
             <div className="mt-2 grid grid-cols-2 gap-2">
               <Botao variante="secundario" className="!px-2" onClick={() => abrirMovimento('sangria')}>
@@ -157,12 +165,6 @@ export default function Aberto({ caixa, fuso, onFechado, onRecarregar }: Props) 
             </div>
           </section>
 
-          <div className="bg-placa p-4 text-sobre-placa">
-            <p className="opacity-80">Dinheiro esperado na gaveta</p>
-            <Dinheiro valor={esperado / 100} tamanho="gg" className="!text-sobre-placa" />
-            <p className="text-apoio opacity-80">Troco + dinheiro recebido + suprimento − sangria</p>
-          </div>
-
           <Botao largo onClick={abrirFechamento}>
             Fechar caixa
           </Botao>
@@ -170,7 +172,7 @@ export default function Aberto({ caixa, fuso, onFechado, onRecarregar }: Props) 
       )}
 
       <Folha aberta={tipo !== null} titulo={tipo === 'suprimento' ? 'Suprimento' : 'Sangria'} onFechar={() => !movimentar.executando && setTipo(null)}>
-        <form onSubmit={lancar} noValidate className="flex flex-col gap-3">
+        <form onSubmit={lancar} noValidate className="flex flex-col gap-4">
           <p className="text-aco-forte">{tipo === 'suprimento' ? 'Dinheiro que entra na gaveta sem ser venda.' : 'Dinheiro que sai da gaveta.'}</p>
           <Campo tipo="dinheiro" rotulo="Valor" valor={valor} onValor={setValor} erro={erroCampo.valor} />
           <Campo rotulo="Motivo" value={motivo} erro={erroCampo.motivo} autoComplete="off" onChange={(e) => setMotivo(e.target.value)} />
@@ -185,7 +187,7 @@ export default function Aberto({ caixa, fuso, onFechado, onRecarregar }: Props) 
         {fechando === 'contar' ? (
           <form
             noValidate
-            className="flex flex-col gap-3"
+            className="flex flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               if (contado !== null && t && !totais.carregando) setFechando('conferir');
@@ -198,7 +200,7 @@ export default function Aberto({ caixa, fuso, onFechado, onRecarregar }: Props) 
             </Botao>
           </form>
         ) : fechando === 'conferir' && t && contado !== null ? (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <div className="divide-y divide-linha border-y border-linha">
               <Linha titulo="Esperado" valor={<Dinheiro valor={esperado / 100} />} />
               <Linha titulo="Contado" valor={<Dinheiro valor={contado} />} />

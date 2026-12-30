@@ -55,8 +55,8 @@ export default function GradeHorarios({ livres, dia, hoje, fuso, escolhido, onDi
                 type="button"
                 aria-pressed={escolhido === ms}
                 onClick={() => onHora(ms)}
-                className={`min-h-[48px] w-full rounded border font-placa text-preco font-semibold ${
-                  escolhido === ms ? 'border-placa bg-placa text-sobre-placa' : 'border-aco bg-branco'
+                className={`min-h-12 w-full rounded border font-placa text-titulo font-semibold ${
+                  escolhido === ms ? 'border-escolhido bg-escolhido text-sobre-escolhido' : 'border-aco bg-branco'
                 }`}
               >
                 {hora(ms, fuso)}

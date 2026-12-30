@@ -1,3 +1,4 @@
+import { SO_ETAPA_1 } from './lib/etapas';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProvedorSessao } from './lib/sessao';
 import { ProvedorBarbearia } from './lib/barbearia';
@@ -43,7 +44,7 @@ export default function App() {
         <ProvedorBarbearia>
           <Routes>
             <Route path="/vitrine" element={<Vitrine />} />
-            <Route path="/b/:slug" element={<AgendarPublico />} />
+            {!SO_ETAPA_1 && <Route path="/b/:slug" element={<AgendarPublico />} />}
             <Route path="/entrar" element={<Entrar />} />
             <Route path="/criar-conta" element={<CriarConta />} />
             <Route path="/convite/:token" element={<Convite />} />
@@ -67,17 +68,21 @@ export default function App() {
                   <Route path="mais/servicos" element={<Servicos />} />
                   <Route path="mais/produtos" element={<Produtos />} />
                   <Route path="mais/horarios" element={<Horarios />} />
-                  <Route path="mais/financeiro" element={<Financeiro />} />
-                  <Route path="mais/comissoes" element={<Comissoes />} />
-                  <Route path="mais/metas" element={<Metas />} />
-                  <Route path="mais/promocoes" element={<Promocoes />} />
-                  <Route path="mais/mentor" element={<Mentor />} />
-                  <Route path="mais/whatsapp" element={<WhatsApp />} />
-                  <Route path="mais/conversas" element={<Conversas />} />
-                  <Route path="mais/tapa-furo" element={<TapaFuro />} />
-                  <Route path="mais/clube" element={<Clube />} />
-                  <Route path="mais/fila" element={<Fila />} />
-                  <Route path="mais/link" element={<LinkPublico />} />
+                  {!SO_ETAPA_1 && (
+                    <>
+                      <Route path="mais/financeiro" element={<Financeiro />} />
+                      <Route path="mais/comissoes" element={<Comissoes />} />
+                      <Route path="mais/metas" element={<Metas />} />
+                      <Route path="mais/promocoes" element={<Promocoes />} />
+                      <Route path="mais/mentor" element={<Mentor />} />
+                      <Route path="mais/whatsapp" element={<WhatsApp />} />
+                      <Route path="mais/conversas" element={<Conversas />} />
+                      <Route path="mais/tapa-furo" element={<TapaFuro />} />
+                      <Route path="mais/clube" element={<Clube />} />
+                      <Route path="mais/fila" element={<Fila />} />
+                      <Route path="mais/link" element={<LinkPublico />} />
+                    </>
+                  )}
                 </Route>
               </Route>
             </Route>

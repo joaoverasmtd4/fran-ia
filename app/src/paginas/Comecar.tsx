@@ -97,7 +97,7 @@ export default function Comecar() {
   const textoBotao = enviando ? 'Criando…' : erro && passos ? 'Tentar de novo' : 'Criar barbearia';
 
   return (
-    <TelaEntrada titulo="Vamos montar sua barbearia">
+    <TelaEntrada longo titulo="Vamos montar sua barbearia">
       <form onSubmit={enviar} className="flex flex-col gap-4">
         <Campo
           rotulo="Nome da barbearia"
@@ -108,7 +108,7 @@ export default function Comecar() {
           onChange={(e) => setNome(e.target.value)}
           disabled={enviando}
         />
-        <div className="grid grid-cols-[1fr_7rem] gap-3">
+        <div className="grid grid-cols-[1fr_7rem] gap-4">
           <Campo rotulo="Cidade" id="cidade" name="cidade" value={cidade} onChange={(e) => setCidade(e.target.value)} disabled={enviando} />
           <Selecao
             rotulo="UF"

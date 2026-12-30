@@ -104,9 +104,9 @@ export default function Fio({ conversa, fuso, aoMudar }: { conversa: Conversa; f
       {!fio.dados ? (
         !fio.erro && <Carregando texto="Carregando as mensagens…" />
       ) : (
-        <ol aria-label="Mensagens" className="flex flex-col gap-2 border-t border-linha pt-3">
+        <ol aria-label="Mensagens" className="flex flex-col gap-2 border-t border-linha pt-4">
           {fio.dados.mensagens.map((m) => (
-            <li key={m.id} className={`max-w-[85%] rounded px-3 py-2 ${balao(m.autor)}`}>
+            <li key={m.id} className={`max-w-[85%] rounded px-4 py-2 ${balao(m.autor)}`}>
               <span className="block text-apoio font-semibold">
                 {nomes[m.autor] ?? m.autor} <span className="font-normal">{formatarHora(m.criado_em, fuso)}</span>
               </span>
@@ -116,7 +116,7 @@ export default function Fio({ conversa, fuso, aoMudar }: { conversa: Conversa; f
             </li>
           ))}
           {fio.dados.fila.map((f) => (
-            <li key={f.id} className="max-w-[85%] self-end rounded border border-dashed border-aco px-3 py-2">
+            <li key={f.id} className="max-w-[85%] self-end rounded border border-dashed border-aco px-4 py-2">
               <span className="block text-apoio font-semibold text-aco-forte">
                 {f.status === 'falhou' ? 'Equipe: não foi enviada' : f.status === 'cancelado' ? 'Equipe: cancelada' : 'Equipe: na fila de envio'}
               </span>
@@ -158,7 +158,7 @@ export default function Fio({ conversa, fuso, aoMudar }: { conversa: Conversa; f
 
       <Folha aberta={confirmar} titulo="Contato pessoal?" onFechar={() => setConfirmar(false)}>
         <p>A Fran deixa de responder e de mandar mensagens para este contato. A conversa pode sair da lista de quem não é o dono do número.</p>
-        <div className="mt-3 flex flex-col gap-2">
+        <div className="mt-4 flex flex-col gap-2">
           <Botao largo carregando={mudar.executando} onClick={() => mudar.executar(() => marcarPessoal(conversa.id, true))}>Marcar como pessoal</Botao>
           <Botao largo variante="secundario" onClick={() => setConfirmar(false)}>Cancelar</Botao>
         </div>

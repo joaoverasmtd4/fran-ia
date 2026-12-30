@@ -86,7 +86,7 @@ function CaixaDaUnidade({ unidadeId, fuso }: { unidadeId: string; fuso: string }
               </div>
             </section>
           )}
-          <form onSubmit={abrirCaixa} noValidate className="flex flex-col gap-3">
+          <form onSubmit={abrirCaixa} noValidate className="flex flex-col gap-4">
             <div>
               <h2 className="font-placa text-titulo font-semibold">Caixa fechado</h2>
               <p className="text-aco-forte">Abra para as vendas de hoje entrarem na conta.</p>
@@ -109,7 +109,7 @@ function CaixaDaUnidade({ unidadeId, fuso }: { unidadeId: string; fuso: string }
         ) : !ultimos.dados ? (
           <Carregando texto="Carregando…" />
         ) : fechados.length === 0 ? (
-          <p className="border-b border-linha py-3 text-aco-forte">Nenhum caixa fechado ainda. O primeiro aparece aqui.</p>
+          <p className="border-b border-linha py-4 text-aco-forte">Nenhum caixa fechado ainda. O primeiro aparece aqui.</p>
         ) : (
           <ul className="divide-y divide-linha border-b border-linha">
             {fechados.map((c) => {
@@ -125,7 +125,7 @@ function CaixaDaUnidade({ unidadeId, fuso }: { unidadeId: string; fuso: string }
                     aria-expanded={gravado ? expandido === c.id : undefined}
                   />
                   {expandido === c.id && gravado && (
-                    <div className="border-l-4 border-linha pl-3">
+                    <div className="border-l-4 border-linha pl-4">
                       <Resumo resumo={gravado} />
                     </div>
                   )}

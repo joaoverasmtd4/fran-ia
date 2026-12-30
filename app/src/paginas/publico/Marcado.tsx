@@ -33,7 +33,7 @@ export default function Marcado({ dados, codigo, novo, onMudou, onOutro }: Props
         <p className={`mt-2 font-placa text-titulo font-semibold first-letter:uppercase ${h.status === 'cancelado' ? 'line-through' : 'text-azul-poste'}`}>
           {quando(h.inicio, barbearia.fuso)}
         </p>
-        <dl className="mt-3 divide-y divide-linha border-y border-linha">
+        <dl className="mt-4 divide-y divide-linha border-y border-linha">
           {[
             ['Serviço', h.servicos.join(' + ')],
             ['Barbeiro', h.barbeiro],
@@ -55,7 +55,7 @@ export default function Marcado({ dados, codigo, novo, onMudou, onOutro }: Props
           </Botao>
           <section>
             <p className="text-corpo">Guarde o link abaixo. É só com ele que dá para ver ou cancelar este horário.</p>
-            <p className="mt-2 break-all rounded border border-linha bg-branco p-3 text-apoio">{link}</p>
+            <p className="mt-2 break-all rounded border border-linha bg-branco p-4 text-apoio">{link}</p>
             <Botao variante="secundario" largo className="mt-2" onClick={async () => setCopiado(await copiar(link))}>
               {copiado ? 'Link copiado' : 'Copiar meu link'}
             </Botao>
@@ -69,7 +69,7 @@ export default function Marcado({ dados, codigo, novo, onMudou, onOutro }: Props
       {!vivo && <Botao largo onClick={onOutro}>Marcar outro horário</Botao>}
 
       <Folha aberta={confirmando} titulo="Cancelar o horário?" onFechar={() => setConfirmando(false)}>
-        <div className="space-y-3">
+        <div className="space-y-4">
           <p className="first-letter:uppercase">{quando(h.inicio, barbearia.fuso)}</p>
           {cancelar.erro && <Aviso tipo="erro">{cancelar.erro}</Aviso>}
           <Botao variante="perigo" largo carregando={cancelar.executando} onClick={() => cancelar.executar()}>

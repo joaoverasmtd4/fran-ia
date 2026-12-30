@@ -16,10 +16,10 @@ const BARRAS = {
 
 export default function Aviso({ tipo = 'informacao', children, onTentar }: Props) {
   return (
-    <div role={tipo === 'erro' ? 'alert' : 'status'} className={`border-l-4 bg-branco py-3 pl-3 pr-3 text-corpo ${BARRAS[tipo]}`}>
+    <div role={tipo === 'erro' ? 'alert' : 'status'} className={`border-l-4 bg-branco py-4 pl-4 pr-4 text-corpo ${BARRAS[tipo]}`}>
       <div>{children}</div>
       {onTentar && (
-        <Botao variante="secundario" onClick={onTentar} className="mt-3">
+        <Botao variante="secundario" onClick={onTentar} className="mt-4">
           Tentar de novo
         </Botao>
       )}

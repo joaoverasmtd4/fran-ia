@@ -15,7 +15,7 @@ type ConvitePendente = Pick<
 >;
 
 const DIAS_CONVITE = 7;
-const ESTILO_SECAO = 'flex flex-col gap-3 border-t border-linha pt-4 first:border-t-0 first:pt-0';
+const ESTILO_SECAO = 'flex flex-col gap-4 border-t border-linha pt-4 first:border-t-0 first:pt-0';
 const ESTILO_TITULO = 'font-placa text-titulo font-semibold';
 
 function dataCurta(iso: string): string {
@@ -278,7 +278,7 @@ export default function Equipe() {
           </ul>
         )}
 
-        <form onSubmit={adicionarBarbeiro} className="flex flex-col gap-3 pt-2">
+        <form onSubmit={adicionarBarbeiro} className="flex flex-col gap-4 pt-2">
           <h3 className="font-semibold">Novo barbeiro</h3>
           <Campo
             rotulo="Nome"
@@ -332,7 +332,7 @@ export default function Equipe() {
                     }
                   />
                   {emConfirmacao && (
-                    <div className="flex flex-col gap-2 pb-3">
+                    <div className="flex flex-col gap-2 pb-4">
                       <p>Remover este acesso da equipe?</p>
                       <Botao variante="perigo" largo onClick={() => void removerAcesso(m.id)} carregando={removendo === m.id}>
                         {removendo === m.id ? 'Removendo…' : 'Confirmar remoção'}
@@ -354,7 +354,7 @@ export default function Equipe() {
         <h2 id="titulo-convidar" className={ESTILO_TITULO}>
           Convidar
         </h2>
-        <form onSubmit={gerarConvite} className="flex flex-col gap-3">
+        <form onSubmit={gerarConvite} className="flex flex-col gap-4">
           <Selecao
             rotulo="Papel"
             id="papel-convite"
@@ -389,7 +389,7 @@ export default function Equipe() {
         </form>
 
         {linkGerado && (
-          <div className="flex flex-col gap-3 border-l-4 border-azul-poste bg-branco p-3">
+          <div className="flex flex-col gap-4 border-l-4 border-azul-poste bg-branco p-4">
             <Campo
               ref={campoLinkRef}
               rotulo="Link do convite"

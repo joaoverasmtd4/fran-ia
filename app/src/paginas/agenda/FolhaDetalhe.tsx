@@ -74,9 +74,9 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
   const aberto = status === 'agendado' || status === 'confirmado';
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-4">
           <p className="min-w-0 break-words font-placa text-titulo font-semibold">{nome}</p>
           <Etiqueta status={status} />
         </div>
@@ -89,12 +89,12 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
 
       <ul className="divide-y divide-linha border-y border-linha">
         {item.itens.map((i) => (
-          <li key={i.id} className="flex justify-between gap-3 py-2">
+          <li key={i.id} className="flex justify-between gap-4 py-2">
             <span className="min-w-0 break-words">{i.servico?.nome ?? 'Serviço'}</span>
             <span className="shrink-0">{formatarDinheiro(Number(i.preco))}</span>
           </li>
         ))}
-        <li className="flex items-baseline justify-between gap-3 py-2">
+        <li className="flex items-baseline justify-between gap-4 py-2">
           <span className="font-semibold">Valor</span>
           <span className="font-placa text-titulo font-semibold">{formatarDinheiro(Number(item.valor_previsto ?? 0))}</span>
         </li>
@@ -128,7 +128,7 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
       )}
 
       {modo === 'cancelar' && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <p className="font-semibold">Cancelar o horário de {nome}?</p>
           <Campo rotulo="Motivo (opcional)" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
           <Botao variante="perigo" largo carregando={acao.executando} onClick={() => void fazer('cancelar')}>
@@ -185,7 +185,7 @@ function Remarcar({
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <h3 className="font-semibold">Remarcar para quando?</h3>
       {!soBarbeiro && (
         <Selecao
@@ -216,7 +216,7 @@ function Remarcar({
         }}
       />
       {recado && <Aviso tipo="erro">{recado}</Aviso>}
-      <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 bg-branco px-4 py-2">
+      <div className="vidro vidro-rodape sticky bottom-0 -mx-4 flex flex-col gap-2 px-4 py-2 sm:-mx-6 sm:px-6">
         {remarcar.executando && <ListraPoste andando rotulo="Remarcando" />}
         <Botao largo disabled={inicio === null} carregando={remarcar.executando} onClick={() => void salvar()}>
           {remarcar.executando ? 'Remarcando…' : inicio === null ? 'Escolha um horário' : `Remarcar para ${hora(inicio, fuso)}`}

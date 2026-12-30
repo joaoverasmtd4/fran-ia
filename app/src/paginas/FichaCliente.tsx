@@ -17,7 +17,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-const SEM_ITENS = 'border-b border-linha py-3 text-aco-forte';
+const SEM_ITENS = 'border-b border-linha py-4 text-aco-forte';
 
 export default function FichaCliente() {
   const { id = null } = useParams();
@@ -46,7 +46,7 @@ export default function FichaCliente() {
   const dados = ficha.dados && ficha.dados.cliente.id === id ? ficha.dados : null;
   if (!dados) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {voltar}
         {ficha.erro ? (
           <Aviso tipo="erro" onTentar={ficha.recarregar}>
@@ -123,7 +123,7 @@ export default function FichaCliente() {
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {voltar}
       {ficha.carregando && <ListraPoste andando rotulo="Atualizando a ficha" />}
       {ficha.erro && (
@@ -133,13 +133,16 @@ export default function FichaCliente() {
       )}
 
       <div className="flex flex-col gap-2">
-        <h2 className="break-words font-placa text-titulo font-semibold">{c.nome}</h2>
+        <h2 className="break-words font-placa text-numero font-semibold">{c.nome}</h2>
+        <p className="font-semibold">
+          {c.ultimo_atendimento_em ? `Última visita em ${formatarData(c.ultimo_atendimento_em, fuso)}` : 'Ainda sem visita'}
+        </p>
         {c.lista_negra && <p className="font-semibold text-vermelho-poste">Na lista negra</p>}
         {c.telefone ? (
           <>
-            <p className="text-preco font-semibold">{formatarTelefone(c.telefone)}</p>
+            <p>{formatarTelefone(c.telefone)}</p>
             <div className="grid grid-cols-2 gap-2">
-              <a href={`tel:+${c.telefone}`} className="inline-flex min-h-[44px] items-center justify-center rounded bg-azul-poste font-semibold text-sobre-acao">
+              <a href={`tel:+${c.telefone}`} className="inline-flex min-h-12 items-center justify-center rounded bg-azul-poste font-semibold text-sobre-acao">
                 Ligar
               </a>
               <Botao variante="secundario" href={`https://wa.me/${c.telefone}`}>
@@ -153,16 +156,15 @@ export default function FichaCliente() {
         {c.nascimento && <p className="text-aco-forte">Nascimento: {c.nascimento.split('-').reverse().join('/')}</p>}
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-linha py-3">
+      <dl className="grid grid-cols-3 gap-4 border-y border-linha py-4">
         {[
           ['Total gasto', <Dinheiro key="g" valor={Number(c.total_gasto)} tamanho="g" tom="verde" />],
           ['Visitas', c.total_atendimentos],
-          ['Última visita', c.ultimo_atendimento_em ? formatarData(c.ultimo_atendimento_em, fuso) : 'Nenhuma'],
           ['Faltas', c.faltas],
         ].map(([rotulo, valor]) => (
           <div key={rotulo as string}>
             <dt className="text-apoio text-aco-forte">{rotulo}</dt>
-            <dd className="font-placa text-titulo font-semibold">{valor}</dd>
+            <dd className="break-words font-placa text-titulo font-semibold">{valor}</dd>
           </div>
         ))}
       </dl>
@@ -220,7 +222,7 @@ export default function FichaCliente() {
 
       <Folha aberta={editando} titulo="Editar cadastro" onFechar={() => !salvar.executando && setEditando(false)}>
         {barbeariaId && (
-          <form onSubmit={gravar} noValidate className="flex flex-col gap-3">
+          <form onSubmit={gravar} noValidate className="flex flex-col gap-4">
             <CamposCliente barbeariaId={barbeariaId} valor={form} onValor={setForm} erroNome={erroNome} />
             {salvar.erro && <Aviso tipo="erro">{traduzirErro(salvar.erro)}</Aviso>}
             <Botao type="submit" largo carregando={salvar.executando}>

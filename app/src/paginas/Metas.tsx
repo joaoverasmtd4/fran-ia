@@ -61,7 +61,7 @@ function Lista({ barbeariaId, fuso, gestor }: { barbeariaId: string; fuso: strin
             const pct = Math.min(100, Math.floor((atual * 100) / alvo));
             const titulo = `${nomeQuem(p.barbeiro_id)}: ${nomeTipo(p.tipo, meta?.servico_id ?? null)}`;
             return (
-              <li key={p.meta_id} className="py-3">
+              <li key={p.meta_id} className="py-4">
                 <h2 className="break-words font-semibold">{titulo}</h2>
                 <p className="text-apoio text-aco-forte">
                   {dia(p.inicio)} a {dia(p.fim)}
@@ -157,7 +157,7 @@ function FormMeta({ barbeariaId, hoje, barbeiros, servicos, onPronto }: { barbea
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Selecao rotulo="Meta de quem" opcoes={[{ valor: '', rotulo: 'Barbearia toda' }, ...barbeiros]} value={quem} onChange={(e) => setQuem(e.target.value)} />
       <Selecao rotulo="Tipo" opcoes={TIPOS.map(([v, r]) => ({ valor: v, rotulo: r }))} value={tipo} onChange={(e) => setTipo(e.target.value)} />
       {tipo === 'servico' && <Selecao rotulo="Serviço" vazio="Escolha" opcoes={servicos} value={servico} onChange={(e) => setServico(e.target.value)} />}
@@ -166,7 +166,7 @@ function FormMeta({ barbeariaId, hoje, barbeiros, servicos, onPronto }: { barbea
       ) : (
         <Campo rotulo="Alvo (quantidade)" inputMode="numeric" value={unidades} onChange={(e) => setUnidades(e.target.value.replace(/\D/g, ''))} />
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <CampoData rotulo="De" valor={inicio} onValor={setInicio} />
         <CampoData rotulo="Até" valor={fim} onValor={setFim} />
       </div>

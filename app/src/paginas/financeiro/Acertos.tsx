@@ -66,7 +66,7 @@ export default function Acertos({ barbeariaId, fuso }: { barbeariaId: string; fu
         ) : !fechados.dados ? (
           <Carregando texto="Carregando…" />
         ) : fechados.dados.length === 0 ? (
-          <p className="py-3 text-aco-forte">Nenhum acerto pago ainda. O primeiro aparece aqui.</p>
+          <p className="py-4 text-aco-forte">Nenhum acerto pago ainda. O primeiro aparece aqui.</p>
         ) : (
           <Fechamentos lista={fechados.dados} fuso={fuso} nome={nome} />
         )}
@@ -81,7 +81,7 @@ export function Fechamentos({ lista, fuso, nome }: { lista: Fechamento[]; fuso: 
       {lista.map((f) => (
         <li key={f.id}>
           <details>
-            <summary className="flex min-h-[56px] cursor-pointer items-center justify-between gap-3 py-2">
+            <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-2">
               <span className="min-w-0">
                 <span className="block break-words font-semibold">
                   {nome ? nome(f.barbeiro_id) : `Acerto até ${dia(f.fim)}`}
@@ -92,7 +92,7 @@ export function Fechamentos({ lista, fuso, nome }: { lista: Fechamento[]; fuso: 
               </span>
               <Dinheiro valor={Number(f.liquido)} />
             </summary>
-            <dl className="border-l-4 border-linha pl-3">
+            <dl className="border-l-4 border-linha pl-4">
               <Conta rotulo="Comissão" valor={f.comissao} />
               <Conta rotulo="Gorjetas" valor={f.gorjetas} />
               {Number(f.salario) > 0 && <Conta rotulo="Salário" valor={f.salario} />}
@@ -154,7 +154,7 @@ function Cartao({ barbeiro, inicio, fim, fuso, versao, vales, onMudou, onPago }:
 
   return (
     <section aria-label={`Acerto de ${barbeiro.nome}`} className="border-t-2 border-tinta pt-2">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-4">
         <h2 className="min-w-0 break-words font-placa text-titulo font-semibold">{barbeiro.nome}</h2>
         {p && <Dinheiro valor={liquido} tamanho="g" tom={liquido < 0 ? 'vermelho' : 'tinta'} />}
       </div>
@@ -169,7 +169,7 @@ function Cartao({ barbeiro, inicio, fim, fuso, versao, vales, onMudou, onPago }:
             <>
               <Resumo previa={p} />
               <details>
-                <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-azul-poste">
+                <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-azul-poste">
                   Ver os itens ({p.itens.length})
                 </summary>
                 <Itens itens={p.itens} fuso={fuso} />
@@ -182,7 +182,7 @@ function Cartao({ barbeiro, inicio, fim, fuso, versao, vales, onMudou, onPago }:
             </p>
           )}
           {pendentes.map((v) => (
-            <div key={v.id} className="my-2 border-l-4 border-azul-poste pl-3">
+            <div key={v.id} className="my-2 border-l-4 border-azul-poste pl-4">
               <p className="break-words">
                 Pediu vale de <strong>{formatarDinheiro(Number(v.valor))}</strong>
                 {v.motivo ? `: ${v.motivo}` : ''}
@@ -213,7 +213,7 @@ function Cartao({ barbeiro, inicio, fim, fuso, versao, vales, onMudou, onPago }:
 
       <Folha aberta={confirmando !== null} titulo={`Pagar ${barbeiro.nome}`} onFechar={() => setConfirmando(null)}>
         {p && confirmando && (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <Resumo previa={p} />
             {liquido < 0 && (
               <p>

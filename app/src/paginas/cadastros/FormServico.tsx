@@ -56,9 +56,9 @@ export default function FormServico({ barbeariaId, servico, proximaOrdem, onSalv
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-3">
+    <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
       <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} erro={erroNome} disabled={ocupado} />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <Campo rotulo="Duração (min)" inputMode="numeric" value={duracao} onChange={(e) => setDuracao(e.target.value)} erro={erroDuracao} disabled={ocupado} />
         <CampoCentavos rotulo="Preço" centavos={preco} onCentavos={setPreco} erro={erroPreco} disabled={ocupado} />
       </div>

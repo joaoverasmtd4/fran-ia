@@ -39,7 +39,7 @@ function Pagina({ slug, inicial }: { slug: string; inicial: string | null }) {
       {consulta.erro && !horario && (
         <>
           <Aviso tipo="erro" onTentar={consulta.recarregar}>{consulta.erro}</Aviso>
-          {codigo && <button type="button" onClick={outro} className="min-h-[44px] text-azul-poste underline">Marcar um horário</button>}
+          {codigo && <button type="button" onClick={outro} className="min-h-12 text-azul-poste underline">Marcar um horário</button>}
         </>
       )}
       {horario && codigo ? (

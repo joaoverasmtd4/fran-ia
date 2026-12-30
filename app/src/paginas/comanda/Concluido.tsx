@@ -23,7 +23,7 @@ export default function Concluido({ fechamento, titulo, onVer }: { fechamento: F
       {fechamento.pagamentos.length > 0 ? (
         <ul className="divide-y divide-linha border-b border-linha">
           {fechamento.pagamentos.map((p, i) => (
-            <li key={i} className="flex items-baseline justify-between gap-3 py-2">
+            <li key={i} className="flex items-baseline justify-between gap-4 py-2">
               <span className="font-semibold">{rotuloLancamento(p)}</span>
               <Dinheiro valor={p.valor / 100} />
             </li>

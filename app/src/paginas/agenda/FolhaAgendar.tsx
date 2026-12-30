@@ -122,7 +122,7 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
 
   return (
     <div ref={topo}>
-      <div className="mb-3 flex min-h-[44px] items-center justify-between gap-3">
+      <div className="mb-4 flex min-h-12 items-center justify-between gap-4">
         <p className="text-apoio text-aco-forte">
           Passo {etapas.indexOf(etapa) + 1} de {etapas.length}
         </p>
@@ -153,7 +153,7 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
               const naoFaz = e?.faz === false;
               return (
                 <li key={s.id}>
-                  <label className={`flex min-h-[56px] items-center gap-3 py-2 ${naoFaz ? 'opacity-60' : ''}`}>
+                  <label className={`flex min-h-14 items-center gap-4 py-2 ${naoFaz ? 'opacity-60' : ''}`}>
                     <input
                       type="checkbox"
                       className="h-6 w-6 shrink-0 accent-azul-poste"
@@ -169,7 +169,7 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
                         {naoFaz ? `${barbeiro?.nome ?? 'O barbeiro'} não faz` : duracaoTexto(e?.duracao_min ?? s.duracao_min)}
                       </span>
                     </span>
-                    <span className="shrink-0 font-placa text-preco font-semibold">
+                    <span className="shrink-0 font-placa text-corpo font-semibold">
                       {formatarDinheiro(Number(e?.preco ?? s.preco))}
                     </span>
                   </label>
@@ -179,11 +179,11 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
           </ul>
           <Rodape>
             {escolhidos.length > 0 && (
-              <p className="mb-2 flex justify-between gap-3 font-semibold">
+              <p className="mb-2 flex justify-between gap-4 font-semibold">
                 <span>
                   {escolhidos.length} {escolhidos.length === 1 ? 'serviço' : 'serviços'}, {duracaoTexto(duracao)}
                 </span>
-                <span className="font-placa text-preco">{formatarDinheiro(total)}</span>
+                <span className="font-placa text-corpo">{formatarDinheiro(total)}</span>
               </p>
             )}
             <Botao largo disabled={escolhidos.length === 0} onClick={depoisDosServicos}>
@@ -267,7 +267,7 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
             <Item rotulo="Quando" valor={`${diaPorExtenso(dia)}, ${hora(inicio, fuso)}`} />
             <Item rotulo="Duração" valor={duracaoTexto(duracao)} />
           </dl>
-          <p className="mt-3 flex items-baseline justify-between gap-3">
+          <p className="mt-4 flex items-baseline justify-between gap-4">
             <span className="font-semibold">Valor</span>
             <span className="font-placa text-titulo font-semibold">{formatarDinheiro(total)}</span>
           </p>
@@ -290,12 +290,12 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
 }
 
 function Rodape({ children }: { children: ReactNode }) {
-  return <div className="sticky bottom-0 -mx-4 mt-3 bg-branco px-4 py-2">{children}</div>;
+  return <div className="vidro vidro-rodape sticky bottom-0 -mx-4 mt-4 px-4 py-2 sm:-mx-6 sm:px-6">{children}</div>;
 }
 
 function Item({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
-    <div className="flex justify-between gap-3 py-2">
+    <div className="flex justify-between gap-4 py-2">
       <dt className="text-aco-forte">{rotulo}</dt>
       <dd className="min-w-0 break-words text-right font-semibold first-letter:uppercase">{valor}</dd>
     </div>
@@ -331,7 +331,7 @@ function PassoCliente({ barbeariaId, onEscolher }: { barbeariaId: string; onEsco
 
   if (novo) {
     return (
-      <form onSubmit={(e) => void cadastrar(e)} className="flex flex-col gap-3">
+      <form onSubmit={(e) => void cadastrar(e)} className="flex flex-col gap-4">
         <h3 className="font-semibold">Cliente novo</h3>
         <Campo rotulo="Nome" required autoFocus value={nome} onChange={(e) => setNome(e.target.value)} />
         <Campo tipo="telefone" rotulo="Telefone" required placeholder="(47) 98888-7777" valor={telefone} onValor={setTelefone} />
@@ -348,7 +348,7 @@ function PassoCliente({ barbeariaId, onEscolher }: { barbeariaId: string; onEsco
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <Campo type="search" rotulo="Quem é o cliente?" placeholder="Nome ou telefone" value={texto} onChange={(e) => setTexto(e.target.value)} />
       {busca.carregando && <ListraPoste andando rotulo="Procurando" />}
       {busca.erro && <Aviso tipo="erro" onTentar={busca.recarregar}>{busca.erro}</Aviso>}

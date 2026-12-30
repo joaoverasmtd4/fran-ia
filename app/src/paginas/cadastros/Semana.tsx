@@ -73,18 +73,18 @@ export default function Semana({ barbeariaId, unidadeId, barbeiro, outros, inici
           const erro = erroDoDia(d);
           return (
             <div key={n} role="group" aria-label={NOMES_DIA[n]} className="py-2">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="font-placa text-preco font-semibold">{NOMES_DIA[n]}</h3>
+              <div className="flex items-center justify-between gap-4">
+                <h3 className="font-placa text-corpo font-semibold">{NOMES_DIA[n]}</h3>
                 <Caixinha rotulo={d.trabalha ? 'Trabalha' : 'Folga'} checked={d.trabalha} onChange={(e) => mudar(n, { trabalha: e.target.checked })} />
               </div>
               {d.trabalha && (
                 <div className="flex flex-col gap-2">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-4">
                     <CampoData type="time" rotulo="Início" value={d.inicio} onChange={(e) => mudar(n, { inicio: e.target.value })} />
                     <CampoData type="time" rotulo="Fim" value={d.fim} onChange={(e) => mudar(n, { fim: e.target.value })} />
                   </div>
                   {d.pausa && (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-4">
                       <CampoData type="time" rotulo="Pausa começa" value={d.pausaInicio} onChange={(e) => mudar(n, { pausaInicio: e.target.value })} />
                       <CampoData type="time" rotulo="Pausa termina" value={d.pausaFim} onChange={(e) => mudar(n, { pausaFim: e.target.value })} />
                     </div>
@@ -117,7 +117,7 @@ export default function Semana({ barbeariaId, unidadeId, barbeiro, outros, inici
       </Botao>
 
       {outros.length > 0 && (
-        <div className="flex flex-col gap-3 border-t border-linha pt-4">
+        <div className="flex flex-col gap-4 border-t border-linha pt-4">
           <Selecao
             rotulo="Copiar para outro barbeiro"
             vazio="Escolha o barbeiro"
@@ -130,7 +130,7 @@ export default function Semana({ barbeariaId, unidadeId, barbeiro, outros, inici
           {confirmando ? (
             <Aviso>
               <p>A semana de {nomeDestino} será trocada por esta que está na tela.</p>
-              <div className="mt-3 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-wrap gap-4">
                 <Botao carregando={copiar.executando} onClick={() => void copiar.executar()}>
                   {copiar.executando ? 'Copiando…' : 'Trocar a semana'}
                 </Botao>

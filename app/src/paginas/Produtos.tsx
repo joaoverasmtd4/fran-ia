@@ -12,9 +12,9 @@ function Estoque({ produto }: { produto: Produto }) {
     <span className="flex flex-wrap items-center gap-x-2">
       <span>{categoria}</span>
       {atual < 0 ? (
-        <span className="rounded-sm bg-vermelho-poste px-1.5 font-semibold text-sobre-acao">Estoque negativo: {atual}</span>
+        <span className="rounded-sm bg-vermelho-poste px-2 font-semibold text-sobre-acao">Estoque negativo: {atual}</span>
       ) : atual <= minimo ? (
-        <span className="rounded-sm bg-placa px-1.5 font-semibold text-sobre-placa">No mínimo: {atual}</span>
+        <span className="rounded-sm bg-escolhido px-2 font-semibold text-sobre-escolhido">No mínimo: {atual}</span>
       ) : (
         <span>Estoque: {atual}</span>
       )}
@@ -71,7 +71,7 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
           {ativos.length > 0 && tabela(ativos)}
           {inativos.length > 0 && (
             <section aria-labelledby="titulo-desativados">
-              <h2 id="titulo-desativados" className="mb-1 font-placa text-preco font-semibold text-aco-forte">
+              <h2 id="titulo-desativados" className="mb-1 font-placa text-corpo font-semibold text-aco-forte">
                 Desativados
               </h2>
               {tabela(inativos)}

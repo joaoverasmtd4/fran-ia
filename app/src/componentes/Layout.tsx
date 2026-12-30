@@ -39,7 +39,7 @@ export default function Layout() {
         </p>
       )}
 
-      <main className="mx-auto w-full max-w-conteudo flex-1 p-4 pb-28">
+      <main className="mx-auto w-full max-w-conteudo flex-1 p-4 pb-32 sm:px-6">
         <Outlet />
       </main>
 
