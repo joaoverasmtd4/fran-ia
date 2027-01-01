@@ -44,7 +44,7 @@ async function abrirBanco(avisar) {
 }
 
 const evo = {
-  criarInstancia: async () => {}, estado: async () => 'conectando', desconectar: async () => {}, apagarInstancia: async () => {}, ausente: async () => {},
+  criarInstancia: async () => {}, estado: async (i) => (String(i).startsWith('copia_') ? 'conectada' : 'conectando'), desconectar: async () => {}, apagarInstancia: async () => {}, ausente: async () => {},
   qrCode: async () => ({ base64: null, codigo: 'COPIA-DE-TESTE-SEM-WHATSAPP' }),
   enviarTexto: async (_i, tel, texto) => { console.info(`[copia] mensagem que sairia para ${tel}: ${texto}`); return 'copia-' + Math.random(); },
   baixarMidia: async () => { throw new Error('sem mídia na cópia'); },
