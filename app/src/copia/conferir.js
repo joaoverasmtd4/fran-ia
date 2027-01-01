@@ -23,6 +23,7 @@ try {
   const dia = (await um("select to_char(current_date + 9,'YYYY-MM-DD') d")).d;
   // ---- link
   const dados = await pub({ acao: 'dados' });
+  if (!dados.promocoes) diz(JSON.stringify(dados) + JSON.stringify(await sql('select * from logs_erro order by 1 desc limit 3').catch((e) => e.message)));
   ok(dados.promocoes?.length >= 4, `link conta as promoções: ${dados.promocoes?.map((p) => `${p.nome} (${p.como_funciona})`).join('; ')}`);
   for (let i = 0; i < 4; i++) {
     const h = (await pub({ acao: 'horarios', unidade: u, servicos: [corte], dia })).horarios[i * 2];
