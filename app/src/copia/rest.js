@@ -46,7 +46,7 @@ export function criarRest(rodar) {
     'cols',(select json_agg(a.attname order by k.o) from unnest(c.conkey) with ordinality k(n,o) join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.n),
     'refs',(select json_agg(a.attname order by k.o) from unnest(c.confkey) with ordinality k(n,o) join pg_attribute a on a.attrelid=c.confrelid and a.attnum=k.n))),'[]')::text from pg_constraint c where contype='f'`, interno)));
   const pegarFuncoes = async () => (funcoes ??= JSON.parse(await rodar(`select json_agg(json_build_object('nome',p.proname,'conjunto',p.proretset,'vazio',p.prorettype='void'::regtype,
-    'args',coalesce((select json_agg(json_build_object('n',p.proargnames[i],'t',format_type((coalesce(p.proallargtypes,p.proargtypes::oid[]))[i],null))) from generate_subscripts(p.proargnames,1) i where p.proargmodes is null or p.proargmodes[i] in ('i','b')),'[]'),'padrao',p.pronargdefaults))::text
+    'args',coalesce((select json_agg(json_build_object('n',p.proargnames[i],'t',format_type(coalesce(p.proallargtypes[i],p.proargtypes[i-1]),null))) from generate_subscripts(p.proargnames,1) i where p.proargmodes is null or p.proargmodes[i] in ('i','b')),'[]'),'padrao',p.pronargdefaults))::text
     from pg_proc p where p.pronamespace='public'::regnamespace`, interno)));
   let n = 0;
 

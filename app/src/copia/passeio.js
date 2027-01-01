@@ -1,7 +1,7 @@
 // Passeio: várias telas lado a lado, em tamanho de celular, com conferência automática.
 // /passeio?rotas=/,/clientes&l=380&a=900  (sem rotas: todas)
 const q = new URLSearchParams(location.search);
-const L = Number(q.get('l') ?? 380), A = Number(q.get('a') ?? 900), Z = Number(q.get('z') ?? 1);
+const L = Number(q.get('l') ?? 374), A = Number(q.get('a') ?? 900), Z = Number(q.get('z') ?? 1);
 const um = async (s) => (await window.copiaSql(s))[0]?.v;
 const [cliente, comanda, slug] = [await um('select id v from clientes order by nome limit 1'), await um("select id v from comandas where status='aberta' limit 1") ?? await um('select id v from comandas limit 1'), await um('select slug v from barbearias where exemplo limit 1')];
 const TODAS = ['/', '/clientes', `/clientes/${cliente}`, '/comandas', `/comandas/${comanda}`, '/caixa', '/mais', '/mais/meu-dia', '/mais/equipe', '/mais/servicos', '/mais/produtos', '/mais/horarios', '/mais/financeiro', '/mais/comissoes', '/mais/metas', '/mais/promocoes', '/mais/mentor', '/mais/whatsapp', '/mais/conversas', '/mais/tapa-furo', '/mais/clube', '/mais/fila', '/mais/link', `/b/${slug}`];
