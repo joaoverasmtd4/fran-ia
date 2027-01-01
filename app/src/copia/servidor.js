@@ -50,7 +50,7 @@ const evo = {
   baixarMidia: async () => { throw new Error('sem mídia na cópia'); },
 };
 const ia = {
-  completar: async (p) => ({ texto: p.uso === 'triagem' ? 'barbearia' : 'Esta é a cópia de teste: a IA de verdade só responde no app.', chamadas: [] }),
+  completar: async (p) => window.copiaIA?.(p) ?? ({ texto: p.uso === 'triagem' ? 'barbearia' : 'Esta é a cópia de teste: a IA de verdade só responde no app.', chamadas: [] }),
   transcrever: async () => '', descrever: async () => '',
 };
 
@@ -80,6 +80,7 @@ export async function ligar(avisar) {
     chaveResumo: 'copia', usuarioDoToken: async (t) => quemE(`Bearer ${t}`).usuario ?? null,
     bancoDoUsuario: (t) => bancoRest(URL_COPIA, t, (u, i) => window.fetch(u, i)),
   };
+  window.copiaDeps = deps;
   const funcoes = {
     'agendar-publico': (r) => publico(r, deps), aparelho: (r) => aparelho(r, deps), 'promo-ia': (r) => promoIa(r, deps),
     'whatsapp-conexao': (r) => conexao(r, deps), atendente: (r) => simular(r, deps),
