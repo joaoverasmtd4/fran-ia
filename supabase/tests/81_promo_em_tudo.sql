@@ -209,6 +209,10 @@ begin
       format('qualquer um, vez %s: mostrou %s, ficou %s', i, v, v_reg.promo_prevista));
   end loop;
   perform t.ok((select count(distinct barbeiro_id) = 2 from agendamentos where barbearia_id = t.id('A') and inicio >= t.em('09:00', t.dia() + 3)), 'passou pelos dois barbeiros');
+  -- cliente da casa de antes do app: não ganha primeira visita
+  update clientes set marcadores = '{"Cliente antigo"}' where nome = 'Novo 0' and barbearia_id = t.id('A');
+  v := srv_prever_preco(t.id('A'), t.id('uA'), (select id from clientes where nome = 'Novo 0' and barbearia_id = t.id('A')), t.id('b1'), array[t.id('corte')], t.em('15:00', t.dia() + 4));
+  perform t.ok(coalesce((v->>'desconto')::numeric, 0) = 0, 'cliente antigo sem primeira visita: ' || v::text);
   perform encerrar_promocao(p);
 end $$;
 set local role authenticated;

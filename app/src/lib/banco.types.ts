@@ -1561,6 +1561,7 @@ export type Database = {
           criado_em: string
           id: string
           instancia: string
+          jeito_de_falar: Json | null
           limite_proativo_dia: number
           modo_ia: string
           numero: string | null
@@ -1576,6 +1577,7 @@ export type Database = {
           criado_em?: string
           id?: string
           instancia: string
+          jeito_de_falar?: Json | null
           limite_proativo_dia?: number
           modo_ia?: string
           numero?: string | null
@@ -1590,6 +1592,7 @@ export type Database = {
           criado_em?: string
           id?: string
           instancia?: string
+          jeito_de_falar?: Json | null
           limite_proativo_dia?: number
           modo_ia?: string
           numero?: string | null
@@ -2545,6 +2548,89 @@ export type Database = {
           },
         ]
       }
+      leituras: {
+        Row: {
+          amostras: Json
+          barbearia_id: string
+          clientes_novos: number
+          concluida_em: string | null
+          conexao_id: string
+          criado_em: string
+          decisao: string | null
+          falhas: number
+          id: string
+          lidas: number
+          mensagens: number
+          oportunidades: number
+          origem: string
+          pessoais: number
+          rascunho: Json | null
+          recebida_em: string | null
+          sem_numero: number
+          status: string
+          total: number
+          trava_ate: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amostras?: Json
+          barbearia_id: string
+          clientes_novos?: number
+          concluida_em?: string | null
+          conexao_id: string
+          criado_em?: string
+          decisao?: string | null
+          falhas?: number
+          id?: string
+          lidas?: number
+          mensagens?: number
+          oportunidades?: number
+          origem: string
+          pessoais?: number
+          rascunho?: Json | null
+          recebida_em?: string | null
+          sem_numero?: number
+          status?: string
+          total?: number
+          trava_ate?: string | null
+        }
+        Update: {
+          amostras?: Json
+          barbearia_id?: string
+          clientes_novos?: number
+          concluida_em?: string | null
+          conexao_id?: string
+          criado_em?: string
+          decisao?: string | null
+          falhas?: number
+          id?: string
+          lidas?: number
+          mensagens?: number
+          oportunidades?: number
+          origem?: string
+          pessoais?: number
+          rascunho?: Json | null
+          recebida_em?: string | null
+          sem_numero?: number
+          status?: string
+          total?: number
+          trava_ate?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leituras_barbearia_id_conexao_id_fkey"
+            columns: ["barbearia_id", "conexao_id"]
+            referencedRelation: "conexoes_whatsapp"
+            referencedColumns: ["barbearia_id", "id"]
+          },
+          {
+            foreignKeyName: "leituras_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       link_codigos: {
         Row: {
           agendamento_id: string
@@ -3146,6 +3232,104 @@ export type Database = {
             columns: ["barbearia_id", "servico_id"]
             referencedRelation: "servicos"
             referencedColumns: ["barbearia_id", "id"]
+          },
+        ]
+      }
+      oportunidades: {
+        Row: {
+          agendamento_id: string | null
+          barbearia_id: string
+          cliente_id: string | null
+          conexao_id: string
+          conversa_em: string
+          criado_em: string
+          enviada_em: string | null
+          id: string
+          leitura_id: string | null
+          mensagem: string
+          motivo: string
+          nome: string | null
+          servico_id: string | null
+          status: string
+          telefone: string
+          tipo: string
+          unidade_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agendamento_id?: string | null
+          barbearia_id: string
+          cliente_id?: string | null
+          conexao_id: string
+          conversa_em: string
+          criado_em?: string
+          enviada_em?: string | null
+          id?: string
+          leitura_id?: string | null
+          mensagem: string
+          motivo: string
+          nome?: string | null
+          servico_id?: string | null
+          status?: string
+          telefone: string
+          tipo: string
+          unidade_id?: string | null
+        }
+        Update: {
+          agendamento_id?: string | null
+          barbearia_id?: string
+          cliente_id?: string | null
+          conexao_id?: string
+          conversa_em?: string
+          criado_em?: string
+          enviada_em?: string | null
+          id?: string
+          leitura_id?: string | null
+          mensagem?: string
+          motivo?: string
+          nome?: string | null
+          servico_id?: string | null
+          status?: string
+          telefone?: string
+          tipo?: string
+          unidade_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oportunidades_barbearia_id_agendamento_id_fkey"
+            columns: ["barbearia_id", "agendamento_id"]
+            referencedRelation: "agendamentos"
+            referencedColumns: ["barbearia_id", "id"]
+          },
+          {
+            foreignKeyName: "oportunidades_barbearia_id_cliente_id_fkey"
+            columns: ["barbearia_id", "cliente_id"]
+            referencedRelation: "clientes"
+            referencedColumns: ["barbearia_id", "id"]
+          },
+          {
+            foreignKeyName: "oportunidades_barbearia_id_conexao_id_fkey"
+            columns: ["barbearia_id", "conexao_id"]
+            referencedRelation: "conexoes_whatsapp"
+            referencedColumns: ["barbearia_id", "id"]
+          },
+          {
+            foreignKeyName: "oportunidades_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_barbearia_id_servico_id_fkey"
+            columns: ["barbearia_id", "servico_id"]
+            referencedRelation: "servicos"
+            referencedColumns: ["barbearia_id", "id"]
+          },
+          {
+            foreignKeyName: "oportunidades_leitura_id_fkey"
+            columns: ["leitura_id"]
+            referencedRelation: "leituras"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -4899,6 +5083,18 @@ export type Database = {
       encerrar_fila: {
         Args: { p_fila: string; p_status: string }
         Returns: undefined
+      }
+      jeito_esquecer: { Args: { p_conexao: string }; Returns: undefined }
+      leitura_cancelar: { Args: { p_leitura: string }; Returns: undefined }
+      leitura_decidir: {
+        Args: { p_aplicar: boolean; p_leitura: string }
+        Returns: undefined
+      }
+      leitura_pedir: { Args: { p_conexao: string }; Returns: string }
+      oportunidade_dispensar: { Args: { p_id: string }; Returns: undefined }
+      oportunidade_enviar: {
+        Args: { p_id: string; p_texto: string }
+        Returns: Json
       }
       encerrar_promocao: { Args: { p_promocao: string }; Returns: string }
       enfileirar_lembretes: { Args: { p_agora?: string }; Returns: number }

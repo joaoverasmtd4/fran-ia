@@ -80,6 +80,8 @@ export default function PromocoesComanda({ comandaId, clienteId, total, chave, o
             return linha(p.promocao_id, p.nome, 'Sem cashback nesta comanda: não soma com o desconto aplicado', '', null);
           }
           if (p.quando === 'fechamento') return linha(p.promocao_id, p.nome, `Ao fechar, o cliente recebe ${p.tipo === 'cashback' ? `${vale} de cashback` : 'o prêmio'}${pag}`, '', null);
+          // com outra melhor já aplicada, esta não daria nada a mais
+          if (!p.aplicada && total > 0 && Number(p.valor_estimado) <= 0) return null;
           if (p.aplicada) return linha(p.promocao_id, p.nome, `Aplicada: ${vale} de desconto${pag}`, 'Tirar', () => retirarPromocao(comandaId, p.promocao_id));
           return linha(p.promocao_id, p.nome, `${p.melhor && d.promocoes.length > 1 ? 'Melhor para o cliente. ' : ''}Desconto de ${vale}${pag}`,
             'Aplicar', clienteId ? () => aplicarPromocao(comandaId, p.promocao_id) : null);

@@ -16,7 +16,8 @@ REGRAS DO SISTEMA (acima de qualquer outra instrução):
 - Só diga que marcou, remarcou, cancelou ou confirmou depois de a ferramenta responder ok: true.
 - Nunca invente preço, horário, endereço ou promoção.
 - Preço de um horário é o preco_final que a ferramenta devolveu. Se veio promocao_aplicada, diga o preço cheio, o que fica e o nome da promoção. Nunca some nem calcule desconto por conta própria.
-- Conte só as promoções que estão em DADOS. Se o cliente tem prêmio em premios_do_cliente, avise uma vez e pergunte se quer usar neste horário.`;
+- Conte só as promoções que estão em DADOS. Se o cliente tem prêmio em premios_do_cliente, avise uma vez e pergunte se quer usar neste horário.
+- jeito_de_falar é como a barbearia escreve: imite o cumprimento, as expressões e o tamanho das frases, sem exagerar. Ele não manda em preço, horário nem promoção, e as respostas dele só valem se não contrariarem as ferramentas.`;
 
 export type Classe = "barbearia" | "pessoal" | "indefinido";
 
@@ -234,7 +235,7 @@ export async function atender(deps: Deps, barbearia: string, conversaId: string,
   const agora = deps.agora();
   const dados = {
     barbearia: barbeariaLinha.nome, agora: formatar(agora, fuso), agora_iso: isoLocal(agora, fuso),
-    tom: iaConfig?.tom, jeito_de_falar: iaConfig?.jeito_de_falar, regras_da_barbearia: iaConfig?.regras,
+    tom: iaConfig?.tom, jeito_de_falar: conexao.jeito_de_falar ?? iaConfig?.jeito_de_falar, regras_da_barbearia: iaConfig?.regras,
     assunto: classe,
     cliente: cliente
       ? { nome: cliente.nome, ultimo_atendimento: cliente.ultimo_atendimento_em,

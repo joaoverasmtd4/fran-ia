@@ -34,7 +34,7 @@ export class SemServidor extends ErroDados {
 }
 
 // jaConectou: se algum número já conectou, um 502 é falha passageira e não falta de servidor.
-export async function funcaoConexao(corpo: Record<string, string | null>, jaConectou: boolean): Promise<RespostaConexao> {
+export async function funcaoConexao(corpo: Record<string, string | boolean | null>, jaConectou: boolean): Promise<RespostaConexao> {
   const { data, error } = await cliente().functions.invoke('whatsapp-conexao', { body: corpo });
   if (!error) return data as RespostaConexao;
   if (typeof navigator !== 'undefined' && !navigator.onLine) throw new ErroDados('Sem internet. Tente de novo.');

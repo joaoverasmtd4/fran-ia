@@ -216,7 +216,7 @@ create or replace function public.promo_qualifica(p_regra jsonb, p_comanda uuid,
 AS $$
 declare
   c public.comandas; g jsonb := p_regra->'gatilho'; x jsonb := coalesce(p_regra->'condicoes', '{}');
-  v_fuso text; v_ag public.agendamentos; v_ref timestamp; v_antes timestamptz; v_nasc date; v_n numeric; v_dias int;
+  v_fuso text; v_ag public.agendamentos; v_ref timestamp; v_antes timestamptz; v_antigo boolean; v_nasc date; v_n numeric; v_dias int;
   v_md text; v_aniv date; v_prev jsonb;
 begin
   select * into c from public.comandas where id = p_comanda;
@@ -239,6 +239,8 @@ begin
     select ultimo_atendimento_em into v_antes from public.clientes where id = c.cliente_id;
   end if;
   v_antes := coalesce(v_antes, c.cliente_ultimo_anterior);
+  -- quem já era da casa antes do app não conta como primeira visita (grupo posto na ficha ou pela leitura das conversas)
+  v_antigo := exists (select 1 from public.clientes where id = c.cliente_id and 'Cliente antigo' = any(marcadores));
 
   if x ? 'servicos' and not exists (select 1 from public.comanda_itens i where i.comanda_id = c.id
        and i.tipo = 'servico' and x->'servicos' ? i.ref_id::text) then return false; end if;
@@ -253,8 +255,8 @@ begin
      < (x->>'valor_minimo')::numeric then return false; end if;
   if x ? 'formas_pagamento' and p_formas is not null and
      (cardinality(p_formas) = 0 or exists (select 1 from unnest(p_formas) f where not x->'formas_pagamento' ? f)) then return false; end if;
-  if x->>'tipo_cliente' = 'novo' and (c.cliente_id is null or v_antes is not null) then return false; end if;
-  if x->>'tipo_cliente' = 'recorrente' and v_antes is null then return false; end if;
+  if x->>'tipo_cliente' = 'novo' and (c.cliente_id is null or v_antes is not null or v_antigo) then return false; end if;
+  if x->>'tipo_cliente' = 'recorrente' and v_antes is null and not v_antigo then return false; end if;
   if (x->>'tipo_cliente' = 'assinante' or g->>'tipo' = 'assinante_clube') and not exists (
        select 1 from public.assinaturas_clube s where s.cliente_id = c.cliente_id and s.status in ('ativa','atrasada')
          and v_ref::date <= s.valido_ate + 7) then return false; end if;
@@ -286,7 +288,7 @@ begin
       return exists (select 1 from jsonb_array_elements_text(g->'dias') d where d::int = extract(dow from v_ref));
     when 'faixa_horario' then
       return v_ref::time >= (g->>'inicio')::time and v_ref::time < (g->>'fim')::time;
-    when 'primeira_visita' then return c.cliente_id is not null and v_antes is null;
+    when 'primeira_visita' then return c.cliente_id is not null and v_antes is null and not v_antigo;
     when 'voltou_em_dias' then return coalesce(v_dias <= (g->>'dias')::int, false);
     when 'sem_vir_dias' then return coalesce(v_dias >= (g->>'dias')::int, false);
     when 'compra_produto' then

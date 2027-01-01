@@ -24,6 +24,7 @@ const GRUPOS: { titulo: string; itens: Item[] }[] = [
     itens: [
       { titulo: 'WhatsApp e atendente', apoio: 'Conectar o número e as regras da Fran', para: '/mais/whatsapp', gestor: true, etapa2: true },
       { titulo: 'Conversas', apoio: 'O que a Fran está atendendo', para: '/mais/conversas', etapa2: true },
+      { titulo: 'Clientes para recuperar', apoio: 'Quem chamou no WhatsApp e não marcou', para: '/mais/oportunidades', etapa2: true },
       { titulo: 'Tapa-furo e retorno', apoio: 'Vagas preenchidas e dinheiro recuperado', para: '/mais/tapa-furo', etapa2: true },
       { titulo: 'Promoções', apoio: 'Fidelidade, desconto e cashback', para: '/mais/promocoes', gestor: true, etapa2: true },
       { titulo: 'Clube, pacotes e vale-presente', apoio: 'Planos e venda no balcão', para: '/mais/clube', gestor: true, etapa2: true },

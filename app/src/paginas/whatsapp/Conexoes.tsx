@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Aviso, Botao, Campo, Folha, Passos, Selecao, mascararTelefone, type Passo } from '../../componentes/kit';
+import { Aviso, Botao, Caixinha, Campo, Folha, Passos, Selecao, mascararTelefone, type Passo } from '../../componentes/kit';
 import { useAcao, useBarbeiros, useConsulta } from '../../lib/dados';
 import {
   alterarConexao, funcaoConexao, listarConexoes, SemServidor, type Conexao, type RespostaConexao,
@@ -29,12 +29,13 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
   const [qr, setQr] = useState<{ conexao: string; imagem: string | null; sobra: number; feitos: number } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [desconectando, setDesconectando] = useState<Conexao | null>(null);
+  const [lerAntigas, setLerAntigas] = useState(true);
   const ocupado = useRef(false);
 
   const lista = conexoes.dados ?? [];
   const jaConectou = lista.some((c) => c.conectada_em || c.status === 'conectada');
 
-  async function chamarFuncao(corpo: Record<string, string | null>): Promise<RespostaConexao> {
+  async function chamarFuncao(corpo: Record<string, string | boolean | null>): Promise<RespostaConexao> {
     try {
       const r = await funcaoConexao({ barbearia_id: barbeariaId, ...corpo }, jaConectou);
       setSemServidor(false);
@@ -56,7 +57,7 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
     conexoes.recarregar();
   }
 
-  const pedirQr = useAcao(async (corpo: Record<string, string | null>) => {
+  const pedirQr = useAcao(async (corpo: Record<string, string | boolean | null>) => {
     setAviso(null);
     try {
       receber(await chamarFuncao(corpo), 1);
@@ -115,6 +116,16 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
     .filter((o) => !lista.some((c) => (c.barbeiro_id ?? '') === o.valor));
   const escolhido = semNumero.some((o) => o.valor === de) ? de : (semNumero[0]?.valor ?? '');
 
+  const permissao = (
+    <div>
+      <Caixinha rotulo="Ler as conversas antigas" checked={lerAntigas} onChange={(e) => setLerAntigas(e.target.checked)} />
+      <p className="text-apoio text-aco-forte">
+        A Fran procura quem pediu horário e ficou sem marcar e aprende o seu jeito de falar. Ela apaga o texto depois de ler, e conversa
+        pessoal não entra.
+      </p>
+    </div>
+  );
+
   const passos: Passo[] = [
     { rotulo: 'Criar a conexão', estado: qr ? 'feito' : pedirQr.executando ? 'fazendo' : 'aguardando' },
     { rotulo: 'Gerar o QR code', estado: qr?.imagem ? 'feito' : pedirQr.executando ? 'fazendo' : 'aguardando' },
@@ -146,13 +157,14 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
               {c.numero ? `: ${mascararTelefone(c.numero)}` : ''}
             </p>
           </div>
+          {c.status !== 'conectada' && qr?.conexao !== c.id && permissao}
           {c.status === 'conectada' ? (
             <Botao variante="secundario" onClick={() => { desconectar.limparErro(); setDesconectando(c); }}>
               Desconectar
             </Botao>
           ) : (
             qr?.conexao !== c.id && (
-              <Botao carregando={pedirQr.executando} onClick={() => pedirQr.executar({ acao: 'qrcode', conexao_id: c.id })}>
+              <Botao carregando={pedirQr.executando} onClick={() => pedirQr.executar({ acao: 'qrcode', conexao_id: c.id, ler_antigas: lerAntigas })}>
                 Mostrar QR code
               </Botao>
             )
@@ -168,7 +180,7 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
                   : qr.feitos < MAXIMO_QR ? 'Gerando um código novo…' : 'O código venceu.'}
               </p>
               {qr.sobra <= 0 && qr.feitos >= MAXIMO_QR && (
-                <Botao carregando={pedirQr.executando} onClick={() => pedirQr.executar({ acao: 'qrcode', conexao_id: c.id })}>
+                <Botao carregando={pedirQr.executando} onClick={() => pedirQr.executar({ acao: 'qrcode', conexao_id: c.id, ler_antigas: lerAntigas })}>
                   Gerar novo QR code
                 </Botao>
               )}
@@ -191,11 +203,12 @@ export default function Conexoes({ barbeariaId }: { barbeariaId: string }) {
           {semNumero.length > 1 && (
             <Selecao rotulo="De quem é o número" opcoes={semNumero} value={escolhido} onChange={(e) => setDe(e.target.value)} />
           )}
+          {!lista.some((c) => c.status !== 'conectada') && permissao}
           <Botao
             largo
             variante={lista.length ? 'secundario' : 'principal'}
             carregando={pedirQr.executando}
-            onClick={() => pedirQr.executar({ acao: 'criar', barbeiro_id: escolhido || null })}
+            onClick={() => pedirQr.executar({ acao: 'criar', barbeiro_id: escolhido || null, ler_antigas: lerAntigas })}
           >
             {pedirQr.executando ? 'Falando com o WhatsApp…' : lista.length ? 'Conectar outro número' : 'Conectar número'}
           </Botao>

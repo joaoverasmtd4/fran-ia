@@ -50,7 +50,8 @@ export function evolutionHttp(url: string, chave: string, buscar: typeof fetch =
           byEvents: false,
           base64: false,
           headers: { "x-fran-segredo": webhook.segredo },
-          events: ["MESSAGES_UPSERT", "CONNECTION_UPDATE"],
+          // MESSAGES_SET: as conversas antigas que o WhatsApp manda uma vez, ao conectar
+          events: ["MESSAGES_UPSERT", "MESSAGES_SET", "CONNECTION_UPDATE"],
         },
       });
     },

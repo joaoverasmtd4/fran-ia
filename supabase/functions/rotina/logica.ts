@@ -4,6 +4,7 @@ import { type Linha, um } from "../_comum/banco.ts";
 import { registrarErro } from "../_comum/erros.ts";
 import { erro, json, lerJson } from "../_comum/respostas.ts";
 import { segredoConfere } from "../_comum/segredo.ts";
+import { lerConversas } from "./leituras.ts";
 
 export async function enviarFila(deps: Deps) {
   const itens = await deps.banco.rpc<Linha[]>("pegar_lote_envio", { p_limite: 10 });
@@ -62,17 +63,19 @@ const RPC: Record<string, string> = {
   ciclos: "recalcular_ciclos",
   resumos: "enfileirar_resumos",
   promocoes: "enfileirar_promocoes",
+  leituras_dia: "srv_leituras_do_dia",
 };
 
 export async function rotina(req: Request, deps: Deps): Promise<Response> {
   if (req.method !== "POST") return erro("Use POST", 405);
   if (!await segredoConfere(req.headers.get("x-rotina-segredo"), deps.segredoRotina)) return erro("Não autorizado", 401);
   const tarefa = String((await lerJson(req, 1000))?.tarefa ?? "");
-  const conhecida = tarefa === "enviar_fila" || tarefa === "indefinidos" || Object.hasOwn(RPC, tarefa);
+  const conhecida = tarefa === "enviar_fila" || tarefa === "indefinidos" || tarefa === "leituras" || Object.hasOwn(RPC, tarefa);
   if (!conhecida) return erro("Tarefa desconhecida");
   try {
     if (tarefa === "enviar_fila") return json({ tarefa, ...await enviarFila(deps) });
     if (tarefa === "indefinidos") return json({ tarefa, ...await indefinidos(deps) });
+    if (tarefa === "leituras") return json({ tarefa, ...await lerConversas(deps) });
     return json({ tarefa, quantidade: await deps.banco.rpc<number>(RPC[tarefa]) });
   } catch (e) {
     // erro da tarefa inteira não tem barbearia: fica no log da função
