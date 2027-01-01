@@ -59,6 +59,23 @@ services:
     command: caddy reverse-proxy --from https://${FRAN_HOST} --to fran-api:8080 --disable-redirects
     ports: ["443:443"]
     volumes: [fran_certificados:/data]
+  # Roda uma vez e para: entrega a chave do servidor direto ao cofre do banco da Fran.
+  # A função só aceita a chave que este mesmo servidor reconhece.
+  fran-entrega:
+    image: caddy:2-alpine
+    restart: "no"
+    depends_on: [fran-proxy]
+    environment:
+      CHAVE: ${FRAN_CHAVE}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for i in $$(seq 1 20); do
+          sleep 15
+          wget -q -O /dev/null --header 'Content-Type: application/json' --post-data "{\"chave\":\"$$CHAVE\"}" \
+            https://nxsebombusstlnohqaoc.supabase.co/functions/v1/evolution-chave && echo entregue && exit 0
+        done
+        echo "nao foi possivel entregar"; exit 1
 volumes:
   fran_instancias:
   fran_banco:
