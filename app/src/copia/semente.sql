@@ -26,3 +26,7 @@ begin
   end loop;
 end $$;
 select set_config('request.jwt.claim.sub', '', false);
+-- uma comanda aberta para ver a promoção entrando sozinha
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-9000-000000000001', false);
+select public.iniciar_atendimento((select a.id from public.agendamentos a where a.status = 'agendado' and a.inicio > now() order by a.inicio limit 1));
+select set_config('request.jwt.claim.sub', '', false);

@@ -54,7 +54,8 @@ async function andar(f, lista) {
         const exato = passo.startsWith('!'), alvo = simples(passo.replace(/^!/, ''));
         const vis = [...d.querySelectorAll('button,a,label,summary,[role=button]')].filter((e) => !e.disabled && e.getBoundingClientRect().width && simples(e.innerText || e.getAttribute('aria-label')).includes(alvo) && (!exato || simples(e.innerText || e.getAttribute('aria-label')) === alvo));
         const dialogo = vis.filter((e) => e.closest('[role=dialog],dialog'));
-        const lista = dialogo.length ? dialogo : vis;
+        const folha = [...d.querySelectorAll('dialog[open],[role=dialog]')].some((e) => e.getBoundingClientRect().height > 0 && w.getComputedStyle(e).visibility !== 'hidden');
+        const lista = folha ? dialogo : vis;
         const e = lista.find((x) => simples(x.innerText) === alvo) ?? lista[0];
         if (e) { e.click(); feito = true; }
       }
