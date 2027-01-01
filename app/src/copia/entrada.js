@@ -4,5 +4,5 @@ const aviso = (t) => { raiz.innerHTML = `<p role="status" style="padding:24px;fo
 aviso('Preparando a cópia de teste…');
 import('./servidor.js')
   .then(({ ligar }) => ligar(aviso))
-  .then(() => { raiz.innerHTML = ''; return import('../main.tsx'); })
+  .then(() => { raiz.innerHTML = ''; return location.pathname === '/passeio' ? import('./passeio.js') : import('../main.tsx'); })
   .catch((e) => { console.error(e); aviso(`A cópia não abriu: ${e?.message ?? e}`); });

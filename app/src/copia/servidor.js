@@ -55,6 +55,12 @@ const ia = {
 };
 
 export async function ligar(avisar) {
+  // dentro do passeio, todas as telas dividem o mesmo banco da página de fora
+  if (window.parent !== window && window.parent.copiaFetch) {
+    window.fetch = (a, i) => window.parent.copiaFetch(a, i);
+    window.copiaSql = window.parent.copiaSql;
+    return;
+  }
   const como = new URLSearchParams(location.search).get('como') ?? localStorage.getItem('copia_como') ?? 'dono';
   localStorage.setItem('copia_como', como);
   const db = await abrirBanco(avisar);
@@ -94,8 +100,9 @@ export async function ligar(avisar) {
   if (como !== 'ninguem') localStorage.setItem('sb-copia-auth-token', JSON.stringify(sessao(como)));
   else localStorage.removeItem('sb-copia-auth-token');
 
-  window.fetch = async (alvo, init) => {
-    const req = new Request(alvo, init);
+  window.fetch = window.copiaFetch = async (alvo, init) => {
+    if (alvo instanceof Object && !(alvo instanceof Request) && !(alvo instanceof URL)) alvo = alvo.url ?? String(alvo);
+    const req = new Request(alvo, init ? { ...init, signal: undefined } : undefined);
     if (/supabase\.(co|in)/.test(new URL(req.url).hostname)) throw new Error('a cópia de teste não fala com o banco de verdade');
     if (!req.url.startsWith(URL_COPIA)) return original(alvo, init);
     const u = new URL(req.url), c = u.pathname;
