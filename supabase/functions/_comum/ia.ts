@@ -29,7 +29,8 @@ type Uso = "triagem" | "conversa" | "voz" | "imagem";
 // gpt-4o-mini-transcribe em 26/02/2027. O dono edita config, então só os modelos da lista são aceitos.
 const PADRAO: Record<Provedor, Record<Uso, string>> = {
   anthropic: { conversa: "claude-sonnet-5-5", triagem: "claude-haiku-5-5", imagem: "claude-haiku-5-5", voz: "gpt-transcribe" },
-  openai: { conversa: "gpt-6-luna", triagem: "gpt-6-luna", imagem: "gpt-6-luna", voz: "gpt-transcribe" },
+  // no teste real de 01/01/2027 o luna cadastrou "bom dia" como cliente; o terra conversa, o luna classifica e lê imagem
+  openai: { conversa: "gpt-6.1-terra", triagem: "gpt-6-luna", imagem: "gpt-6-luna", voz: "gpt-transcribe" },
 };
 const PERMITIDOS = new Set(["claude-sonnet-5-5", "claude-haiku-5-5", "gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-transcribe"]);
 // US$ por milhão de tokens, contexto curto (developers.openai.com/api/docs/pricing, 30/12/2026). IA_PRECOS vale mais.

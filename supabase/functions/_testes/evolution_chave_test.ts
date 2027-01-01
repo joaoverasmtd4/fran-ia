@@ -1,4 +1,5 @@
 import { I, igual, mundo } from "./apoio.ts";
+import { nomeDeCliente } from "../atendente/ferramentas.ts";
 import { receberChave } from "../evolution-chave/logica.ts";
 import { tratar } from "../atendente/index.ts";
 
@@ -38,3 +39,8 @@ Deno.test({ name: "simulação interna exige o segredo da rotina", sanitizeOps: 
     igual((await pedir("rotina-de-teste")).status === 401, false);
   } finally { await m.db.close(); }
 } });
+
+Deno.test("saudação não vira nome de cliente", () => {
+  igual(["bom dia", "Boa Noite!", "oi", "Oii", "cliente", "1", " "].map(nomeDeCliente), Array(7).fill(null));
+  igual(["Pedro", "José da Silva", "Olavo", "Oiticica"].map(nomeDeCliente), ["Pedro", "José da Silva", "Olavo", "Oiticica"]);
+});

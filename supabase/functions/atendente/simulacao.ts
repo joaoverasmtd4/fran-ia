@@ -4,7 +4,7 @@ import type { Deps } from "../_comum/ambiente.ts";
 import { ErroBanco, type Linha, um } from "../_comum/banco.ts";
 import { registrarErro } from "../_comum/erros.ts";
 import { CORS, erro, json, lerJson } from "../_comum/respostas.ts";
-import { type Contexto, executar, formatar, isoLocal } from "./ferramentas.ts";
+import { type Contexto, executar, formatar, isoLocal, nomeDeCliente } from "./ferramentas.ts";
 import { conversar, montarSistema, PASSAGEM, turnosDe } from "./logica.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,8 +54,8 @@ function ferramentas(estado: Estado, acoes: string[]): typeof executar {
     try {
       switch (nome) {
         case "cadastrar_cliente": {
-          const n = String(args.nome ?? "").replace(/\s+/g, " ").trim();
-          if (n.length < 2 || n.length > 80) return nao("Nome inválido");
+          const n = nomeDeCliente(args.nome);
+          if (!n) return nao("Isso não é um nome. Pergunte o nome ao cliente");
           estado.nome = n;
           ctx.cliente = { id: "simulado", nome: n };
           acoes.push(`Cadastraria o cliente ${n}`);

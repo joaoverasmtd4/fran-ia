@@ -28,10 +28,10 @@ const obj = (propriedades: Record<string, unknown>, obrigatorios: string[] = [])
 const servicos = { type: "array", items: { type: "string" }, description: "ids dos serviços" };
 
 export const FERRAMENTAS: Ferramenta[] = [
-  { nome: "ver_horarios", descricao: "Horários livres de um dia (no máximo 3 opções).",
+  { nome: "ver_horarios", descricao: "Horários livres de um dia. Devolve até 3 sugestões, não a agenda toda: se o cliente pediu uma hora, mande em hora e veja hora_pedida.",
     parametros: obj({ servico_ids: servicos, dia: texto("AAAA-MM-DD"), barbeiro_id: texto("opcional"),
-      periodo: { type: "string", enum: ["manha", "tarde", "noite"] } }, ["servico_ids", "dia"]) },
-  { nome: "marcar", descricao: "Marca o horário. Só depois de o cliente confirmar serviço, barbeiro, dia e hora.",
+      periodo: { type: "string", enum: ["manha", "tarde", "noite"] }, hora: texto("HH:MM que o cliente pediu, se pediu") }, ["servico_ids", "dia"]) },
+  { nome: "marcar", descricao: "Marca o horário. Só depois de o cliente confirmar serviço, barbeiro, dia e hora. Se ele disse sim ao horário que você ofereceu, marque direto, sem consultar de novo: a ferramenta recusa se a vaga já saiu.",
     parametros: obj({ servico_ids: servicos, inicio: texto("ISO 8601 com fuso, como veio de ver_horarios"),
       barbeiro_id: texto("opcional") }, ["servico_ids", "inicio"]) },
   { nome: "meus_horarios", descricao: "Próximos horários deste cliente.", parametros: obj({}) },
@@ -44,7 +44,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     parametros: obj({ agendamento_id: texto("de meus_horarios") }, ["agendamento_id"]) },
   { nome: "precos", descricao: "Serviços, preços e duração.", parametros: obj({}) },
   { nome: "endereco_e_horario", descricao: "Endereço e horário de funcionamento.", parametros: obj({}) },
-  { nome: "cadastrar_cliente", descricao: "Cadastra o cliente novo com o nome que ele informou.",
+  { nome: "cadastrar_cliente", descricao: "Cadastra o cliente novo com o nome que ele informou. Se ele ainda não disse o nome, não use: pergunte. Saudação não é nome.",
     parametros: obj({ nome: texto("nome informado pelo cliente") }, ["nome"]) },
   { nome: "aceitar_encaixe", descricao: "O cliente disse sim ao convite de encaixe.",
     parametros: obj({ tapa_furo_id: texto("do convite em aberto") }, ["tapa_furo_id"]) },
@@ -72,6 +72,14 @@ export function isoLocal(quando: string | Date, fuso: string): string {
 }
 
 class Recusa extends Error {}
+
+const NAO_E_NOME = /^(oi+|ola|opa|e ?ai|bom dia|boa tarde|boa noite|tudo (bem|bom)|cliente|amigo|nome|sem nome|desconhecido|nao informado|sem cadastro|usuario|contato)$/;
+// devolve o nome limpo ou null quando não serve para cadastro
+export function nomeDeCliente(v: unknown): string | null {
+  const n = String(v ?? "").replace(/\s+/g, " ").trim();
+  const simples = n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  return n.length < 2 || n.length > 80 || simples.length < 2 || NAO_E_NOME.test(simples) ? null : n;
+}
 
 export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Linha): Promise<Linha> {
   const { banco } = deps;
@@ -131,14 +139,28 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
           return args.periodo === (h < 12 ? "manha" : h < 18 ? "tarde" : "noite");
         };
         const unicos = [...new Map(linhas.filter(noPeriodo).map((l) => [new Date(l.inicio).getTime(), l])).values()];
+        const mostrar = (l: Linha) => ({
+          inicio: isoLocal(l.inicio, ctx.fuso), texto: formatar(l.inicio, ctx.fuso), barbeiro_id: l.barbeiro_id,
+          barbeiro: ctx.barbeiros.find((b) => b.id === l.barbeiro_id)?.nome ?? null,
+        });
+        // pediu uma hora: diz se ela está livre e sugere as 3 mais próximas (do dia todo, sem olhar o período)
+        if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(args.hora ?? ""))) {
+          const minutos = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+          const quero = minutos(args.hora);
+          const todos = [...new Map(linhas.map((l) => [new Date(l.inicio).getTime(), l])).values()]
+            .map((l) => ({ l, longe: Math.abs(minutos(isoLocal(l.inicio, ctx.fuso).slice(11, 16)) - quero) }))
+            .sort((a, b) => a.longe - b.longe);
+          const exato = todos.find((x) => x.longe === 0);
+          return {
+            ok: true, hora_pedida: exato ? { livre: true, ...mostrar(exato.l) } : { livre: false },
+            horarios: todos.filter((x) => x !== exato).slice(0, 3).map((x) => mostrar(x.l)),
+          };
+        }
         // começo, meio e fim do dia
         const escolhidos = unicos.length <= 3 ? unicos : [unicos[0], unicos[Math.floor(unicos.length / 2)], unicos[unicos.length - 1]];
         return {
-          ok: true,
-          horarios: escolhidos.map((l) => ({
-            inicio: isoLocal(l.inicio, ctx.fuso), texto: formatar(l.inicio, ctx.fuso), barbeiro_id: l.barbeiro_id,
-            barbeiro: ctx.barbeiros.find((b) => b.id === l.barbeiro_id)?.nome ?? null,
-          })),
+          ok: true, horarios: escolhidos.map(mostrar),
+          ...(unicos.length > 3 ? { aviso: `São só 3 sugestões de ${unicos.length} horários livres` } : {}),
         };
       }
       case "marcar": {
@@ -184,8 +206,8 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
         return { ok: true, endereco: u?.endereco ?? null, horario_funcionamento: u?.horario_funcionamento ?? null };
       }
       case "cadastrar_cliente": {
-        const n = String(args.nome ?? "").replace(/\s+/g, " ").trim();
-        if (n.length < 2 || n.length > 80) throw new Recusa("Nome inválido");
+        const n = nomeDeCliente(args.nome);
+        if (!n) throw new Recusa("Isso não é um nome. Pergunte o nome ao cliente");
         if (ctx.cliente) return { ok: true, ja_cadastrado: true };
         const id = await banco.rpc<string>("srv_criar_cliente", { p_barbearia: ctx.barbearia, p_nome: n, p_telefone: ctx.telefone });
         ctx.cliente = { id, nome: n };
