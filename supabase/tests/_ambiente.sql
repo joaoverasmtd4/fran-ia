@@ -10,6 +10,8 @@ create schema auth;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as
 $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+-- no Supabase de verdade a chave do servidor passa por cima do RLS
+alter role service_role bypassrls;
 grant usage on schema auth, public to anon, authenticated, service_role;
 -- o Supabase libera tudo por padrão: as migrações precisam revogar
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;

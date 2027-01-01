@@ -1006,7 +1006,7 @@ end $$;
 create or replace function public.promo_frase(p_regra jsonb, p_barbearia uuid)
 returns text language plpgsql stable security definer set search_path = public as $$
 declare g jsonb := p_regra->'gatilho'; x jsonb := coalesce(p_regra->'condicoes', '{}'); v text; v_dias text[]; v_cond text[] := '{}';
-  d constant text[] := array['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  d constant text[] := array['aos domingos','às segundas','às terças','às quartas','às quintas','às sextas','aos sábados'];
 begin
   v := case g->>'tipo'
     when 'a_cada_n_servicos' then case when g->>'n' = '1' then 'em todo atendimento' else 'a cada ' || (g->>'n') || ' ' ||
@@ -1015,7 +1015,7 @@ begin
       else 'a cada ' || public.promo_reais((g->>'valor')::numeric) || ' gastos' end
     when 'indicacao' then 'quando um amigo indicado vem pela primeira vez'
     when 'aniversario' then case g->>'periodo' when 'dia' then 'no dia' when 'semana' then 'na semana' else 'no mês' end || ' do aniversário'
-    when 'dia_semana' then public.promo_lista_texto(array(select d[i::int + 1] from jsonb_array_elements_text(g->'dias') i order by i::int))
+    when 'dia_semana' then case when jsonb_array_length(g->'dias') = 7 then 'todos os dias' else public.promo_lista_texto(array(select d[i::int + 1] from jsonb_array_elements_text(g->'dias') i order by i::int)) end
     when 'faixa_horario' then 'das ' || (g->>'inicio') || ' às ' || (g->>'fim')
     when 'primeira_visita' then 'na primeira visita'
     when 'voltou_em_dias' then 'para quem volta em até ' || (g->>'dias') || ' dias'
