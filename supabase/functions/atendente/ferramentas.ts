@@ -42,7 +42,11 @@ export const FERRAMENTAS: Ferramenta[] = [
     parametros: obj({ agendamento_id: texto("de meus_horarios"), motivo: texto("opcional") }, ["agendamento_id"]) },
   { nome: "confirmar", descricao: "Confirma presença em um horário deste cliente.",
     parametros: obj({ agendamento_id: texto("de meus_horarios") }, ["agendamento_id"]) },
-  { nome: "precos", descricao: "Serviços, preços e duração.", parametros: obj({}) },
+  { nome: "precos", descricao: "Tabela de serviços: preço cheio e duração. Não inclui promoção: para isso use quanto_fica.", parametros: obj({}) },
+  { nome: "quanto_fica", descricao: "Quanto este cliente vai pagar em um horário, já com promoção e com o preço do barbeiro. Use antes de dizer o valor de um horário que não veio de ver_horarios ou de meus_horarios.",
+    parametros: obj({ servico_ids: servicos, inicio: texto("ISO 8601 com fuso"), barbeiro_id: texto("opcional") }, ["servico_ids", "inicio"]) },
+  { nome: "usar_premio", descricao: "Separa um prêmio que o cliente já ganhou para um horário dele. Só quando ele disser que quer usar.",
+    parametros: obj({ agendamento_id: texto("de marcar ou meus_horarios"), premio_id: texto("de premios_do_cliente") }, ["agendamento_id", "premio_id"]) },
   { nome: "endereco_e_horario", descricao: "Endereço e horário de funcionamento.", parametros: obj({}) },
   { nome: "cadastrar_cliente", descricao: "Cadastra o cliente novo com o nome que ele informou. Se ele ainda não disse o nome, não use: pergunte. Saudação não é nome.",
     parametros: obj({ nome: texto("nome informado pelo cliente") }, ["nome"]) },
@@ -50,7 +54,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     parametros: obj({ tapa_furo_id: texto("do convite em aberto") }, ["tapa_furo_id"]) },
   { nome: "recusar_encaixe", descricao: "O cliente disse não ao convite de encaixe.",
     parametros: obj({ tapa_furo_id: texto("do convite em aberto") }, ["tapa_furo_id"]) },
-  { nome: "chamar_humano", descricao: "Passa a conversa para o barbeiro: pedido do cliente, reclamação, desconto ou algo que você não resolve.",
+  { nome: "chamar_humano", descricao: "Passa a conversa para o barbeiro: pedido do cliente, reclamação, desconto fora das promoções ou algo que você não resolve.",
     parametros: obj({ motivo: texto("curto") }) },
 ];
 
@@ -72,6 +76,32 @@ export function isoLocal(quando: string | Date, fuso: string): string {
 }
 
 class Recusa extends Error {}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// a previsão do banco no formato que a IA lê; o total é o mesmo que a comanda cobra
+export function resumoPreco(p: Linha | null): Linha {
+  if (!p) return {};
+  const ganhos = (p.itens ?? []) as Linha[], so = (p.condicionais ?? []) as Linha[], premios = (p.premios ?? []) as Linha[];
+  return {
+    preco_final: Number(p.total),
+    ...(Number(p.desconto) > 0 ? { preco_cheio: Number(p.cheio), promocao_aplicada: ganhos.map((i) => i.nome).join(" + ") } : {}),
+    ...(so.length ? { mais_barato_se_pagar_com: so.map((c) => ({ formas: c.formas, preco: Number(c.total), promocao: c.nome })) } : {}),
+    ...(premios.length ? { premios_que_pode_usar: premios.map((x) => ({ premio_id: x.premio_id, ganha: x.ganha })) } : {}),
+  };
+}
+
+export async function quantoFica(deps: Deps, ctx: Contexto, servicos: string[], barbeiro: string | null, inicio: string): Promise<Linha> {
+  const cliente = UUID.test(String(ctx.cliente?.id)) ? ctx.cliente!.id : null;
+  return resumoPreco(await deps.banco.rpc<Linha>("srv_prever_preco", {
+    p_barbearia: ctx.barbearia, p_unidade: ctx.unidade, p_cliente: cliente, p_barbeiro: barbeiro, p_servicos: servicos,
+    p_inicio: inicio, p_origem: "ia", p_novo: !cliente,
+  }));
+}
+
+// o preço que ficou gravado no horário
+export const precoDoHorario = (a: Linha): Linha =>
+  a.promo_prevista ? resumoPreco(a.promo_prevista) : a.valor_previsto == null ? {} : { preco_final: Number(a.valor_previsto) };
 
 const NAO_E_NOME = /^(oi+|ola|opa|e ?ai|bom dia|boa tarde|boa noite|tudo (bem|bom)|cliente|amigo|nome|sem nome|desconhecido|nao informado|sem cadastro|usuario|contato)$/;
 // devolve o nome limpo ou null quando não serve para cadastro
@@ -115,6 +145,7 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
     return linhas.map((a) => ({
       servico_ids: itens.filter((i) => i.agendamento_id === a.id).map((i) => i.servico_id as string),
       agendamento_id: a.id, quando: formatar(a.inicio, ctx.fuso), inicio: isoLocal(a.inicio, ctx.fuso), status: a.status,
+      ...precoDoHorario(a),
       barbeiro: ctx.barbeiros.find((b) => b.id === a.barbeiro_id)?.nome ?? null,
     }));
   };
@@ -134,8 +165,9 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
       case "ver_horarios": {
         const dia = String(args.dia ?? "");
         if (!/^\d{4}-\d\d-\d\d$/.test(dia)) throw new Recusa("Dia inválido");
+        const ids = idsServicos();
         const linhas = await banco.rpc<Linha[]>("srv_horarios_livres", {
-          p_barbearia: ctx.barbearia, p_unidade: ctx.unidade, p_servicos: idsServicos(), p_barbeiro: barbeiro(), p_dia: dia,
+          p_barbearia: ctx.barbearia, p_unidade: ctx.unidade, p_servicos: ids, p_barbeiro: barbeiro(), p_dia: dia,
         });
         const noPeriodo = (l: Linha) => {
           if (!args.periodo) return true;
@@ -143,9 +175,10 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
           return args.periodo === (h < 12 ? "manha" : h < 18 ? "tarde" : "noite");
         };
         const unicos = [...new Map(linhas.filter(noPeriodo).map((l) => [new Date(l.inicio).getTime(), l])).values()];
-        const mostrar = (l: Linha) => ({
+        const mostrar = async (l: Linha) => ({
           inicio: isoLocal(l.inicio, ctx.fuso), texto: formatar(l.inicio, ctx.fuso), barbeiro_id: l.barbeiro_id,
           barbeiro: ctx.barbeiros.find((b) => b.id === l.barbeiro_id)?.nome ?? null,
+          ...await quantoFica(deps, ctx, ids, l.barbeiro_id, l.inicio),
         });
         // pediu uma hora: diz se ela está livre e sugere as 3 mais próximas (do dia todo, sem olhar o período)
         if (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(args.hora ?? ""))) {
@@ -156,14 +189,14 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
             .sort((a, b) => a.longe - b.longe);
           const exato = todos.find((x) => x.longe === 0);
           return {
-            ok: true, hora_pedida: exato ? { livre: true, ...mostrar(exato.l) } : { livre: false },
-            horarios: todos.filter((x) => x !== exato).slice(0, 3).map((x) => mostrar(x.l)),
+            ok: true, hora_pedida: exato ? { livre: true, ...await mostrar(exato.l) } : { livre: false },
+            horarios: await Promise.all(todos.filter((x) => x !== exato).slice(0, 3).map((x) => mostrar(x.l))),
           };
         }
         // começo, meio e fim do dia
         const escolhidos = unicos.length <= 3 ? unicos : [unicos[0], unicos[Math.floor(unicos.length / 2)], unicos[unicos.length - 1]];
         return {
-          ok: true, horarios: escolhidos.map(mostrar),
+          ok: true, horarios: await Promise.all(escolhidos.map(mostrar)),
           ...(unicos.length > 3 ? { aviso: `São só 3 sugestões de ${unicos.length} horários livres` } : {}),
         };
       }
@@ -177,6 +210,7 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
         return {
           ok: true, agendamento_id: id, quando: a ? formatar(a.inicio, ctx.fuso) : null,
           barbeiro: ctx.barbeiros.find((b) => b.id === a?.barbeiro_id)?.nome ?? null,
+          ...(a ? precoDoHorario(a) : {}),
         };
       }
       case "meus_horarios": {
@@ -189,7 +223,8 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
           p_barbearia: ctx.barbearia, p_cliente: cliente(), p_agendamento: await agendamento(), p_inicio: inicio(), p_barbeiro: barbeiro(),
         });
         ctx.feitas.add("remarcar");
-        return { ok: true };
+        // outro dia pode ter outro preço (promoção de terça, por exemplo)
+        return { ok: true, ...(await meus()).find((a) => a.agendamento_id === String(args.agendamento_id)) };
       case "cancelar":
         await banco.rpc("srv_cancelar_agendamento", {
           p_barbearia: ctx.barbearia, p_cliente: cliente(), p_agendamento: await agendamento(),
@@ -205,6 +240,15 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
         return { ok: true };
       case "precos":
         return { ok: true, servicos: ctx.servicos.map((s) => ({ id: s.id, nome: s.nome, preco: Number(s.preco), minutos: s.duracao_min })) };
+      case "quanto_fica":
+        return { ok: true, ...await quantoFica(deps, ctx, idsServicos(), barbeiro(), inicio()) };
+      case "usar_premio": {
+        const premio = String(args.premio_id ?? "");
+        if (!UUID.test(premio)) throw new Recusa("Prêmio inválido: use o premio_id de premios_do_cliente");
+        const id = await agendamento();
+        await banco.rpc("srv_usar_premio", { p_barbearia: ctx.barbearia, p_cliente: cliente(), p_agendamento: id, p_premio: premio });
+        return { ok: true, ...(await meus()).find((a) => a.agendamento_id === id) };
+      }
       case "endereco_e_horario": {
         const u = await um(banco, "unidades", [["id", "eq", ctx.unidade], ["barbearia_id", "eq", ctx.barbearia]]);
         return { ok: true, endereco: u?.endereco ?? null, horario_funcionamento: u?.horario_funcionamento ?? null };

@@ -1,4 +1,5 @@
 // Páginas públicas: falam só com funções do servidor (sem login, sem acesso direto às tabelas).
+import type { Previsao } from '../precoPromo';
 import { ErroDados } from './util';
 
 const url: string | undefined = import.meta.env.VITE_SUPABASE_URL;
@@ -17,12 +18,14 @@ export type DadosPublicos = {
   barbeiros: { id: string; nome: string }[];
   excecoes: Excecao[];
   dias_max: number;
+  /** O que está valendo agora, em frase pronta. */
+  promocoes?: { nome: string; como_funciona: string; ate: string | null }[];
   /** true quando a barbearia tem WhatsApp conectado. */
   exige_codigo: boolean;
 };
 export type HorarioMarcado = {
   inicio: string; fim: string; status: string; valor: number; barbeiro: string; unidade: string;
-  endereco: string | null; servicos: string[]; pode_cancelar: boolean;
+  endereco: string | null; servicos: string[]; pode_cancelar: boolean; promo?: Previsao | null;
 };
 export type ComHorario = { agendamento: HorarioMarcado; barbearia: BarbeariaPublica };
 

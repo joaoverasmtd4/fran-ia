@@ -24,7 +24,7 @@ const SEM_ENVIO = "Não deu para enviar o código agora. Tente de novo ou fale c
 
 // ações e o balde de limite por rede de cada uma
 const ACOES: Record<string, "ver" | "codigo" | "agendar"> = {
-  dados: "ver", horarios: "ver", agendar: "agendar", consultar: "codigo", cancelar: "codigo",
+  dados: "ver", horarios: "ver", preco: "ver", agendar: "agendar", consultar: "codigo", cancelar: "codigo",
   codigo_pedir: "ver", codigo_confirmar: "codigo",
   meus: "ver", meu_livres: "ver", meu_remarcar: "codigo", meu_cancelar: "codigo",
 };
@@ -167,6 +167,8 @@ export async function publico(req: Request, deps: DepsPublico): Promise<Response
         barbeiros: dados.barbeiros,
         excecoes,
         dias_max: Number(dias),
+        // o que a barbearia está dando agora, na mesma frase que a Fran usa
+        promocoes: (await banco.rpc<Linha>("srv_promocoes", { p_barbearia: b })).ativas,
         exige_codigo: await banco.rpc<boolean>("srv_link_exige_codigo", { p_barbearia: b }),
       });
     }
@@ -184,6 +186,19 @@ export async function publico(req: Request, deps: DepsPublico): Promise<Response
         p_barbearia: b, p_unidade: unidade, p_servicos: servicos, p_barbeiro: barbeiro, p_dia: dia,
       });
       return json({ horarios: [...new Set(linhas.map((l) => new Date(l.inicio).toISOString()))].sort() });
+    }
+
+    if (acao === "preco") {
+      const inicio = texto(corpo.inicio, 40);
+      if (!INSTANTE.test(inicio) || Number.isNaN(Date.parse(inicio))) return erro("Pedido inválido");
+      const sessao = texto(corpo.sessao, 64);
+      // só quem confirmou o telefone é tratado pelo cadastro: prêmio e histórico são do dono do número
+      return json({
+        preco: await banco.rpc("srv_link_preco", {
+          p_barbearia: b, p_unidade: unidade, p_servicos: servicos, p_barbeiro: barbeiro, p_inicio: inicio,
+          p_telefone: texto(corpo.telefone, 30), p_sessao_hash: CODIGO.test(sessao) ? await sha256(sessao) : null,
+        }),
+      });
     }
 
     const inicio = texto(corpo.inicio, 40);

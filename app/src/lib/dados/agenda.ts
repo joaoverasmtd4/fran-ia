@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { SO_ETAPA_1 } from '../etapas';
 import { gerarUuid } from '../ids';
+import type { Previsao } from '../precoPromo';
 import { supabase } from '../supabase';
 import {
   FUSO_PADRAO,
@@ -21,7 +22,7 @@ export type StatusAgendamento =
   | 'agendado' | 'confirmado' | 'em_atendimento' | 'concluido' | 'cancelado' | 'faltou';
 
 const COLUNAS_ETAPA_1 =
-  'id, barbearia_id, unidade_id, barbeiro_id, cliente_id, comanda_id, inicio, fim, status, origem, barbeiro_escolhido, valor_previsto, sinal_pago, motivo_cancelamento, cancelado_em, barbeiro:barbeiros(id, nome, cor), cliente:clientes(id, nome, telefone), itens:agendamento_servicos(id, servico_id, duracao_min, preco, servico:servicos(id, nome))';
+  'id, barbearia_id, unidade_id, barbeiro_id, cliente_id, comanda_id, inicio, fim, status, origem, barbeiro_escolhido, valor_previsto, promo_prevista, premio_id, sinal_pago, motivo_cancelamento, cancelado_em, barbeiro:barbeiros(id, nome, cor), cliente:clientes(id, nome, telefone), itens:agendamento_servicos(id, servico_id, duracao_min, preco, servico:servicos(id, nome))';
 // A chegada (totem e fila) só existe no banco depois da Etapa 1.
 const COLUNAS_AGENDA = (SO_ETAPA_1 ? COLUNAS_ETAPA_1 : `${COLUNAS_ETAPA_1}, chegou_em`) as typeof COLUNAS_ETAPA_1;
 export const chegadaDe = (a: object) => (a as { chegou_em?: string | null }).chegou_em ?? null;
@@ -90,6 +91,29 @@ export async function criarAgendamento(dados: NovoAgendamento): Promise<string> 
       p_origem: dados.origem,
     }),
   );
+}
+
+// Quanto o horário vai custar, com a promoção que a comanda vai aplicar.
+export async function preverPreco(d: {
+  barbeariaId: string; unidadeId: string; clienteId: string | null; barbeiroId: string | null; servicoIds: string[]; inicio: string;
+  premioId?: string | null;
+}): Promise<Previsao> {
+  return (await chamar(
+    cliente().rpc('prever_preco', {
+      p_barbearia: d.barbeariaId,
+      p_unidade: d.unidadeId,
+      p_cliente: d.clienteId,
+      p_barbeiro: d.barbeiroId,
+      p_servicos: d.servicoIds,
+      p_inicio: d.inicio,
+      p_premio: d.premioId ?? null,
+    }),
+  )) as unknown as Previsao;
+}
+
+// Separa (ou devolve, com null) um prêmio do cliente para este horário.
+export async function usarPremioNoHorario(agendamentoId: string, premioId: string | null): Promise<void> {
+  await executarSemRetorno(cliente().rpc('agendamento_usar_premio', { p_agendamento: agendamentoId, p_premio: premioId }));
 }
 
 export function remarcarAgendamento(agendamentoId: string, inicio: string, barbeiroId?: string | null): Promise<string> {

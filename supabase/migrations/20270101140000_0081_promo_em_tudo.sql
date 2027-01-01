@@ -728,31 +728,59 @@ create trigger zz_promo_rever after update of status on public.comandas for each
 
 -- previsão para a tela, antes de marcar
 create or replace function public.prever_preco(p_barbearia uuid, p_unidade uuid, p_cliente uuid, p_barbeiro uuid, p_servicos uuid[],
-  p_inicio timestamptz, p_novo boolean default false)
+  p_inicio timestamptz, p_novo boolean default false, p_premio uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 begin
   perform public.exigir_papel(p_barbearia, array['dono','gerente','recepcao','barbeiro']);
   if p_cliente is not null and not exists (select 1 from public.clientes where id = p_cliente and barbearia_id = p_barbearia) then
     raise exception 'Cliente não encontrado'; end if;
-  return public.srv_prever_preco(p_barbearia, p_unidade, p_cliente, p_barbeiro, p_servicos, p_inicio, 'painel', p_novo);
+  return public.srv_prever_preco(p_barbearia, p_unidade, p_cliente, p_barbeiro, p_servicos, p_inicio, 'painel', p_novo, p_premio);
 end $$;
+
+-- "qualquer um": o mesmo barbeiro que a agenda vai escolher, para o preço mostrado ser o dele
+create or replace function public.agenda_barbeiro_provavel(p_barbearia uuid, p_unidade uuid, p_servicos uuid[], p_inicio timestamptz)
+returns uuid language sql stable security definer set search_path = public as $$
+  select br.id from public.barbeiros br join public.barbearias b on b.id = br.barbearia_id
+  cross join lateral (select p_inicio + make_interval(mins => public.duracao_servicos(p_barbearia, p_servicos, br.id)) as fim) d
+  where br.barbearia_id = p_barbearia and br.ativo and d.fim is not null and public.cabe_na_jornada(p_unidade, br.id, p_inicio, d.fim)
+    and not exists (select 1 from public.agendamentos a where a.barbeiro_id = br.id and a.status not in ('cancelado','faltou')
+                    and a.inicio < d.fim and a.fim > p_inicio)
+  order by (select count(*) from public.agendamentos a where a.barbeiro_id = br.id and a.status not in ('cancelado','faltou')
+              and (a.inicio at time zone b.fuso)::date = (p_inicio at time zone b.fuso)::date), br.ordem_rodizio, br.id
+  limit 1;
+$$;
 
 -- a mesma previsão para o link e para a Fran (só servidor)
 create or replace function public.srv_prever_preco(p_barbearia uuid, p_unidade uuid, p_cliente uuid, p_barbeiro uuid, p_servicos uuid[],
-  p_inicio timestamptz, p_origem text default 'ia', p_novo boolean default false)
+  p_inicio timestamptz, p_origem text default 'ia', p_novo boolean default false, p_premio uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare v_itens jsonb; v_cheio numeric(12,2); v jsonb;
+declare v_itens jsonb; v_cheio numeric(12,2); v jsonb; v_barb uuid;
 begin
   if not exists (select 1 from public.unidades where id = p_unidade and barbearia_id = p_barbearia) then raise exception 'Unidade não encontrada'; end if;
   if coalesce(cardinality(p_servicos), 0) not between 1 and 20 then raise exception 'Escolha o serviço'; end if;
+  v_barb := coalesce(p_barbeiro, public.agenda_barbeiro_provavel(p_barbearia, p_unidade, p_servicos, p_inicio));
   select jsonb_agg(jsonb_build_object('servico_id', s.id, 'preco', coalesce(sb.preco, s.preco)) order by x.o), sum(coalesce(sb.preco, s.preco))
     into v_itens, v_cheio
   from unnest(p_servicos) with ordinality x(id, o) join public.servicos s on s.id = x.id and s.barbearia_id = p_barbearia and s.ativo
-  left join public.servico_barbeiro sb on sb.servico_id = s.id and sb.barbeiro_id = p_barbeiro;
+  left join public.servico_barbeiro sb on sb.servico_id = s.id and sb.barbeiro_id = v_barb;
   if v_itens is null then raise exception 'Serviço não encontrado'; end if;
-  v := public.promo_prever_interna(p_barbearia, p_unidade, p_cliente, p_barbeiro, v_itens, p_inicio, p_origem, null, null, p_novo);
+  v := public.promo_prever_interna(p_barbearia, p_unidade, p_cliente, v_barb, v_itens, p_inicio, p_origem, null, p_premio, p_novo);
   return coalesce(v, jsonb_build_object('cheio', v_cheio, 'desconto', 0, 'total', v_cheio, 'itens', '[]'::jsonb,
                                         'condicionais', '[]'::jsonb, 'premios', '[]'::jsonb));
+end $$;
+
+-- o preço no link: com o telefone confirmado, vale o cadastro inteiro; sem confirmar, o preço é o certo mas os prêmios não aparecem
+create or replace function public.srv_link_preco(p_barbearia uuid, p_unidade uuid, p_servicos uuid[], p_barbeiro uuid, p_inicio timestamptz,
+  p_telefone text default null, p_sessao_hash text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_tel text := public.normalizar_telefone(p_telefone); v_cli uuid; v jsonb; v_certo boolean;
+begin
+  v_certo := v_tel is not null and public.srv_sessao_telefone(p_barbearia, p_sessao_hash) is not distinct from v_tel;
+  if v_tel is not null and (v_certo or not public.srv_link_exige_codigo(p_barbearia)) then
+    select id into v_cli from public.clientes where barbearia_id = p_barbearia and telefone = v_tel;
+  end if;
+  v := public.srv_prever_preco(p_barbearia, p_unidade, v_cli, p_barbeiro, p_servicos, p_inicio, 'link', v_cli is null);
+  return case when v_certo then v else v - 'premios' end;
 end $$;
 
 -- o cliente quer usar (ou guardar) um prêmio neste horário
@@ -1106,14 +1134,15 @@ begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (
     'promo_aplicar_interna','promo_usar_premio_interna','promo_melhor_interna','promo_automatica_interna','promo_prever_interna',
     'promo_rever_agendamento','promo_rever_agenda','promo_ao_marcar','promo_ao_concluir','promo_bonus_vale','vale_somar_bonus','promo_lista_texto',
-    'promo_reais','promo_nomes','promo_premio_frase','promo_frase','promo_novidade','enfileirar_promocoes','srv_prever_preco','srv_usar_premio','srv_promocoes',
+    'promo_reais','promo_nomes','promo_premio_frase','promo_frase','promo_novidade','enfileirar_promocoes','srv_prever_preco','srv_link_preco','agenda_barbeiro_provavel','srv_usar_premio','srv_promocoes',
     'prever_preco','promo_automatica','agendamento_usar_premio') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
 end $$;
-grant execute on function public.prever_preco(uuid, uuid, uuid, uuid, uuid[], timestamptz, boolean), public.promo_automatica(uuid),
+grant execute on function public.prever_preco(uuid, uuid, uuid, uuid, uuid[], timestamptz, boolean, uuid), public.promo_automatica(uuid),
   public.agendamento_usar_premio(uuid, uuid) to authenticated;
+grant insert (marcadores), update (marcadores) on public.clientes to authenticated;
 
 -- ===== 5) biblioteca =====
 -- os números são sugestão de partida: o dono ajusta antes de ativar

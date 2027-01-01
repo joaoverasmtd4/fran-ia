@@ -4,11 +4,11 @@ import type { Deps } from "../_comum/ambiente.ts";
 import { ErroBanco, type Linha, um } from "../_comum/banco.ts";
 import { registrarErro } from "../_comum/erros.ts";
 import { CORS, erro, json, lerJson } from "../_comum/respostas.ts";
-import { type Contexto, executar, formatar, isoLocal, nomeDeCliente } from "./ferramentas.ts";
+import { type Contexto, executar, formatar, isoLocal, nomeDeCliente, quantoFica } from "./ferramentas.ts";
 import { conversar, montarSistema, PASSAGEM, turnosDe } from "./logica.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const LEITURA = new Set(["ver_horarios", "precos", "endereco_e_horario"]);
+const LEITURA = new Set(["ver_horarios", "precos", "quanto_fica", "endereco_e_horario"]);
 
 interface Horario { agendamento_id: string; inicio: string; barbeiro_id: string | null; servico_ids: string[]; status: string }
 interface Estado { nome: string | null; horarios: Horario[] }
@@ -75,16 +75,20 @@ function ferramentas(estado: Estado, acoes: string[]): typeof executar {
           ctx.feitas.add("marcar");
           const quando = formatar(h.inicio, ctx.fuso);
           acoes.push(`Marcaria ${quando} com ${barbeiro(h.barbeiro_id) ?? "um barbeiro"}`);
-          return { ok: true, agendamento_id: h.agendamento_id, quando, barbeiro: barbeiro(h.barbeiro_id) };
+          return {
+            ok: true, agendamento_id: h.agendamento_id, quando, barbeiro: barbeiro(h.barbeiro_id),
+            ...await quantoFica(deps, ctx, servicos, h.barbeiro_id, h.inicio),
+          };
         }
         case "meus_horarios": {
           if (estado.horarios.length) ctx.viuHorarios = true;
           return {
             ok: true,
-            horarios: estado.horarios.map((h) => ({
+            horarios: await Promise.all(estado.horarios.map(async (h) => ({
               agendamento_id: h.agendamento_id, quando: formatar(h.inicio, ctx.fuso),
               servico_ids: h.servico_ids, inicio: isoLocal(h.inicio, ctx.fuso), status: h.status, barbeiro: barbeiro(h.barbeiro_id),
-            })),
+              ...await quantoFica(deps, ctx, h.servico_ids, h.barbeiro_id, h.inicio),
+            }))),
           };
         }
         case "remarcar": {
@@ -96,7 +100,7 @@ function ferramentas(estado: Estado, acoes: string[]): typeof executar {
           h.barbeiro_id = vaga.barbeiro_id;
           ctx.feitas.add("remarcar");
           acoes.push(`Remarcaria para ${formatar(h.inicio, ctx.fuso)}`);
-          return { ok: true };
+          return { ok: true, ...await quantoFica(deps, ctx, h.servico_ids, h.barbeiro_id, h.inicio) };
         }
         case "cancelar":
         case "confirmar": {
@@ -161,6 +165,7 @@ export async function simular(req: Request, deps: Deps, interno = false): Promis
       barbearia: casa.nome, agora: formatar(agora, fuso), agora_iso: isoLocal(agora, fuso),
       tom: iaConfig?.tom, jeito_de_falar: iaConfig?.jeito_de_falar, regras_da_barbearia: iaConfig?.regras, assunto: "barbearia",
       cliente: estado.nome ? { nome: estado.nome } : "sem cadastro",
+      promocoes: await banco.rpc<Linha>("srv_promocoes", { p_barbearia: id, p_cliente: null }),
       servicos: servicos.map((s) => ({ id: s.id, nome: s.nome, preco: Number(s.preco), minutos: s.duracao_min })),
       barbeiros: barbeiros.map((b) => ({ id: b.id, nome: b.nome })),
       convites_de_encaixe_em_aberto: [],

@@ -4,6 +4,8 @@ import {
   ErroPublico, digitosTelefone, gravarSessao, lerSessao, novoCodigo, pedirPublico,
   type ComHorario, type DadosPublicos,
 } from '../../lib/dados/publico';
+import PrecoPromo from '../../componentes/PrecoPromo';
+import type { Previsao } from '../../lib/precoPromo';
 import { formatarHora, hojeNoFuso, useConsulta } from '../../lib/dados/util';
 import Codigo, { pedirCodigo } from './Codigo';
 import { quando } from './util';
@@ -58,6 +60,16 @@ export default function Marcar({ dados, onMarcado, onOcupado, onMeus }: Props) {
         })
       : null,
     [passo, unidade, escolhidos, barbeiro, ymd],
+  );
+
+  // o mesmo preço que fica no horário e na comanda
+  const preco = useConsulta(
+    passo === 'revisao' && inicio
+      ? () => pedirPublico<{ preco: Previsao }>({
+          acao: 'preco', slug: casa.slug, unidade, servicos: escolhidos, barbeiro: barbeiro || null, inicio, telefone, sessao: sessao?.token,
+        })
+      : null,
+    [passo, unidade, escolhidos, barbeiro, inicio, telefone, sessao?.token],
   );
 
   const ir = (p: Passo) => {
@@ -127,6 +139,17 @@ export default function Marcar({ dados, onMarcado, onOcupado, onMeus }: Props) {
     return (
       <>
         <Titulo>O que vai fazer?</Titulo>
+        {Boolean(dados.promocoes?.length) && (
+          <section aria-label="Promoções" className="border-l-4 border-verde-caixa pl-4">
+            <h2 className="font-placa text-corpo font-semibold">Valendo agora</h2>
+            <ul>
+              {dados.promocoes!.slice(0, 4).map((p) => (
+                <li key={p.nome} className="text-apoio"><strong>{p.nome}:</strong> {p.como_funciona}{p.ate ? `, até ${p.ate.split('-').reverse().join('/')}` : ''}.</li>
+              ))}
+            </ul>
+            <p className="text-apoio text-aco-forte">O desconto entra sozinho no total.</p>
+          </section>
+        )}
         {unidades.length > 1 && (
           <Selecao rotulo="Unidade" value={unidade} onChange={(e) => setUnidade(e.target.value)}
             opcoes={unidades.map((u) => ({ valor: u.id, rotulo: u.nome }))} />
@@ -229,12 +252,10 @@ export default function Marcar({ dados, onMarcado, onOcupado, onMeus }: Props) {
             <span className="font-semibold">{formatarDinheiro((barbeiro && excecao(s.id, barbeiro)?.preco) || s.preco)}</span>
           </li>
         ))}
-        <li className="flex justify-between gap-4 py-2 font-placa text-corpo font-semibold">
-          <span>Total</span>
-          <span>{formatarDinheiro(total)}</span>
-        </li>
       </ul>
-      {varia && <p className="text-apoio text-aco-forte">O valor pode mudar conforme o barbeiro. O certo aparece depois de marcar.</p>}
+      {preco.carregando && <ListraPoste andando rotulo="Conferindo o preço" />}
+      <PrecoPromo rotulo="Total" preco={preco.dados?.preco ?? null} cheio={total} />
+      {varia && !preco.dados && <p className="text-apoio text-aco-forte">O valor pode mudar conforme o barbeiro. O certo aparece depois de marcar.</p>}
       <p>
         Com <strong>{barbeiros.find((b) => b.id === barbeiro)?.nome ?? 'qualquer barbeiro livre'}</strong>.
         <br />

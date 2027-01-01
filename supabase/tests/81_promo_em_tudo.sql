@@ -188,3 +188,29 @@ select t.erro(format('select prever_preco(%L,%L,%L,%L,array[%L]::uuid[],now())',
 select t.erro(format('select srv_promocoes(%L,%L)', t.id('A'), t.id('joao')), 'permission denied');
 select t.erro(format('select srv_prever_preco(%L,%L,%L,%L,array[%L]::uuid[],now())', t.id('A'), t.id('uA'), t.id('joao'), t.id('b1'), t.id('corte')), 'permission denied');
 reset role;
+
+-- ===== link e "qualquer um": o preço mostrado é o que fica no horário =====
+select set_config('request.jwt.claim.sub', t.id('dono_a')::text, true);
+update servicos set preco = 40 where id = t.id('corte');
+insert into servico_barbeiro (barbearia_id, servico_id, barbeiro_id, preco, faz) values (t.id('A'), t.id('corte'), t.id('b2'), 55, true);
+do $$
+declare p uuid; v jsonb; a uuid; i int; v_ini timestamptz; v_reg agendamentos;
+begin
+  p := criar_promocao(t.id('A'), 'Primeira', (select regra from promocao_modelos where numero = 6)); perform ativar_promocao(p);
+  -- a cada vez a agenda escolhe o barbeiro menos cheio: o preço mostrado antes tem de ser o dele
+  for i in 0..3 loop
+    v_ini := t.em('09:00', t.dia() + 3) + make_interval(mins => 30 * i);
+    v := srv_link_preco(t.id('A'), t.id('uA'), array[t.id('corte')], null, v_ini, '4799111000' || i);
+    perform t.ok(not v ? 'premios', 'sem confirmar o telefone, prêmio não aparece');
+    insert into clientes (barbearia_id, nome, telefone) values (t.id('A'), 'Novo ' || i, '4799111000' || i);
+    a := srv_criar_agendamento(t.id('A'), t.id('uA'), (select id from clientes where nome = 'Novo ' || i and barbearia_id = t.id('A')), array[t.id('corte')], null, v_ini, false, 'link');
+    select * into v_reg from agendamentos where id = a;
+    perform t.ok((v->>'cheio')::numeric = v_reg.valor_previsto and (v->>'total')::numeric = (v_reg.promo_prevista->>'total')::numeric and (v->>'desconto')::numeric > 0,
+      format('qualquer um, vez %s: mostrou %s, ficou %s', i, v, v_reg.promo_prevista));
+  end loop;
+  perform t.ok((select count(distinct barbeiro_id) = 2 from agendamentos where barbearia_id = t.id('A') and inicio >= t.em('09:00', t.dia() + 3)), 'passou pelos dois barbeiros');
+  perform encerrar_promocao(p);
+end $$;
+set local role authenticated;
+select t.erro(format('select srv_link_preco(%L,%L,array[%L]::uuid[],null,now())', t.id('A'), t.id('uA'), t.id('corte')), 'permission denied');
+reset role;

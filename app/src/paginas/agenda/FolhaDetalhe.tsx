@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Aviso, Botao, Campo, Etiqueta, Folha, ListraPoste, Selecao, formatarDinheiro, type StatusAgendamento } from '../../componentes/kit';
+import PrecoPromo from '../../componentes/PrecoPromo';
+import type { Previsao } from '../../lib/precoPromo';
 import {
   cancelarAgendamento,
   confirmarAgendamento,
   iniciarAtendimento,
   marcarFalta,
   remarcarAgendamento,
+  usarPremioNoHorario,
 } from '../../lib/dados/agenda';
 import { cancelarSerie, useSerieDoHorario } from '../../lib/dados/serieExemplo';
 import { useAcao, ymdDoInstante } from '../../lib/dados/util';
@@ -82,6 +85,14 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
   );
 
   const aberto = status === 'agendado' || status === 'confirmado';
+  const preco = (item.promo_prevista ?? null) as unknown as Previsao | null;
+  const premio = useAcao(async (qual: string | null) => {
+    await usarPremioNoHorario(item.id, qual);
+    return true;
+  });
+  const separar = async (qual: string | null) => {
+    if (await premio.executar(qual)) onMudou(qual ? 'Prêmio separado para este horário.' : 'Prêmio guardado para outro dia.');
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -111,11 +122,18 @@ function Detalhe({ item, ctx, agora, onMudou }: Omit<Props, 'item' | 'onFechar'>
             <span className="shrink-0">{formatarDinheiro(Number(i.preco))}</span>
           </li>
         ))}
-        <li className="flex items-baseline justify-between gap-4 py-2">
-          <span className="font-semibold">Valor</span>
-          <span className="font-placa text-titulo font-semibold">{formatarDinheiro(Number(item.valor_previsto ?? 0))}</span>
-        </li>
+        <li className="py-2"><PrecoPromo preco={preco} cheio={Number(item.valor_previsto ?? 0)} /></li>
       </ul>
+      {aberto && preco?.premios?.map((p) => (
+        <div key={p.premio_id} className="flex items-center justify-between gap-4">
+          <p className="min-w-0 break-words"><span className="font-semibold">{nome} tem um prêmio:</span> {p.ganha}</p>
+          <Botao variante="secundario" className="shrink-0" disabled={premio.executando} onClick={() => void separar(p.premio_id)}>Usar aqui</Botao>
+        </div>
+      ))}
+      {aberto && item.premio_id && (
+        <Botao variante="texto" disabled={premio.executando} onClick={() => void separar(null)}>Guardar o prêmio para outro dia</Botao>
+      )}
+      {premio.erro && <Aviso tipo="erro">{premio.erro}</Aviso>}
       {status === 'cancelado' && item.motivo_cancelamento && <p className="text-aco-forte">Motivo: {item.motivo_cancelamento}</p>}
 
       {acao.erro && <Aviso tipo="erro">{acao.erro}</Aviso>}
