@@ -42,7 +42,7 @@ export async function conexao(req: Request, deps: Deps): Promise<Response> {
         linha = await banco.inserir("conexoes_whatsapp", { barbearia_id: id, barbeiro_id: barbeiro, instancia });
         try {
           await evo.criarInstancia(instancia, {
-            url: `${deps.urlFuncoes}/whatsapp-entrada`,
+            url: `${deps.urlFuncoes}/whatsapp-entrada?i=${instancia}`,
             segredo: await segredoDaInstancia(deps.segredoWebhook, instancia),
           });
         } catch (e) {
@@ -78,6 +78,10 @@ export async function conexao(req: Request, deps: Deps): Promise<Response> {
       status = "conectando";
     }
     await gravar(status);
+    // só lê as conversas antigas se a pessoa deixou ligado; quem já está conectado não recebe o histórico de novo
+    if (qr && typeof corpo!.ler_antigas === "boolean") {
+      await banco.rpc("srv_leitura_esperar", { p_conexao: linha.id, p_quer: corpo!.ler_antigas });
+    }
     return json({ conexao_id: linha.id, status, qr_base64: qr?.base64 ?? null, codigo: qr?.codigo ?? null });
   } catch (e) {
     await registrarErro(banco, barbearia, "whatsapp-conexao", e);

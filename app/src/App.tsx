@@ -29,6 +29,7 @@ import Promocoes from './paginas/Promocoes';
 import Mentor from './paginas/Mentor';
 import WhatsApp from './paginas/WhatsApp';
 import Conversas from './paginas/Conversas';
+import Oportunidades from './paginas/Oportunidades';
 import TapaFuro from './paginas/TapaFuro';
 import Clube from './paginas/Clube';
 import Fila from './paginas/Fila';
@@ -85,6 +86,7 @@ export default function App() {
                       <Route path="mais/mentor" element={<Mentor />} />
                       <Route path="mais/whatsapp" element={<WhatsApp />} />
                       <Route path="mais/conversas" element={<Conversas />} />
+                      <Route path="mais/oportunidades" element={<Oportunidades />} />
                       <Route path="mais/tapa-furo" element={<TapaFuro />} />
                       <Route path="mais/clube" element={<Clube />} />
                       <Route path="mais/fila" element={<Fila />} />

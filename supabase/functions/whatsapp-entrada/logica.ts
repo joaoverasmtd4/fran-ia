@@ -6,11 +6,14 @@ import { estadoEvolution } from "../_comum/evolution.ts";
 import { erro, json, lerJson } from "../_comum/respostas.ts";
 import { segredoConfere, segredoDaInstancia } from "../_comum/segredo.ts";
 import { atender } from "../atendente/logica.ts";
+import { guardarAntigas, type MensagemAntiga } from "../rotina/leituras.ts";
 
 export const ESPERA_JUNTAR_MS = 8000;
 const ESPERA_ECO_MS = 4000;
 const MAX_AUDIO_B64 = 27_000_000;
 const MAX_IMAGEM_B64 = 7_000_000;
+// o histórico chega em lotes grandes; só aceito depois de conferir o segredo pela instância do endereço
+const MAX_HISTORICO = 60_000_000;
 
 export function lerMensagem(m: Linha): { tipo: "texto" | "audio" | "imagem" | "outro"; texto: string | null } | null {
   let c = m.message ?? {};
@@ -35,16 +38,39 @@ export function telefoneDaChave(k: Linha): string | null {
   return jid.split("@")[0].split(":")[0].replace(/\D/g, "") || null;
 }
 
+// conversas antigas: só texto, só conversa individual, com o número visível
+export function lerAntigas(lote: Linha[]): { mensagens: MensagemAntiga[]; semNumero: number } {
+  const mensagens: MensagemAntiga[] = [], ocultos = new Set<string>();
+  for (const m of lote) {
+    const k = m?.key;
+    const q = Number(m?.messageTimestamp?.low ?? m?.messageTimestamp ?? 0);
+    if (!k?.id || !q) continue;
+    const t = telefoneDaChave(k);
+    if (!t) {
+      if (String(k.remoteJid ?? "").endsWith("@lid")) ocultos.add(String(k.remoteJid));
+      continue;
+    }
+    const lida = lerMensagem(m);
+    if (!lida) continue;
+    const nome = k.fromMe || /^\d+$/.test(String(m.pushName ?? "")) ? null : m.pushName;
+    mensagens.push({ i: String(k.id), t: `+${t}`, b: !!k.fromMe, x: (lida.texto ?? `[${lida.tipo}]`).slice(0, 500), q, n: nome ? String(nome).slice(0, 80) : null });
+  }
+  return { mensagens, semNumero: ocultos.size };
+}
+
 export async function receber(
   req: Request,
   deps: Deps,
   adiar: (p: Promise<unknown>) => void,
 ): Promise<Response> {
   if (req.method !== "POST") return erro("Use POST", 405);
-  const corpo = await lerJson(req, 2_000_000) as Linha | null;
+  const confere = async (i: string) =>
+    !!i && await segredoConfere(req.headers.get("x-fran-segredo"), await segredoDaInstancia(deps.segredoWebhook, i));
+  const noEndereco = new URL(req.url).searchParams.get("i") ?? "";
+  if (noEndereco && !await confere(noEndereco)) return erro("Não autorizado", 401);
+  const corpo = await lerJson(req, noEndereco ? MAX_HISTORICO : 2_000_000) as Linha | null;
   const instancia = typeof corpo?.instance === "string" ? corpo.instance : "";
-  const esperado = instancia ? await segredoDaInstancia(deps.segredoWebhook, instancia) : "";
-  if (!await segredoConfere(req.headers.get("x-fran-segredo"), esperado)) return erro("Não autorizado", 401);
+  if (noEndereco ? instancia !== noEndereco : !await confere(instancia)) return erro("Não autorizado", 401);
 
   const { banco } = deps;
   let barbearia: string | null = null;
@@ -63,6 +89,10 @@ export async function receber(
       await banco.atualizar("conexoes_whatsapp", [["id", "eq", conexao.id]], dados);
       if (status === "conectada") adiar(deps.evo.ausente(instancia).catch((e) => registrarErro(banco, barbearia, "whatsapp-entrada", e)));
       return json({ ok: true });
+    }
+    if (evento === "messages.set") {
+      const { mensagens, semNumero } = lerAntigas(([] as Linha[]).concat(corpo!.data ?? []));
+      return json({ ok: true, guardadas: await guardarAntigas(deps, conexao.id, mensagens, semNumero) });
     }
     if (evento !== "messages.upsert") return json({ ok: true, ignorado: "evento" });
 

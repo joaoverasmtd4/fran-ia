@@ -8,7 +8,7 @@ import {
 import { useUnidadeAtual } from '../lib/unidade';
 import { Carregando } from './cliente/comum';
 
-const ORIGENS: Record<string, string> = { tapa_furo: 'Tapa-furo', retorno: 'Retorno', pos_corte: 'Pós-corte' };
+const ORIGENS: Record<string, string> = { tapa_furo: 'Tapa-furo', retorno: 'Retorno', pos_corte: 'Pós-corte', oportunidade: 'Clientes recuperados' };
 const FIM: Record<string, string> = { preenchido: 'Preenchida', expirado: 'Ninguém pegou', desistiu: 'Parada' };
 const ESTADOS: Record<string, string> = { na_epoca: 'Na época', atrasado: 'Atrasado', sumido: 'Sumido' };
 

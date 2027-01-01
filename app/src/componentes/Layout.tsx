@@ -16,6 +16,7 @@ const TITULOS: Record<string, string> = {
   '/mais/mentor': 'Mentor',
   '/mais/whatsapp': 'WhatsApp e atendente',
   '/mais/conversas': 'Conversas',
+  '/mais/oportunidades': 'Clientes para recuperar',
   '/mais/tapa-furo': 'Tapa-furo e retorno',
   '/mais/clube': 'Clube, pacotes e vale-presente',
   '/mais/fila': 'Fila de espera',
