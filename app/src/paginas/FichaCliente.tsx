@@ -6,7 +6,7 @@ import {
 } from '../componentes/kit';
 import { editarCliente, formatarHora, useAcao, useFichaCliente, type DadosCliente } from '../lib/dados';
 import { useUnidadeAtual } from '../lib/unidade';
-import { CamposCliente, Carregando, FORMULARIO_VAZIO, formatarData, formatarTelefone, traduzirErro } from './cliente/comum';
+import { CamposCliente, Carregando, FORMULARIO_VAZIO, formatarData, formatarTelefone, listaDeGrupos, traduzirErro } from './cliente/comum';
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -74,6 +74,7 @@ export default function FichaCliente() {
       telefone: c.telefone ? formatarTelefone(c.telefone) : '',
       nascimento: c.nascimento ?? '',
       barbeiro: c.barbeiro_preferido_id ?? '',
+      grupos: (c.marcadores ?? []).join(', '),
     });
     setEditando(true);
   }
@@ -90,6 +91,7 @@ export default function FichaCliente() {
       telefone: form.telefone || null,
       nascimento: form.nascimento || null,
       barbeiro_preferido_id: form.barbeiro || null,
+      marcadores: listaDeGrupos(form.grupos),
     });
     if (ok) {
       setEditando(false);
@@ -154,6 +156,7 @@ export default function FichaCliente() {
           <p className="text-aco-forte">Sem telefone. {podeAlterar && 'Edite o cadastro para ligar ou chamar no WhatsApp.'}</p>
         )}
         {c.nascimento && <p className="text-aco-forte">Nascimento: {c.nascimento.split('-').reverse().join('/')}</p>}
+        {Boolean(c.marcadores?.length) && <p className="text-aco-forte">Grupos: {c.marcadores.join(', ')}</p>}
       </div>
 
       <dl className="grid grid-cols-3 gap-4 border-y border-linha py-4">

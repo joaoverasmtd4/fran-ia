@@ -17,7 +17,7 @@ export type Resumo = {
   cashback_gerado: number;
   faturamento: number;
 };
-export type Modelo = { id: string; numero: number; nome: string; descricao: string; regra: Regra; disponivel: boolean; motivo_indisponivel: string | null };
+export type Modelo = { id: string; numero: number; nome: string; descricao: string; regra: Regra; disponivel: boolean; motivo_indisponivel: string | null; categoria: string; pede: string[]; destino: string | null };
 export type Simulacao = {
   situacao: string;
   periodo_dias: number;
@@ -37,7 +37,7 @@ export async function carregarPromocoes(barbeariaId: string) {
   const [promocoes, resumo, modelos, servicos, produtos, barbeiros] = await Promise.all([
     chamar(db.from('promocoes').select('id, nome, regra, status, criado_em').eq('barbearia_id', barbeariaId).order('criado_em', { ascending: false })),
     chamar(db.rpc('promocoes_resumo', { p_barbearia: barbeariaId })),
-    chamar(db.from('promocao_modelos').select('id, numero, nome, descricao, regra, disponivel, motivo_indisponivel').order('numero')),
+    chamar(db.from('promocao_modelos').select('id, numero, nome, descricao, regra, disponivel, motivo_indisponivel, categoria, pede, destino').order('numero')),
     listarServicos(barbeariaId, false),
     listarProdutos(barbeariaId, false),
     listarBarbeiros(barbeariaId, false),
@@ -89,6 +89,8 @@ export type AvaliacaoComanda = {
 
 export async function avaliarComanda(comandaId: string) {
   const db = cliente();
+  // a melhor promoção entra sozinha; só refaz a conta quando itens ou cliente mudaram
+  const mudouTotal = await chamar(db.rpc('promo_automatica', { p_comanda: comandaId }));
   const [avaliacao, usados] = await Promise.all([
     chamar(db.rpc('avaliar_promocoes_comanda', { p_comanda: comandaId })),
     chamar(db.from('promocao_premios').select('id, promocao_id, na_hora, aplicacao').eq('comanda_uso_id', comandaId).eq('status', 'usado')),
@@ -97,6 +99,7 @@ export async function avaliarComanda(comandaId: string) {
   const nomes = ids.length ? await chamar(db.from('promocoes').select('id, nome, regra').in('id', ids)) : [];
   return {
     ...(avaliacao as unknown as AvaliacaoComanda),
+    mudouTotal,
     // desconto aplicado que não soma: o banco não dá cashback que também não soma
     temDescontoExclusivo: nomes.some((n) => !(n.regra as unknown as Regra).limite?.acumula),
     // prêmios ganhos antes e já colocados nesta comanda (o desconto na hora já vem em "promocoes")

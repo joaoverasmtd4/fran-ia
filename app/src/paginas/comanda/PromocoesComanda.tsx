@@ -1,5 +1,5 @@
 // Promoções, prêmios e cashback do cliente na comanda aberta. Regras e contas vêm do banco.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Aviso, Botao, Campo, ListraPoste, formatarDinheiro } from '../../componentes/kit';
 import { aplicarPromocao, avaliarComanda, retirarPromocao, usarPremio } from '../../lib/dados/promocoes';
 import { paraCentavos, useAcao, useConsulta } from '../../lib/dados/util';
@@ -30,6 +30,11 @@ export default function PromocoesComanda({ comandaId, clienteId, total, chave, o
     }
   });
   const d = consulta.dados;
+  const avisar = useRef(onMudou);
+  avisar.current = onMudou;
+  useEffect(() => {
+    if (d?.mudouTotal) avisar.current();
+  }, [d]);
 
   if (!d) {
     return consulta.erro

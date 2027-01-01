@@ -133,6 +133,8 @@ export type Database = {
           marcado_em: string | null
           motivo_cancelamento: string | null
           origem: string
+          premio_id: string | null
+          promo_prevista: Json | null
           serie_id: string | null
           sinal_expira_em: string | null
           sinal_pago: number
@@ -158,6 +160,8 @@ export type Database = {
           marcado_em?: string | null
           motivo_cancelamento?: string | null
           origem?: string
+          premio_id?: string | null
+          promo_prevista?: Json | null
           serie_id?: string | null
           sinal_expira_em?: string | null
           sinal_pago?: number
@@ -182,6 +186,8 @@ export type Database = {
           marcado_em?: string | null
           motivo_cancelamento?: string | null
           origem?: string
+          premio_id?: string | null
+          promo_prevista?: Json | null
           serie_id?: string | null
           sinal_expira_em?: string | null
           sinal_pago?: number
@@ -869,6 +875,7 @@ export type Database = {
           lista_negra: boolean
           lista_negra_desde: string | null
           lista_negra_saiu_em: string | null
+          marcadores: string[]
           nascimento: string | null
           nome: string
           proxima_data_prevista: string | null
@@ -895,6 +902,7 @@ export type Database = {
           lista_negra?: boolean
           lista_negra_desde?: string | null
           lista_negra_saiu_em?: string | null
+          marcadores?: string[]
           nascimento?: string | null
           nome: string
           proxima_data_prevista?: string | null
@@ -920,6 +928,7 @@ export type Database = {
           lista_negra?: boolean
           lista_negra_desde?: string | null
           lista_negra_saiu_em?: string | null
+          marcadores?: string[]
           nascimento?: string | null
           nome?: string
           proxima_data_prevista?: string | null
@@ -1286,12 +1295,14 @@ export type Database = {
           id: string
           numero: number
           primeira_fechada_em: string | null
+          promo_ao_fechar: undefined | null
+          promo_ao_reabrir: undefined | null
+          promo_chave: string | null
+          promo_recusadas: string[]
           status: string
           subtotal: number
           total: number
           unidade_id: string
-          promo_ao_fechar: undefined | null
-          promo_ao_reabrir: undefined | null
         }
         ComputedFields: "promo_ao_fechar" | "promo_ao_reabrir"
         Insert: {
@@ -1309,6 +1320,8 @@ export type Database = {
           id?: string
           numero: number
           primeira_fechada_em?: string | null
+          promo_chave?: string | null
+          promo_recusadas?: string[]
           status?: string
           subtotal?: number
           total?: number
@@ -1329,6 +1342,8 @@ export type Database = {
           id?: string
           numero?: number
           primeira_fechada_em?: string | null
+          promo_chave?: string | null
+          promo_recusadas?: string[]
           status?: string
           subtotal?: number
           total?: number
@@ -3641,34 +3656,43 @@ export type Database = {
       }
       promocao_modelos: {
         Row: {
+          categoria: string
           criado_em: string
           descricao: string
+          destino: string | null
           disponivel: boolean
           id: string
           motivo_indisponivel: string | null
           nome: string
           numero: number
+          pede: Json
           regra: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
+          categoria?: string
           criado_em?: string
           descricao: string
+          destino?: string | null
           disponivel?: boolean
           id?: string
           motivo_indisponivel?: string | null
           nome: string
           numero: number
+          pede?: Json
           regra: NonNullable<Json>
         }
         Update: {
+          categoria?: string
           criado_em?: string
           descricao?: string
+          destino?: string | null
           disponivel?: boolean
           id?: string
           motivo_indisponivel?: string | null
           nome?: string
           numero?: number
+          pede?: Json
           regra?: NonNullable<Json>
         }
         Relationships: []
@@ -4425,6 +4449,7 @@ export type Database = {
       vales_presente: {
         Row: {
           barbearia_id: string
+          bonus: number
           codigo: string
           comprador: string | null
           criado_em: string
@@ -4439,6 +4464,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           barbearia_id: string
+          bonus?: number
           codigo: string
           comprador?: string | null
           criado_em?: string
@@ -4452,6 +4478,7 @@ export type Database = {
         }
         Update: {
           barbearia_id?: string
+          bonus?: number
           codigo?: string
           comprador?: string | null
           criado_em?: string
@@ -4570,7 +4597,25 @@ export type Database = {
         Args: { p_cliente: string }
         Returns: undefined
       }
+      agendamento_usar_premio: {
+        Args: { p_agendamento: string; p_premio: string | null }
+        Returns: Json
+      }
       autenticar_totem: { Args: { p_token: string }; Returns: Json }
+      prever_preco: {
+        Args: {
+          p_barbearia: string
+          p_barbeiro: string | null
+          p_cliente: string | null
+          p_inicio: string
+          p_novo?: boolean
+          p_premio?: string | null
+          p_servicos: string[]
+          p_unidade: string
+        }
+        Returns: Json
+      }
+      promo_automatica: { Args: { p_comanda: string }; Returns: boolean }
       avaliar_promocoes_comanda: { Args: { p_comanda: string }; Returns: Json }
       beneficios_do_cliente: { Args: { p_cliente: string }; Returns: Json }
       cabe_na_jornada: {

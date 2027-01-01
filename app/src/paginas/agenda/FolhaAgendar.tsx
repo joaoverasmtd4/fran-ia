@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Aviso, Bolinha, Botao, Caixinha, Campo, Folha, Linha, ListraPoste, Selecao, formatarDinheiro } from '../../componentes/kit';
-import { criarAgendamento } from '../../lib/dados/agenda';
+import PrecoPromo from '../../componentes/PrecoPromo';
+import { criarAgendamento, preverPreco, usarPremioNoHorario } from '../../lib/dados/agenda';
 import { useBuscaClientes, useCriarCliente } from '../../lib/dados/clientes';
 import { criarSerie, type ResultadoSerie } from '../../lib/dados/serieExemplo';
-import { somarDias, useAcao, ymdDoInstante } from '../../lib/dados/util';
+import { somarDias, useAcao, useConsulta, ymdDoInstante } from '../../lib/dados/util';
 import { SO_ETAPA_1 } from '../../lib/etapas';
 import { gerarUuid } from '../../lib/ids';
 import GradeHorarios, { useLivres } from './GradeHorarios';
@@ -100,7 +101,21 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
   const duracao = escolhidos.reduce((t, s) => t + s.duracao, 0);
   const podeVariar = !barbeiroId && excecoes.some((e) => servicoIds.includes(e.servico_id) && (e.preco !== null || e.duracao_min !== null));
 
-  const ocupado = criar.executando || serie.executando;
+  // Preço com promoção: o mesmo que a comanda vai cobrar.
+  const [premioId, setPremioId] = useState<string | null>(null);
+  const prever = (premio: string | null) =>
+    etapa === 'revisao' && inicio !== null && pessoa?.id
+      ? () => preverPreco({ barbeariaId, unidadeId, clienteId: pessoa.id, barbeiroId, servicoIds, inicio: new Date(inicio).toISOString(), premioId: premio })
+      : null;
+  const previsto = useConsulta(prever(null), [etapa, inicio, pessoa?.id, barbeiroId, servicoIds.join(',')]);
+  const comPremio = useConsulta(premioId ? prever(premioId) : null, [etapa, inicio, pessoa?.id, barbeiroId, servicoIds.join(','), premioId]);
+  const preco = (premioId ? comPremio.dados : previsto.dados) ?? null;
+  const separar = useAcao(async (id: string, premio: string) => {
+    await usarPremioNoHorario(id, premio);
+    return true;
+  });
+
+  const ocupado = criar.executando || serie.executando || separar.executando;
 
   const voltar = () => {
     criar.limparErro();
@@ -149,7 +164,9 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
       inicio: new Date(inicio).toISOString(),
       barbeiroEscolhido: barbeiroId !== null,
     });
-    if (id) onAgendado(dia, `Agendado: ${pessoa?.nome ?? 'sem cliente'}, ${diaPorExtenso(dia)} às ${hora(inicio, fuso)}.`);
+    if (!id) return;
+    const semPremio = premioId !== null && !(await separar.executar(id, premioId));
+    onAgendado(dia, `Agendado: ${pessoa?.nome ?? 'sem cliente'}, ${diaPorExtenso(dia)} às ${hora(inicio, fuso)}.${semPremio ? ' O prêmio não foi separado: toque no horário para tentar de novo.' : ''}`);
   };
 
   if (resultado) {
@@ -195,6 +212,7 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
           barbeariaId={barbeariaId}
           onEscolher={(c) => {
             setPessoa(c);
+            setPremioId(null);
             setEtapa('servicos');
           }}
         />
@@ -324,14 +342,21 @@ function Passo({ preset, diaInicial, ctx, onAgendado }: Omit<Props, 'aberta' | '
             <Item rotulo="Quando" valor={`${diaPorExtenso(dia)}, ${hora(inicio, fuso)}`} />
             <Item rotulo="Duração" valor={duracaoTexto(duracao)} />
           </dl>
-          <p className="mt-4 flex items-baseline justify-between gap-4">
-            <span className="font-semibold">Valor</span>
-            <span className="font-placa text-titulo font-semibold">{formatarDinheiro(total)}</span>
-          </p>
-          {podeVariar && <p className="text-apoio text-aco-forte">Pode mudar conforme o barbeiro que atender.</p>}
+          <div className="mt-4">
+            <PrecoPromo preco={preco} cheio={total} />
+            {(previsto.carregando || comPremio.carregando) && <ListraPoste andando rotulo="Conferindo promoções" />}
+          </div>
+          {!repetir && previsto.dados?.premios?.map((p) => (
+            <Caixinha key={p.premio_id} rotulo={`Usar o prêmio: ${p.ganha}`} checked={premioId === p.premio_id} disabled={ocupado}
+              onChange={(e) => setPremioId(e.target.checked ? p.premio_id : null)} />
+          ))}
+          {repetir && preco !== null && Number(preco.desconto) > 0 && (
+            <p className="text-apoio text-aco-forte">Este é o valor do primeiro. Cada data faz a própria conta.</p>
+          )}
+          {podeVariar && !preco && <p className="text-apoio text-aco-forte">Pode mudar conforme o barbeiro que atender.</p>}
           {!SO_ETAPA_1 && (
             <div className="mt-2">
-              <Caixinha rotulo="Repetir este horário" checked={repetir} disabled={ocupado} onChange={(e) => setRepetir(e.target.checked)} />
+              <Caixinha rotulo="Repetir este horário" checked={repetir} disabled={ocupado} onChange={(e) => { setRepetir(e.target.checked); setPremioId(null); }} />
               {repetir && (
                 <div>
                   <div className="grid grid-cols-2 gap-4">

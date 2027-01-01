@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Aviso, Botao, Folha, Linha, ListraPoste, Vazio } from '../componentes/kit';
 import { useBarbearia } from '../lib/barbearia';
-import { carregarPromocoes, type Situacao } from '../lib/dados/promocoes';
+import { carregarPromocoes, type Modelo, type Situacao } from '../lib/dados/promocoes';
 import { useConsulta } from '../lib/dados/util';
 import Conversa from './promocoes/Conversa';
 import Detalhe from './promocoes/Detalhe';
@@ -13,7 +13,7 @@ const VAZIO: Record<Situacao, string> = {
   ativa: 'Nenhuma promoção ativa', pausada: 'Nenhuma promoção pausada', rascunho: 'Nenhum rascunho', encerrada: 'Nenhuma promoção encerrada',
 };
 
-type Aberta = null | { tipo: 'fran' } | { tipo: 'modelos' } | { tipo: 'form'; id?: string; nome: string; regra: Regra } | { tipo: 'detalhe'; id: string };
+type Aberta = null | { tipo: 'fran' } | { tipo: 'modelos' } | { tipo: 'form'; id?: string; nome: string; regra: Regra; pede?: string[] } | { tipo: 'detalhe'; id: string };
 
 export default function Promocoes() {
   const { atual, ehGestor, carregando } = useBarbearia();
@@ -87,20 +87,8 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
           <Conversa barbeariaId={barbeariaId} nomes={d.nomes} onUsar={(nome, regra) => setAberta({ tipo: 'form', nome, regra })} />
         )}
         {aberta?.tipo === 'modelos' && (
-          <ul className="divide-y divide-linha">
-            {d.modelos.map((m) => (
-              <li key={m.id}>
-                {m.disponivel ? (
-                  <Linha titulo={m.nome} apoio={m.descricao} onClick={() => setAberta({ tipo: 'form', nome: m.nome, regra: m.regra })} />
-                ) : (
-                  <button type="button" disabled className="block w-full py-2 text-left text-aco-forte">
-                    <span className="block font-semibold opacity-70">{m.nome}</span>
-                    <span className="block text-apoio">Indisponível: {m.motivo_indisponivel}</span>
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+          <Modelos modelos={d.modelos} usados={new Set(d.promocoes.filter((p) => p.status === 'ativa').map((p) => p.nome))}
+            onEscolher={(m) => setAberta({ tipo: 'form', nome: m.nome, regra: m.regra, pede: m.pede })} />
         )}
         {aberta?.tipo === 'form' && <Formulario barbeariaId={barbeariaId} nomes={d.nomes} inicial={aberta} onPronto={pronto} />}
         {escolhida && (
@@ -108,6 +96,49 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
             onEditar={() => setAberta({ tipo: 'form', id: escolhida.id, nome: escolhida.nome, regra: escolhida.regra })} />
         )}
       </Folha>
+    </div>
+  );
+}
+
+// Modelos por objetivo: o dono pensa no que quer resolver, não no tipo de regra.
+function Modelos({ modelos, usados, onEscolher }: { modelos: Modelo[]; usados: Set<string>; onEscolher: (m: Modelo) => void }) {
+  const grupos = [...new Set(modelos.map((m) => m.categoria))];
+  const [grupo, setGrupo] = useState<string | null>(null);
+  if (grupo === null) {
+    return (
+      <div>
+        <p className="mb-2 text-aco-forte">{modelos.length} modelos prontos. O que você quer?</p>
+        <ul className="divide-y divide-linha border-y border-linha">
+          {grupos.map((g) => {
+            const dele = modelos.filter((m) => m.categoria === g);
+            return (
+              <li key={g}>
+                <Linha titulo={g} apoio={dele.slice(0, 3).map((m) => m.nome).join(', ')} valor={<span className="font-placa text-corpo font-semibold">{dele.length}</span>}
+                  onClick={() => setGrupo(g)} />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <Botao variante="texto" onClick={() => setGrupo(null)}>Ver todos os objetivos</Botao>
+      <h3 className="mt-2 font-placa text-titulo font-semibold">{grupo}</h3>
+      <ul className="divide-y divide-linha border-y border-linha">
+        {modelos.filter((m) => m.categoria === grupo).map((m) => (
+          <li key={m.id}>
+            {m.destino ? (
+              <Linha titulo={m.nome} apoio={`${m.descricao}. Abre o clube.`} para={m.destino} />
+            ) : m.disponivel ? (
+              <Linha titulo={m.nome} apoio={m.descricao} valor={usados.has(m.nome) ? <span className="text-apoio text-verde-caixa">Ativa</span> : undefined} onClick={() => onEscolher(m)} />
+            ) : (
+              <Linha titulo={m.nome} apoio={`Indisponível: ${m.motivo_indisponivel}`} />
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -41,11 +41,9 @@ function idsDeFora(regra: Linha, validos: Set<string>): boolean {
     .flatMap((l) => Array.isArray(l) ? l : []).some((i) => !validos.has(String(i)));
 }
 
-// peças que o banco aceita, mas que ainda não funcionam na prática
+// peça que o banco aceita, mas que não funciona sozinha: pontos é "valor gasto" contado em pontos
 function aindaNaoExiste(regra: Linha): string | null {
-  if (regra.gatilho?.tipo === "assinante_clube" || regra.condicoes?.tipo_cliente === "assinante") return "promoção para assinante do clube";
-  if (regra.premio?.tipo === "pontos") return "pontos";
-  return null;
+  return regra.premio?.tipo === "pontos" ? "pontos soltos, sem um prêmio no fim" : null;
 }
 
 export async function promoIa(req: Request, deps: DepsPromo): Promise<Response> {

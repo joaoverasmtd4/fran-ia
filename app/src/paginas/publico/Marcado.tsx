@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Aviso, Botao, Folha, formatarDinheiro } from '../../componentes/kit';
+import { Aviso, Botao, Folha } from '../../componentes/kit';
+import PrecoPromo from '../../componentes/PrecoPromo';
 import { pedirPublico, type ComHorario } from '../../lib/dados/publico';
 import { useAcao } from '../../lib/dados/util';
 import { arquivoIcs, baixar, copiar, quando } from './util';
@@ -37,7 +38,6 @@ export default function Marcado({ dados, codigo, novo, onMudou, onOutro }: Props
           {[
             ['Serviço', h.servicos.join(' + ')],
             ['Barbeiro', h.barbeiro],
-            ['Valor', formatarDinheiro(h.valor)],
             ...(h.endereco ? [['Endereço', h.endereco]] : []),
           ].map(([r, v]) => (
             <div key={r} className="flex justify-between gap-4 py-2">
@@ -46,6 +46,7 @@ export default function Marcado({ dados, codigo, novo, onMudou, onOutro }: Props
             </div>
           ))}
         </dl>
+        <div className="mt-2"><PrecoPromo preco={h.promo ?? null} cheio={h.valor} /></div>
       </section>
 
       {vivo && (

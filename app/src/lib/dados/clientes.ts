@@ -2,7 +2,7 @@ import { ErroDados, chamar, chamarOpcional, cliente, dobrarTexto, somenteDigitos
 
 // Colunas de clientes lidas pela tela. Totais e saldo mudam só pelas funções do banco.
 const COLUNAS_CLIENTE =
-  'id, barbearia_id, nome, telefone, nascimento, barbeiro_preferido_id, indicado_por_id, lista_negra, aceita_mensagens, contato_pessoal, total_atendimentos, total_gasto, faltas, saldo_cashback, ultimo_atendimento_em, proxima_data_prevista, ciclo_dias, ciclo_confianca, criado_em' as const;
+  'id, barbearia_id, nome, telefone, nascimento, barbeiro_preferido_id, indicado_por_id, lista_negra, aceita_mensagens, contato_pessoal, total_atendimentos, total_gasto, faltas, marcadores, saldo_cashback, ultimo_atendimento_em, proxima_data_prevista, ciclo_dias, ciclo_confianca, criado_em' as const;
 
 const LIMITE_BUSCA_NOME = 500;
 
@@ -15,6 +15,7 @@ export type DadosCliente = {
   lista_negra?: boolean;
   aceita_mensagens?: boolean;
   contato_pessoal?: boolean;
+  marcadores?: string[];
 };
 
 // Busca por nome (sem acento, sem maiúscula) ou por pedaço do telefone.
@@ -65,6 +66,7 @@ export async function criarCliente(barbeariaId: string, dados: DadosCliente): Pr
         lista_negra: dados.lista_negra ?? false,
         aceita_mensagens: dados.aceita_mensagens ?? true,
         contato_pessoal: dados.contato_pessoal ?? false,
+        marcadores: dados.marcadores ?? [],
       })
       .select('id'),
   );

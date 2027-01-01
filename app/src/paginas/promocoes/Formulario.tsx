@@ -3,13 +3,14 @@ import { Aviso, Botao, Caixinha, Campo, Selecao, formatarDinheiro } from '../../
 import { mudarSituacao, salvarRascunho, simular, type Nomes, type Opcao, type Simulacao } from '../../lib/dados/promocoes';
 import { novoIdTentativa, useAcao } from '../../lib/dados/util';
 import {
-  DIAS, FORMAS, GATILHOS, PREMIOS, frase, gatilhoPadrao, normalizar, podeSerNaHora, premioPadrao, quandoVale, type Regra,
+  DIAS, FORMAS, GATILHOS, ORIGENS, PREMIOS, faltaEscolher, frase, gatilhoPadrao, normalizar, podeSerNaHora, premioPadrao, quandoVale, type Regra,
 } from './regra';
 
 type Props = {
   barbeariaId: string;
   nomes: Nomes;
-  inicial: { id?: string; nome: string; regra: Regra };
+  /** pede: o que o modelo deixa para o dono escolher. */
+  inicial: { id?: string; nome: string; regra: Regra; pede?: string[] };
   onPronto: (mensagem: string) => void;
 };
 
@@ -79,6 +80,7 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
   const c = regra.condicoes ?? {};
   const l = regra.limite ?? {};
   const limpa = normalizar(regra);
+  const falta = faltaEscolher(regra, inicial.pede ?? []);
   const chave = JSON.stringify(limpa);
   const resultado = simulacao?.de === chave ? simulacao.r : null;
 
@@ -102,17 +104,31 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
   return (
     <div className="flex flex-col gap-4">
       <p className="border-l-4 border-azul-poste pl-4" aria-live="polite">{frase(limpa, nomes)}</p>
+      {falta.length > 0 && <Aviso>Para esta promoção funcionar, escolha {falta.join(' e ')}.</Aviso>}
       <Campo rotulo="Nome da promoção" value={nome} onChange={(e) => setNome(e.target.value)} />
 
       <Parte titulo="Quando vale">
-        <Selecao rotulo="Acontece" value={g.tipo} opcoes={opcoes(GATILHOS)} onChange={(e) => setRegra((r) => ({ ...r, gatilho: gatilhoPadrao(e.target.value) }))} />
+        <Selecao rotulo="Acontece" value={g.tipo} opcoes={opcoes(GATILHOS)} onChange={(e) => {
+          const tipo = e.target.value;
+          setRegra((r) => ({
+            ...r, gatilho: gatilhoPadrao(tipo),
+            premio: (tipo === 'compra_vale') === (r.premio.tipo === 'bonus_vale') ? r.premio : premioPadrao(tipo === 'compra_vale' ? 'bonus_vale' : 'desconto_pct'),
+          }));
+        }} />
         {g.tipo === 'a_cada_n_servicos' && (
           <>
             <Numero rotulo="Quantos serviços" valor={g.n} onValor={(n) => { gat({ n }); if (n) setNome((x) => x.replace(/(a cada )\d+/i, `$1${n}`)); }} />
             <Varios rotulo="Só contam estes serviços (nenhum marcado = todos)" opcoes={pares(nomes.servicos)} marcados={g.servicos ?? []} onMudar={(servicos) => gat({ servicos })} />
           </>
         )}
-        {g.tipo === 'valor_gasto' && <Numero rotulo="Valor em reais" valor={g.valor} onValor={(valor) => gat({ valor })} />}
+        {g.tipo === 'valor_gasto' && (
+          <>
+            <Numero rotulo={regra.aviso?.em_pontos ? 'Quantos pontos' : 'Valor em reais'} valor={g.valor} onValor={(valor) => gat({ valor })} />
+            <Caixinha rotulo="Mostrar em pontos (1 real = 1 ponto)" checked={Boolean(regra.aviso?.em_pontos)}
+              onChange={(e) => { const em_pontos = e.target.checked; setRegra((r) => ({ ...r, aviso: { ...r.aviso, em_pontos } })); }} />
+          </>
+        )}
+        {g.tipo === 'compra_vale' && <Numero rotulo="Vale a partir de (R$)" valor={g.valor} onValor={(valor) => gat({ valor })} />}
         {g.tipo === 'aniversario' && (
           <Selecao rotulo="Vale no" value={g.periodo ?? 'mes'} opcoes={opcoes([['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']])} onChange={(e) => gat({ periodo: e.target.value })} />
         )}
@@ -137,8 +153,13 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
         )}
         {g.tipo === 'servicos_juntos' && (
           <>
-            <Varios rotulo="Quais serviços (2 ou mais)" opcoes={pares(nomes.servicos)} marcados={g.servicos ?? []} onMudar={(servicos) => gat({ servicos, quantidade: servicos.length ? undefined : 2 })} />
-            {!g.servicos?.length && <Numero rotulo="Ou qualquer combinação de quantos serviços" valor={g.quantidade} onValor={(quantidade) => gat({ quantidade })} />}
+            <Varios rotulo="Quais serviços (2 ou mais)" opcoes={pares(nomes.servicos)} marcados={g.servicos ?? []} onMudar={(servicos) => gat({ servicos, quantidade: servicos.length ? undefined : 2, mesmo_servico: undefined })} />
+            {!g.servicos?.length && (
+              <>
+                <Numero rotulo="Ou a partir de quantos serviços" ajuda="Com 1, vale em qualquer atendimento." valor={g.quantidade} onValor={(quantidade) => gat({ quantidade })} />
+                <Caixinha rotulo="Precisa ser o mesmo serviço (pai e filho, amigos)" checked={Boolean(g.mesmo_servico)} onChange={(e) => gat({ mesmo_servico: e.target.checked || undefined })} />
+              </>
+            )}
           </>
         )}
         {g.tipo === 'data_especial' && (
@@ -151,9 +172,23 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
       </Parte>
 
       <Parte titulo="O que o cliente ganha">
-        <Selecao rotulo="Prêmio" value={p.tipo} opcoes={opcoes(PREMIOS)} onChange={(e) => setRegra((r) => ({ ...r, premio: premioPadrao(e.target.value) }))} />
+        {p.tipo === 'bonus_vale' ? (
+          <>
+            <Selecao rotulo="Bônus no vale em" value={p.valor !== undefined ? 'valor' : 'pct'} opcoes={opcoes([['valor', 'Reais'], ['pct', 'Porcentagem']])} onChange={(e) => pre(e.target.value === 'pct' ? { valor: undefined, pct: 10 } : { pct: undefined, valor: 10 })} />
+            {p.valor !== undefined ? <Numero key="bv" rotulo="Reais a mais" valor={p.valor} onValor={(valor) => pre({ valor: valor ?? 0 })} />
+              : <Numero key="bp" rotulo="Porcentagem a mais" valor={p.pct} onValor={(pct) => pre({ pct: pct ?? 0 })} />}
+          </>
+        ) : <Selecao rotulo="Prêmio" value={p.tipo} opcoes={opcoes(PREMIOS)} onChange={(e) => setRegra((r) => ({ ...r, premio: premioPadrao(e.target.value) }))} />}
         {(p.tipo === 'servico_gratis' || p.tipo === 'servico_extra') && (
           <Selecao rotulo="Qual serviço" vazio={p.tipo === 'servico_gratis' ? 'O mais caro da comanda' : 'O mais barato da comanda'} value={p.servico_id ?? ''} opcoes={nomes.servicos.map((s) => ({ valor: s.id, rotulo: s.nome }))} onChange={(e) => pre({ servico_id: e.target.value })} />
+        )}
+        {p.tipo === 'preco_fixo' && (
+          <>
+            {!(g.tipo === 'servicos_juntos' && g.servicos?.length) && (
+              <Selecao rotulo="Qual serviço" vazio="O mais caro da comanda" value={p.servico_id ?? ''} opcoes={nomes.servicos.map((s) => ({ valor: s.id, rotulo: s.nome }))} onChange={(e) => pre({ servico_id: e.target.value })} />
+            )}
+            <Numero rotulo="Sai por (R$)" valor={p.valor} onValor={(valor) => pre({ valor })} />
+          </>
         )}
         {p.tipo === 'desconto_pct' && !p.escala && <Numero rotulo="Porcentagem" valor={p.pct} onValor={(pct) => pre({ pct })} />}
         {p.tipo === 'desconto_pct' && p.escala?.map((e, i) => (
@@ -161,7 +196,7 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
         ))}
         {p.tipo === 'desconto_valor' && <Numero rotulo="Desconto em reais" valor={p.valor} onValor={(valor) => pre({ valor })} />}
         {(p.tipo === 'desconto_pct' || p.tipo === 'desconto_valor') && (
-          <Selecao rotulo="Desconto sobre" value={p.alvo ?? 'comanda'} opcoes={opcoes([['comanda', 'A comanda toda'], ['servico', 'Só serviços'], ['produto', 'Só produtos']])} onChange={(e) => pre({ alvo: e.target.value })} />
+          <Selecao rotulo="Desconto sobre" value={p.alvo ?? 'comanda'} opcoes={opcoes([['comanda', 'A comanda toda'], ['servico', 'Só serviços'], ['produto', 'Só produtos'], ['mais_barato', 'Só o serviço mais barato']])} onChange={(e) => pre({ alvo: e.target.value })} />
         )}
         {p.tipo === 'cashback' && (
           <>
@@ -197,7 +232,12 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
           </div>
           <Numero rotulo="Valor mínimo da comanda (R$)" valor={c.valor_minimo} onValor={(valor_minimo) => con({ valor_minimo })} />
           <Varios rotulo="Só pagando com" opcoes={FORMAS} marcados={c.formas_pagamento ?? []} onMudar={(formas_pagamento) => con({ formas_pagamento })} />
-          <Selecao rotulo="Tipo de cliente" vazio="Todos" value={c.tipo_cliente ?? ''} opcoes={opcoes([['novo', 'Só cliente novo'], ['recorrente', 'Só quem já veio']])} onChange={(e) => con({ tipo_cliente: e.target.value })} />
+          <Selecao rotulo="Tipo de cliente" vazio="Todos" value={c.tipo_cliente ?? ''} opcoes={opcoes([['novo', 'Só cliente novo'], ['recorrente', 'Só quem já veio'], ['assinante', 'Só assinante do clube']])} onChange={(e) => con({ tipo_cliente: e.target.value })} />
+          <Campo rotulo="Só para um grupo" ajuda="O mesmo nome que está em Grupos, na ficha do cliente. Ex.: Estudante." maxLength={40} value={c.marcador ?? ''} onChange={(e) => con({ marcador: e.target.value })} />
+          <Varios rotulo="Só marcando por" opcoes={ORIGENS} marcados={c.origem ?? []} onMudar={(origem) => con({ origem })} />
+          <Numero rotulo="Marcando com quantos dias de antecedência" valor={c.antecedencia_dias} onValor={(antecedencia_dias) => con({ antecedencia_dias })} />
+          <Caixinha rotulo="Só se chegar no horário" checked={Boolean(c.no_horario)} onChange={(e) => con({ no_horario: e.target.checked || undefined })} />
+          <Caixinha rotulo="Só se deixar o próximo horário marcado" checked={Boolean(c.proximo_marcado)} onChange={(e) => con({ proximo_marcado: e.target.checked || undefined })} />
         </div>
       </details>
 
@@ -220,7 +260,7 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
 
       <Parte titulo="Simulação">
         {!resultado && <p className="text-aco-forte">Antes de ativar, veja o que esta regra teria feito nos últimos 90 dias.</p>}
-        <Botao variante="secundario" largo carregando={acaoSimular.executando} onClick={() => void acaoSimular.executar()}>
+        <Botao variante="secundario" largo disabled={falta.length > 0} carregando={acaoSimular.executando} onClick={() => void acaoSimular.executar()}>
           {acaoSimular.executando ? 'Simulando…' : resultado ? 'Simular de novo' : 'Simular'}
         </Botao>
         {resultado && (resultado.situacao !== 'ok' ? (
@@ -239,7 +279,7 @@ export default function Formulario({ barbeariaId, nomes, inicial, onPronto }: Pr
       </Parte>
 
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
-      <Botao largo disabled={!resultado || !nome.trim()} carregando={acaoSalvar.executando} onClick={() => { acaoSimular.limparErro(); void acaoSalvar.executar(true); }}>
+      <Botao largo disabled={!resultado || !nome.trim() || falta.length > 0} carregando={acaoSalvar.executando} onClick={() => { acaoSimular.limparErro(); void acaoSalvar.executar(true); }}>
         {acaoSalvar.executando ? 'Salvando…' : 'Ativar promoção'}
       </Botao>
       <Botao variante="secundario" largo disabled={!nome.trim() || acaoSalvar.executando} onClick={() => void acaoSalvar.executar(false)}>Salvar rascunho</Botao>

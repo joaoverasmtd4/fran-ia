@@ -8,7 +8,7 @@ function listarAgendaPeriodo(barbeariaId: string, unidadeId: string, de: string,
     cliente()
       .from('agendamentos')
       .select(
-        'id, barbearia_id, unidade_id, barbeiro_id, cliente_id, comanda_id, inicio, fim, status, origem, barbeiro_escolhido, valor_previsto, sinal_pago, motivo_cancelamento, cancelado_em, barbeiro:barbeiros(id, nome, cor), cliente:clientes(id, nome, telefone), itens:agendamento_servicos(id, servico_id, duracao_min, preco, servico:servicos(id, nome))',
+        'id, barbearia_id, unidade_id, barbeiro_id, cliente_id, comanda_id, inicio, fim, status, origem, barbeiro_escolhido, valor_previsto, promo_prevista, premio_id, sinal_pago, motivo_cancelamento, cancelado_em, barbeiro:barbeiros(id, nome, cor), cliente:clientes(id, nome, telefone), itens:agendamento_servicos(id, servico_id, duracao_min, preco, servico:servicos(id, nome))',
       )
       .eq('barbearia_id', barbeariaId)
       .eq('unidade_id', unidadeId)

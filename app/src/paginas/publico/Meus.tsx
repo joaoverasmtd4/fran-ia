@@ -103,7 +103,7 @@ function Lista({ slug, sessao, onSair, onOcupado, onMarcar }: Props & { sessao: 
             <li key={h.id} className="space-y-2 py-4">
               <p className="font-placa text-titulo font-semibold first-letter:uppercase">{quando(h.inicio, casa.fuso)}</p>
               <p className="break-words">
-                {h.servicos.join(' + ')} com {h.barbeiro}, {formatarDinheiro(h.valor)}
+                {h.servicos.join(' + ')} com {h.barbeiro}, {formatarDinheiro(Number(h.promo?.total ?? h.valor))}
                 {h.endereco && <span className="block text-apoio text-aco-forte">{h.endereco}</span>}
               </p>
               <Botao largo variante={i === 0 ? 'principal' : 'secundario'} onClick={() =>

@@ -3,9 +3,11 @@ import { Campo, ListraPoste, Selecao, mascararTelefone } from '../../componentes
 import { CLASSE_ROTULO, classeControle } from '../../componentes/kit/campoBase';
 import { FUSO_PADRAO, useBarbeiros } from '../../lib/dados';
 
-export type Formulario = { nome: string; telefone: string; nascimento: string; barbeiro: string };
+export type Formulario = { nome: string; telefone: string; nascimento: string; barbeiro: string; grupos: string };
 
-export const FORMULARIO_VAZIO: Formulario = { nome: '', telefone: '', nascimento: '', barbeiro: '' };
+export const FORMULARIO_VAZIO: Formulario = { nome: '', telefone: '', nascimento: '', barbeiro: '', grupos: '' };
+
+export const listaDeGrupos = (texto: string) => [...new Set(texto.split(',').map((g) => g.trim()).filter(Boolean))].slice(0, 10);
 
 export function formatarTelefone(telefone: string): string {
   return mascararTelefone(telefone);
@@ -75,6 +77,8 @@ export function CamposCliente({
         erro={barbeiros.erro}
         onChange={(e) => onValor({ ...valor, barbeiro: e.target.value })}
       />
+      <Campo rotulo="Grupos (opcional)" ajuda="Separe com vírgula. Ex.: Estudante, Convênio, 60+. Serve para promoção de um grupo só." autoComplete="off"
+        value={valor.grupos} onChange={(e) => onValor({ ...valor, grupos: e.target.value })} />
     </>
   );
 }

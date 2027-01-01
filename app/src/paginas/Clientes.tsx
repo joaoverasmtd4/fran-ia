@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Aviso, Botao, Campo, Folha, Linha, Vazio } from '../componentes/kit';
 import { buscarClientes, chamar, cliente as banco, useConsulta, useCriarCliente } from '../lib/dados';
 import { useUnidadeAtual } from '../lib/unidade';
-import { CamposCliente, Carregando, FORMULARIO_VAZIO, formatarData, formatarTelefone, traduzirErro } from './cliente/comum';
+import { CamposCliente, Carregando, FORMULARIO_VAZIO, formatarData, formatarTelefone, listaDeGrupos, traduzirErro } from './cliente/comum';
 
 const LIMITE = 30;
 
@@ -65,6 +65,7 @@ export default function Clientes() {
       telefone: form.telefone || null,
       nascimento: form.nascimento || null,
       barbeiro_preferido_id: form.barbeiro || null,
+      marcadores: listaDeGrupos(form.grupos),
     });
     if (id) navegar(`/clientes/${id}`);
   }

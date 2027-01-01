@@ -13,11 +13,17 @@ create function t.st(n text) returns text language sql as $$ select status from 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', t.id('dono_a')::text, true);
 
--- catálogo: 30 modelos, todos aceitos pelo validador
-select t.ok((select count(*) = 30 from promocao_modelos), '30 modelos');
-select t.ok((select bool_and((validar_regra_promocao(regra)->>'valida')::boolean) from promocao_modelos), 'modelos válidos');
-select t.ok((select bool_and(disponivel = (motivo_indisponivel is null)) from promocao_modelos)
-  and (select count(*) = 7 from promocao_modelos where not disponivel), '7 indisponíveis com motivo');
+-- catálogo: 66 modelos, todos disponíveis e aceitos pelo validador (os que pedem escolha, depois de completar)
+create function pg_temp.completa(r jsonb) returns jsonb language plpgsql as $f$
+begin
+  if r->'gatilho'->'servicos' = '[]' then r := jsonb_set(r, '{gatilho,servicos}', jsonb_build_array(t.id('corte'), t.id('barba'))); end if;
+  if r->'condicoes'->'servicos' = '[]' then r := jsonb_set(r, '{condicoes,servicos}', jsonb_build_array(t.id('corte'))); end if;
+  if r->'condicoes'->'barbeiros' = '[]' then r := jsonb_set(r, '{condicoes,barbeiros}', jsonb_build_array(t.id('b1'))); end if;
+  return r;
+end $f$;
+select t.ok((select count(*) = 66 from promocao_modelos), '66 modelos');
+select t.ok((select bool_and((validar_regra_promocao(pg_temp.completa(regra))->>'valida')::boolean) from promocao_modelos), 'modelos válidos');
+select t.ok((select bool_and(disponivel and motivo_indisponivel is null) from promocao_modelos), 'todos disponíveis');
 select t.erro($$ delete from promocao_modelos $$, 'permission denied');
 
 -- validação: certo, inválido, repetido
@@ -252,13 +258,14 @@ do $$
 declare m record; p uuid; c uuid; n int := 0; r jsonb; total numeric; q uuid;
 begin
   for m in select * from promocao_modelos where disponivel order by numero loop
+    m.regra := pg_temp.completa(m.regra);
     p := criar_promocao(t.id('A'), m.nome, m.regra);
     perform ativar_promocao(p);
     r := simular_promocao(t.id('A'), m.regra);
     perform t.ok(r->>'situacao' = 'ok' and (r->>'custo_estimado')::numeric >= 0, 'simula modelo ' || m.numero);
     n := n + 1;
   end loop;
-  perform t.ok(n = 23, '23 modelos ativáveis');
+  perform t.ok(n = 66, '66 modelos ativáveis');
   c := abrir_comanda(t.id('uA'), t.id('joao'), t.id('b1'));
   perform adicionar_item(c, 'servico', t.id('corte'));
   perform adicionar_item(c, 'servico', t.id('barba'));
