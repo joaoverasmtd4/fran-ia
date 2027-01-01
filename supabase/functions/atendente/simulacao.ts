@@ -83,7 +83,7 @@ function ferramentas(estado: Estado, acoes: string[]): typeof executar {
             ok: true,
             horarios: estado.horarios.map((h) => ({
               agendamento_id: h.agendamento_id, quando: formatar(h.inicio, ctx.fuso),
-              inicio: isoLocal(h.inicio, ctx.fuso), status: h.status, barbeiro: barbeiro(h.barbeiro_id),
+              servico_ids: h.servico_ids, inicio: isoLocal(h.inicio, ctx.fuso), status: h.status, barbeiro: barbeiro(h.barbeiro_id),
             })),
           };
         }

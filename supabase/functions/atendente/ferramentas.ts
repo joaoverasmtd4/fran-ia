@@ -35,7 +35,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     parametros: obj({ servico_ids: servicos, inicio: texto("ISO 8601 com fuso, como veio de ver_horarios"),
       barbeiro_id: texto("opcional") }, ["servico_ids", "inicio"]) },
   { nome: "meus_horarios", descricao: "Próximos horários deste cliente.", parametros: obj({}) },
-  { nome: "remarcar", descricao: "Muda o dia/hora de um horário deste cliente.",
+  { nome: "remarcar", descricao: "Muda o dia/hora de um horário deste cliente. Antes, veja a vaga em ver_horarios com os servico_ids de meus_horarios.",
     parametros: obj({ agendamento_id: texto("de meus_horarios"), inicio: texto("ISO 8601 com fuso"),
       barbeiro_id: texto("opcional") }, ["agendamento_id", "inicio"]) },
   { nome: "cancelar", descricao: "Cancela um horário deste cliente.",
@@ -109,7 +109,11 @@ export async function executar(deps: Deps, ctx: Contexto, nome: string, args: Li
       ["barbearia_id", "eq", ctx.barbearia], ["cliente_id", "eq", cliente()],
       ["status", "in", ["agendado", "confirmado"]], ["inicio", "gt", deps.agora().toISOString()],
     ], { ordem: { coluna: "inicio" }, limite: 10 });
+    const itens = linhas.length
+      ? await banco.listar("agendamento_servicos", [["barbearia_id", "eq", ctx.barbearia], ["agendamento_id", "in", linhas.map((a) => a.id)]], { limite: 60 })
+      : [];
     return linhas.map((a) => ({
+      servico_ids: itens.filter((i) => i.agendamento_id === a.id).map((i) => i.servico_id as string),
       agendamento_id: a.id, quando: formatar(a.inicio, ctx.fuso), inicio: isoLocal(a.inicio, ctx.fuso), status: a.status,
       barbeiro: ctx.barbeiros.find((b) => b.id === a.barbeiro_id)?.nome ?? null,
     }));
