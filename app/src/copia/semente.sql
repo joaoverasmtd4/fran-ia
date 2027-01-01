@@ -1,4 +1,4 @@
--- dados inventados da cópia de teste
+-- dados inventados da cópia de teste (v4)
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-9000-000000000001', false);
 select public.criar_barbearia_exemplo();
 insert into public.membros (barbearia_id, user_id, papel, barbeiro_id)
@@ -44,7 +44,7 @@ begin
   values (v_b, (select id from public.barbeiros where barbearia_id = v_b and nome like 'Nando%'), 'copia_nando', 'conectada', '5547988008888', now()) returning id into y;
   insert into public.leituras (barbearia_id, conexao_id, origem, status, mensagens, total, lidas, pessoais, clientes_novos, oportunidades, sem_numero, concluida_em, rascunho)
   values (v_b, x, 'historico', 'pronta', 1840, 212, 212, 61, 38, 5, 3, now(),
-    '{"resumo":"Fala curto, animado e chama todo mundo de parceiro ou chefe.","saudacao":"Fala meu bom!","despedida":"Tamo junto","tamanho":"curtas","emojis":"usa o de tesoura de vez em quando","expressoes":["meu bom","chefe","no jeito","bora"],"exemplos":["Bora! Te espero às 15h então, chefe","Fala meu bom, tem vaga sim. Prefere manhã ou tarde?"],"respostas":[{"pergunta":"Tem estacionamento?","resposta":"Tem na frente, é tranquilo."},{"pergunta":"Atende criança?","resposta":"Atende sim, a partir de 2 anos."}]}')
+    '{"resumo":"Fala curto e animado, e chama todo mundo de parceiro ou chefe.","saudacao":"Fala meu bom!","despedida":"Tamo junto","tamanho":"curtas","emojis":"usa o de tesoura de vez em quando","expressoes":["meu bom","chefe","no jeito","bora"],"exemplos":["Bora! Te espero às 15h então, chefe","Fala meu bom, tem vaga sim. Prefere manhã ou tarde?"],"respostas":[{"pergunta":"Tem estacionamento?","resposta":"Tem na frente, é tranquilo."},{"pergunta":"Atende criança?","resposta":"Atende sim, a partir de 2 anos."}]}')
   returning id into l;
   insert into public.leituras (barbearia_id, conexao_id, origem, status, mensagens, total, lidas, pessoais, clientes_novos, oportunidades, trava_ate)
   values (v_b, y, 'historico', 'lendo', 630, 84, 32, 20, 4, 2, now() + interval '30 days');
