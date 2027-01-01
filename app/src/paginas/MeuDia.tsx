@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Aviso, Dinheiro, Etiqueta, Linha, TiraDias, Vazio, formatarDinheiro, type Status } from '../componentes/kit';
+import { Aviso, Botao, Dinheiro, Etiqueta, Linha, TiraDias, Vazio, formatarDinheiro, type Status } from '../componentes/kit';
 import { formatarHora, hojeNoFuso, somarDias, useConsulta } from '../lib/dados/util';
 import { meuDia, type MetaDoDia } from '../lib/dados/relatorios';
 import { useUnidadeAtual } from '../lib/unidade';
@@ -12,9 +12,10 @@ const TIPOS: Record<string, string> = {
 };
 
 export default function MeuDia() {
-  const { barbeariaId, barbeiroId, fuso, carregando } = useUnidadeAtual();
+  const { barbeariaId, barbeiroId, ehGestor, fuso, carregando } = useUnidadeAtual();
   if (!barbeariaId || carregando) return <Carregando texto="Abrindo o seu dia…" />;
-  if (!barbeiroId) return <Vazio titulo="Seu login não está ligado a um barbeiro" texto="Peça ao dono para ligar o seu acesso à equipe." />;
+  if (!barbeiroId) return <Vazio titulo="Seu login não está ligado a um barbeiro" texto={ehGestor ? 'Ligue o seu acesso a um barbeiro para ver a sua agenda e a sua comissão.' : 'Peça ao dono para ligar o seu acesso à equipe.'}
+      acao={ehGestor ? <Botao para="/mais/equipe">Abrir a equipe</Botao> : undefined} />;
   return <Dia key={barbeariaId} barbeariaId={barbeariaId} fuso={fuso} />;
 }
 

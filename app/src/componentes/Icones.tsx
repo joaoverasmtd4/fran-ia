@@ -13,6 +13,14 @@ const base = {
   focusable: false,
 } as const;
 
+export function IconeVoltar({ className }: Props) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  );
+}
+
 export function IconeAgenda({ className }: Props) {
   return (
     <svg {...base} className={className}>

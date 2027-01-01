@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Aviso, Botao, ListraPoste, Vazio } from '../componentes/kit';
 import { useBarbearia } from '../lib/barbearia';
+import { useEhExemplo } from '../lib/dados/serieExemplo';
 import { buscarBarbearia } from '../lib/dados';
 import { useConsulta } from '../lib/dados/util';
 import Qr from './publico/Qr';
@@ -22,11 +23,15 @@ export default function LinkPublico() {
   const { atual, ehGestor } = useBarbearia();
   const id = atual?.barbearia_id ?? null;
   const casa = useConsulta(ehGestor && id ? () => buscarBarbearia(id) : null, [id, ehGestor]);
+  const exemplo = useEhExemplo(id);
   const [copiado, setCopiado] = useState<boolean | null>(null);
 
   if (!ehGestor) return <Vazio titulo="Só para dono e gerente" texto="Peça o link de agendamento a quem cuida da barbearia." />;
   if (casa.erro) return <Aviso tipo="erro" onTentar={casa.recarregar}>{casa.erro}</Aviso>;
   if (!casa.dados) return <ListraPoste andando rotulo="Carregando o link" />;
+
+  // O link do exemplo não abre para ninguém: mostrar levaria a uma página de erro.
+  if (exemplo.dados) return <Vazio titulo="O link é da sua barbearia" texto="Você está na barbearia de exemplo, que não recebe agendamento de verdade. Troque para a sua em Mais, Trocar de barbearia, e o link aparece aqui." />;
 
   const { nome, slug } = casa.dados;
   const link = `${window.location.origin}/b/${slug}`;

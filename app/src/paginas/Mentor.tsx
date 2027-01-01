@@ -68,7 +68,7 @@ function Nota({ d }: { d: DadosMentor }) {
           </p>
         </div>
       )}
-      <details className="mt-2" open={nota !== null}>
+      <details className="mt-2">
         <summary className="min-h-12 cursor-pointer py-2 font-semibold text-azul-poste">O que compõe a nota</summary>
         <ul className="divide-y divide-linha border-y border-linha">
           {detalhes.map(([k, x]) => (
@@ -197,8 +197,8 @@ const FORCA: Record<string, string> = { boa: 'boa', media: 'média', fraca: 'fra
 
 function Referencias({ d }: { d: DadosMentor }) {
   return (
-    <section className="border-t border-linha pt-4">
-      <h2 className="font-semibold">Referências de mercado</h2>
+    <details className="border-t border-linha pt-2">
+      <summary className="min-h-12 cursor-pointer py-2 font-semibold text-azul-poste">Referências de mercado ({d.referencias.length})</summary>
       {d.referencias.length === 0 ? (
         <p>Nenhuma referência conferida ainda. A Fran só mostra número de fora depois de conferir a fonte.</p>
       ) : (
@@ -215,6 +215,6 @@ function Referencias({ d }: { d: DadosMentor }) {
           ))}
         </ul>
       )}
-    </section>
+    </details>
   );
 }
