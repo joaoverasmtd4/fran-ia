@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { diasRestantesTeste, useBarbearia } from '../lib/barbearia';
 import { BarraInferior, ITENS_MENU, Topo } from './kit';
 
@@ -23,16 +23,21 @@ const TITULOS: Record<string, string> = {
 };
 
 export default function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
+  const navegar = useNavigate();
   const { atual } = useBarbearia();
   const diasTeste = diasRestantesTeste(atual);
 
   const titulo =
     TITULOS[pathname] ?? ITENS_MENU.find((item) => item.caminho !== '/' && pathname.startsWith(item.caminho))?.rotulo ?? 'Agenda';
 
+  // Tela de dentro: volta para onde a pessoa estava; aberta direto por link, volta para a lista dela.
+  const partes = pathname.split('/').filter(Boolean);
+  const voltar = partes.length > 1 ? () => (key === 'default' ? navegar(`/${partes[0]}`) : navegar(-1)) : undefined;
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <Topo nome={atual?.nome ?? 'Fran IA'} tela={titulo} />
+      <Topo nome={atual?.nome ?? 'Fran IA'} tela={partes[0] === 'clientes' && voltar ? 'Ficha do cliente' : partes[0] === 'comandas' && voltar ? 'Comanda' : titulo} onVoltar={voltar} />
 
       {diasTeste !== null && (
         <p role="status" className="border-b border-linha bg-branco px-4 py-2 text-center text-apoio">

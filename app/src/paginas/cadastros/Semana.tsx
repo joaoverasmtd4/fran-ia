@@ -23,6 +23,7 @@ export default function Semana({ barbeariaId, unidadeId, barbeiro, outros, inici
   const [destino, setDestino] = useState('');
   const [confirmando, setConfirmando] = useState(false);
   const [tentou, setTentou] = useState(false);
+  const [aberto, setAberto] = useState<number | null>(null);
 
   const invalida = semana.some((d) => erroDoDia(d) !== null);
   const nomeDestino = outros.find((b) => b.id === destino)?.nome;
@@ -77,7 +78,16 @@ export default function Semana({ barbeariaId, unidadeId, barbeiro, outros, inici
                 <h3 className="font-placa text-corpo font-semibold">{NOMES_DIA[n]}</h3>
                 <Caixinha rotulo={d.trabalha ? 'Trabalha' : 'Folga'} checked={d.trabalha} onChange={(e) => mudar(n, { trabalha: e.target.checked })} />
               </div>
-              {d.trabalha && (
+              {d.trabalha && aberto !== n && !erro && (
+                <div className="flex items-center justify-between gap-4">
+                  <p className="min-w-0">
+                    {d.inicio} às {d.fim}
+                    {d.pausa && <span className="text-aco-forte">, pausa das {d.pausaInicio} às {d.pausaFim}</span>}
+                  </p>
+                  <Botao variante="texto" className="shrink-0" aria-label={`Mudar ${NOMES_DIA[n].toLowerCase()}`} onClick={() => setAberto(n)}>Mudar</Botao>
+                </div>
+              )}
+              {d.trabalha && (aberto === n || erro) && (
                 <div className="flex flex-col gap-2">
                   <div className="grid grid-cols-2 gap-4">
                     <CampoData type="time" rotulo="Início" value={d.inicio} onChange={(e) => mudar(n, { inicio: e.target.value })} />
