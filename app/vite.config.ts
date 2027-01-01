@@ -3,9 +3,16 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // cópia de teste: o app aponta para o banco dentro do navegador, nunca para o de verdade
+  define: {
+    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify('https://copia.invalid'),
+    'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify('anon'),
+  },
+  build: { target: 'es2022' },
   plugins: [
     react(),
     VitePWA({
+      disable: true,
       registerType: 'autoUpdate',
       includeAssets: ['icone.svg'],
       // As fontes entram no cache para o app abrir igual sem internet.
