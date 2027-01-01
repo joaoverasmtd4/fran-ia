@@ -28,3 +28,7 @@ verify_jwt = false
 
 [functions.promo-ia]
 verify_jwt = true
+
+# o servidor de WhatsApp entrega a própria chave; só entra a que ele mesmo aceitar
+[functions.evolution-chave]
+verify_jwt = false

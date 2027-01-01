@@ -15,6 +15,7 @@ export async function tratar(req: Request, deps: Deps): Promise<Response> {
   }
   if (req.method !== "POST") return erro("Use POST", 405);
   if (!await segredoConfere(req.headers.get("x-rotina-segredo"), deps.segredoRotina)) return erro("Não autorizado", 401);
+  if (req.headers.get("x-fran-simular") === "1") return await simular(req, deps, true);
   const corpo = await lerJson(req, 10_000);
   const barbearia = String(corpo?.barbearia_id ?? ""), conversa = String(corpo?.conversa_id ?? "");
   if (!barbearia || !conversa) return erro("Informe barbearia_id e conversa_id");

@@ -23,13 +23,16 @@ async function segredosDoBanco(banco: Banco): Promise<Record<string, string>> {
   if (guardados) return guardados;
   try {
     const r = await banco.rpc<Record<string, string>>("srv_segredos", {});
-    if (r?.rotina_segredo) guardados = r;
+    // só guarda na memória quando está completo, para a chave recém-entregue valer na hora
+    if (r?.rotina_segredo && r?.evolution_chave) guardados = r;
     return r ?? {};
   } catch (e) {
     console.error(`[segredos] ${String(e)}`);
     return {};
   }
 }
+
+export const enderecoEvolution = async (banco: Banco) => env("EVOLUTION_URL") || ((await segredosDoBanco(banco)).evolution_url ?? "");
 
 export async function depsDoAmbiente(): Promise<Deps> {
   const url = env("SUPABASE_URL");
@@ -42,7 +45,7 @@ export async function depsDoAmbiente(): Promise<Deps> {
   try { precos = JSON.parse(env("IA_PRECOS") || "{}"); } catch { console.error("IA_PRECOS inválido"); }
   return {
     banco,
-    evo: evolutionHttp(evoUrl, env("EVOLUTION_CHAVE")),
+    evo: evolutionHttp(evoUrl, env("EVOLUTION_CHAVE") || (cofre.evolution_chave ?? "")),
     ia: clienteIA(banco, { chaveAnthropic: env("ANTHROPIC_API_KEY"), chaveOpenAI: env("OPENAI_API_KEY"), precos }),
     agora: () => new Date(),
     esperar: (ms) => new Promise((ok) => setTimeout(ok, ms)),

@@ -123,21 +123,24 @@ function ferramentas(estado: Estado, acoes: string[]): typeof executar {
   };
 }
 
-export async function simular(req: Request, deps: Deps): Promise<Response> {
+// interno: teste feito pelo banco, já autorizado pelo segredo da rotina
+export async function simular(req: Request, deps: Deps, interno = false): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const { banco } = deps;
   let barbearia: string | null = null;
   try {
     const token = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") ?? "")?.[1];
-    const usuario = token ? await deps.usuarioDoToken(token) : null;
+    const usuario = interno ? "interno" : token ? await deps.usuarioDoToken(token) : null;
     if (!usuario) return erro("Não autorizado", 401);
     const corpo = await lerJson(req, 30_000);
     const id = String(corpo?.barbearia_id ?? "");
     const msgs = (Array.isArray(corpo?.mensagens) ? corpo.mensagens : []).slice(-20)
       .map((m: Linha) => ({ direcao: m?.de === "fran" ? "saida" : "entrada", tipo: "texto", texto: String(m?.texto ?? "").slice(0, 1000) }));
     if (!UUID.test(id) || msgs.at(-1)?.direcao !== "entrada" || !msgs.at(-1)!.texto.trim()) return erro("Pedido inválido");
-    const membro = await um(banco, "membros", [["barbearia_id", "eq", id], ["user_id", "eq", usuario]]);
-    if (!membro || !["dono", "gerente"].includes(membro.papel)) return erro("Seu perfil não permite esta ação", 403);
+    if (!interno) {
+      const membro = await um(banco, "membros", [["barbearia_id", "eq", id], ["user_id", "eq", usuario]]);
+      if (!membro || !["dono", "gerente"].includes(membro.papel)) return erro("Seu perfil não permite esta ação", 403);
+    }
     barbearia = id;
 
     const da = ["barbearia_id", "eq", id] as [string, "eq", unknown];
