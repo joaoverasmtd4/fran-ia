@@ -127,7 +127,7 @@ function quandoAcontece(r: Regra, nomes: Nomes): string {
     case 'valor_gasto': return r.aviso?.em_pontos ? `Cada real gasto vale 1 ponto. Juntando ${num(g.valor)} pontos` : `A cada ${reais(g.valor)} gastos`;
     case 'indicacao': return 'Quando um cliente indicado faz o primeiro atendimento';
     case 'aniversario': return `${g.periodo === 'dia' ? 'No dia' : g.periodo === 'semana' ? 'Na semana' : 'No mês'} do aniversário`;
-    case 'dia_semana': return `Nos dias: ${nosDias(dias)}`;
+    case 'dia_semana': return dias.length === 7 ? 'Todos os dias' : `Nos dias: ${nosDias(dias)}`;
     case 'faixa_horario': return `Das ${g.inicio} às ${g.fim}`;
     case 'primeira_visita': return 'Na primeira visita';
     case 'voltou_em_dias': return `Para quem volta em até ${plural(g.dias as number, 'dia', 'dias')}`;
@@ -177,7 +177,7 @@ export function frase(r: Regra, nomes: Nomes): string {
   const para = r.gatilho.tipo === 'indicacao'
     ? { indicador: 'quem indicou', indicado: 'o indicado', os_dois: 'cada um dos dois' }[p.para ?? 'os_dois'] ?? 'o cliente'
     : 'o cliente';
-  const frases = [`${quandoAcontece(r, nomes)}, ${para} ${oQueGanha(r, nomes)}${p.tipo === 'cashback' || p.tipo === 'bonus_vale' ? '' : quandoVale(r) === 'na_hora' ? ' na mesma comanda' : ' para usar em uma próxima visita'}.`];
+  const frases = [`${quandoAcontece(r, nomes)}, ${para} ${oQueGanha(r, nomes)}${p.tipo === 'cashback' || p.tipo === 'bonus_vale' ? '' : quandoVale(r) === 'na_hora' ? ' na hora' : ' para usar em uma próxima visita'}.`];
   const c = r.condicoes ?? {};
   const so: string[] = [];
   if (c.servicos?.length) so.push(`com ${nomesDe(c.servicos, nomes.servicos)}`);

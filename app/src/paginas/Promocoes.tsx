@@ -100,9 +100,11 @@ function Tela({ barbeariaId }: { barbeariaId: string }) {
   );
 }
 
+const ORDEM_MODELOS = ['Encher a agenda', 'Trazer gente nova', 'Trazer de volta', 'Vender mais', 'Fidelidade', 'Cashback', 'Clube e vales', 'Produtos', 'Pagamento', 'Datas', 'Grupos'];
 // Modelos por objetivo: o dono pensa no que quer resolver, não no tipo de regra.
 function Modelos({ modelos, usados, onEscolher }: { modelos: Modelo[]; usados: Set<string>; onEscolher: (m: Modelo) => void }) {
-  const grupos = [...new Set(modelos.map((m) => m.categoria))];
+  const ordem = (g: string) => (ORDEM_MODELOS.indexOf(g) + 1) || 99;
+  const grupos = [...new Set(modelos.map((m) => m.categoria))].sort((a, b) => ordem(a) - ordem(b));
   const [grupo, setGrupo] = useState<string | null>(null);
   if (grupo === null) {
     return (
