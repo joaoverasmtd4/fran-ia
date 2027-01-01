@@ -1,10 +1,29 @@
 # Pilha própria da Fran na KVM 4. Não encosta na pilha "evolution" (Jesse).
-# Senhas entram pelas variáveis do projeto Docker na Hostinger, nunca aqui.
+# Nenhuma senha aqui nem na Hostinger: fran-senhas gera as duas na primeira vez, num volume que só esta pilha lê.
 services:
+  fran-senhas:
+    image: redis:7-alpine
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for n in chave banco; do
+          [ -s /segredos/$$n ] || head -c 32 /dev/urandom | od -An -v -tx1 | tr -d ' \n' > /segredos/$$n
+        done
+        chmod 444 /segredos/*
+    volumes: [fran_segredos:/segredos]
   fran-api:
     image: evoapicloud/evolution-api:v2.3.7
     restart: always
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        export AUTHENTICATION_API_KEY="$$(cat /segredos/chave)"
+        export DATABASE_CONNECTION_URI="postgresql://fran:$$(cat /segredos/banco)@fran-postgres:5432/fran?schema=public"
+        . ./Docker/scripts/deploy_database.sh && npm run start:prod
     depends_on:
+      fran-senhas:
+        condition: service_completed_successfully
       fran-postgres:
         condition: service_healthy
       fran-redis:
@@ -12,11 +31,9 @@ services:
     environment:
       SERVER_TYPE: http
       SERVER_PORT: 8080
-      SERVER_URL: https://${FRAN_HOST}
-      AUTHENTICATION_API_KEY: ${FRAN_CHAVE}
+      SERVER_URL: https://wa-187-77-228-73.sslip.io
       AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "false"
       DATABASE_PROVIDER: postgresql
-      DATABASE_CONNECTION_URI: postgresql://fran:${FRAN_SENHA_BANCO}@fran-postgres:5432/fran?schema=public
       DATABASE_CONNECTION_CLIENT_NAME: fran
       DATABASE_SAVE_DATA_INSTANCE: "true"
       DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
@@ -35,19 +52,22 @@ services:
       LANGUAGE: pt-BR
       LOG_LEVEL: ERROR,WARN,INFO
       TELEMETRY_ENABLED: "false"
-    volumes: [fran_instancias:/evolution/instances]
+    volumes: [fran_instancias:/evolution/instances, fran_segredos:/segredos:ro]
   fran-postgres:
     image: postgres:16
     restart: always
+    depends_on:
+      fran-senhas:
+        condition: service_completed_successfully
     environment:
       POSTGRES_USER: fran
       POSTGRES_DB: fran
-      POSTGRES_PASSWORD: ${FRAN_SENHA_BANCO}
+      POSTGRES_PASSWORD_FILE: /segredos/banco
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U fran"]
       interval: 5s
       retries: 20
-    volumes: [fran_banco:/var/lib/postgresql/data]
+    volumes: [fran_banco2:/var/lib/postgresql/data, fran_segredos:/segredos:ro]
   fran-redis:
     image: redis:7-alpine
     restart: always
@@ -56,7 +76,7 @@ services:
     image: caddy:2-alpine
     restart: always
     # só a 443: a 80 é da Jesse. O certificado sai pela própria 443.
-    command: caddy reverse-proxy --from https://${FRAN_HOST} --to fran-api:8080 --disable-redirects
+    command: caddy reverse-proxy --from https://wa-187-77-228-73.sslip.io --to fran-api:8080 --disable-redirects
     ports: ["443:443"]
     volumes: [fran_certificados:/data]
   # Roda uma vez e para: entrega a chave do servidor direto ao cofre do banco da Fran.
@@ -65,19 +85,19 @@ services:
     image: caddy:2-alpine
     restart: "no"
     depends_on: [fran-proxy]
-    environment:
-      CHAVE: ${FRAN_CHAVE}
+    volumes: [fran_segredos:/segredos:ro]
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
         for i in $$(seq 1 20); do
           sleep 15
-          wget -q -O /dev/null --header 'Content-Type: application/json' --post-data "{\"chave\":\"$$CHAVE\"}" \
+          wget -q -O /dev/null --header 'Content-Type: application/json' --post-data "{\"chave\":\"$$(cat /segredos/chave)\"}" \
             https://nxsebombusstlnohqaoc.supabase.co/functions/v1/evolution-chave && echo entregue && exit 0
         done
         echo "nao foi possivel entregar"; exit 1
 volumes:
   fran_instancias:
-  fran_banco:
+  fran_banco2:
   fran_redis:
+  fran_segredos:
   fran_certificados:
