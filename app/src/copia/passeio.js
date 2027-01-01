@@ -11,7 +11,7 @@ const passos = pedidas?.map((p) => p.slice(1)) ?? [];
 const rotas = pedidas?.map((p) => p[0]).map((r) => r.replace(':cliente', cliente).replace(':comanda', comanda).replace(':slug', slug)) ?? TODAS;
 document.body.style.cssText = 'margin:0;background:#888';
 const raiz = document.getElementById('root');
-raiz.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:4px">${rotas.map((r) => `<figure style="margin:0;width:${L * Z}px"><figcaption style="font:12px system-ui;color:#fff;height:16px;overflow:hidden">${r.replace(/[0-9a-f-]{36}/, ':id')}</figcaption><div style="width:${L * Z}px;height:${A * Z}px;overflow:hidden"><iframe src="${r}" style="width:${L}px;height:${A}px;border:0;background:#fff;transform:scale(${Z});transform-origin:0 0"></iframe></div></figure>`).join('')}</div><pre id="conferencia" style="background:#fff;margin:4px;padding:8px;font:12px monospace;white-space:pre-wrap"></pre>`;
+raiz.innerHTML = `<div aria-hidden="true" style="display:flex;flex-wrap:wrap;gap:4px">${rotas.map((r) => `<figure style="margin:0;width:${L * Z}px"><figcaption style="font:12px system-ui;color:#fff;height:16px;overflow:hidden">${r.replace(/[0-9a-f-]{36}/, ':id')}</figcaption><div style="width:${L * Z}px;height:${A * Z}px;overflow:hidden"><iframe src="${r}" style="width:${L}px;height:${A}px;border:0;background:#fff;transform:scale(${Z});transform-origin:0 0"></iframe></div></figure>`).join('')}</div><pre id="conferencia" style="background:#fff;margin:4px;padding:8px;font:12px monospace;white-space:pre-wrap"></pre>`;
 
 // conferência: o que passa da largura, alvo pequeno de toque, texto cortado, volta e erro
 function conferir(f) {
@@ -51,10 +51,11 @@ async function andar(f, lista) {
           e.dispatchEvent(new w.Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); feito = true;
         }
       } else {
-        const vis = [...d.querySelectorAll('button,a,label,summary,[role=button]')].filter((e) => !e.disabled && e.getBoundingClientRect().width && simples(e.innerText || e.getAttribute('aria-label')).includes(simples(passo)));
+        const exato = passo.startsWith('!'), alvo = simples(passo.replace(/^!/, ''));
+        const vis = [...d.querySelectorAll('button,a,label,summary,[role=button]')].filter((e) => !e.disabled && e.getBoundingClientRect().width && simples(e.innerText || e.getAttribute('aria-label')).includes(alvo) && (!exato || simples(e.innerText || e.getAttribute('aria-label')) === alvo));
         const dialogo = vis.filter((e) => e.closest('[role=dialog],dialog'));
         const lista = dialogo.length ? dialogo : vis;
-        const e = lista.find((x) => simples(x.innerText) === simples(passo)) ?? lista[0];
+        const e = lista.find((x) => simples(x.innerText) === alvo) ?? lista[0];
         if (e) { e.click(); feito = true; }
       }
     }
